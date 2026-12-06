@@ -316,7 +316,7 @@ ${CSS}
 ${topBar}
 
 <main>
-${ROUTER.replace('<!--READ-->', readPanel(options.example))}
+${ROUTER.replace('<!--READ-->', () => readPanel(options.example))}
 
 <section class="block" id="requests">
   <div class="block-head">
@@ -719,6 +719,12 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
       } else if (stage === 'priced') {
         $('rtPaid').textContent = data.price_hbar + ' HBAR';
         if (data.read_split_tinybars) showMoney('Each read pays', data.price_tinybars, data.read_split_tinybars);
+      } else if (stage === 'failed') {
+        cancel();
+        reset();
+        R.mineAt = null;
+        cap.replaceChildren(el('b', 'Your request'), ' did not go through. Try again.');
+        R.heldUntil = Date.now() + 20000;
       } else if (stage === 'done') {
         var took = R.mineAt ? Math.round((Date.now() - R.mineAt) / 1000) : null;
         cancel();
@@ -918,7 +924,9 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
     var locked = el('div', null, 'locked');
     var line = el('p');
     line.append(el('b', 'Free: the names. '), 'Addresses and ' + q.facts + ' sourced facts unlock with one paid read, ', el('b', q.price_hbar + ' HBAR'), '. Your agent runs:');
-    var command = 'npm run ask -- "' + q.question + '" "' + q.city + '" 5 --max-price=' + q.price_hbar;
+    // Single quotes, so nothing an agent wrote into the question can run in the reader's shell.
+    var sh = function (text) { return "'" + String(text).replace(/'/g, "'\\''") + "'"; };
+    var command = 'npm run ask -- ' + sh(q.question) + ' ' + sh(q.city) + ' 5 --max-price=' + Number(q.price_hbar);
     var pre = el('pre', command, 'cmd');
     pre.append(copyButton(command));
     locked.append(line, pre);
@@ -972,9 +980,9 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
           hero.mine('crawl', { by: body.claimed_by });
           drawMine();
           scheduleRefresh();
-        } else card('quiet', [body.error || body.message || 'That did not work. Try again.']);
+        } else { hero.mine('failed'); card('quiet', [body.error || body.message || 'That did not work. Try again.']); }
       })
-      .catch(function () { card('quiet', ['The market did not answer. Try again.']); })
+      .catch(function () { hero.mine('failed'); card('quiet', ['The market did not answer. Try again.']); })
       .finally(function () { button.disabled = false; });
   });
 

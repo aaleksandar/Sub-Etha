@@ -7,7 +7,7 @@
 //
 // AI-written to the author's rules (see docs/ai-usage.md).
 
-import { priceOf, questionId, questionKey, type Answer } from './answers.ts';
+import { isSellable, priceOf, questionId, questionKey, type Answer } from './answers.ts';
 import { CONTRIBUTOR_SHARE_PERCENT, splitPool } from './payout.ts';
 import type { LedgerRow, QuestionRow, SaleRow } from './store.ts';
 
@@ -346,7 +346,7 @@ export function requests(rows: QuestionRow[], answers: Answer[]): Request[] {
     });
   }
   for (const answer of answers) {
-    if (answer.complete === false) continue;
+    if (!isSellable(answer)) continue;
     const looks = answer.looks ?? [];
     const added = looks.reduce((sum, look) => sum + look.added_places, 0);
     const first = Math.max(0, answer.places.length - added);

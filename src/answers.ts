@@ -15,6 +15,7 @@
 //
 // AI-written to the author's rule, reviewed by the author (see docs/ai-usage.md).
 
+import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { z } from 'zod';
 
@@ -104,12 +105,17 @@ const FILLER = new Set(
   ).split(' '),
 );
 
+// Letters that have no accent to strip, so NFD leaves them whole: fold them by hand.
+const FOLD: Record<string, string> = { ø: 'o', æ: 'ae', œ: 'oe', ß: 'ss', ł: 'l', đ: 'd', þ: 'th', ı: 'i' };
+
+/** The words of a text in any script: Latin accents and ligatures folded, everything else kept. */
 const words = (text: string) =>
   text
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .split(/[^a-z0-9]+/)
+    .replace(/[øæœßłđþı]/g, (ch) => FOLD[ch])
+    .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
 
 const singular = (word: string) => (word.length > 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word);
@@ -133,12 +139,19 @@ export function questionTerms(question: string): string[] {
 
 const cityKey = (city: string) => words(city).join('-') || city.trim().toLowerCase();
 
-/** The id of a question on the board, and of its answer once it has one. */
-export const questionId = (question: string, city: string) =>
-  questionKey(question, city)
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 80);
+/**
+ * The id of a question on the board, and of its answer once it has one. Also its file name, so
+ * only a-z, 0-9 and dashes. A short key in plain Latin letters keeps its readable id; anything
+ * else (another script, or long enough to be cut) gets a hash of the full key, so two different
+ * questions never share an id.
+ */
+export const questionId = (question: string, city: string) => {
+  const key = questionKey(question, city);
+  const slug = key.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (/^[a-z0-9 |-]*$/.test(key) && slug && slug.length <= 80) return slug;
+  const hash = createHash('sha256').update(key).digest('hex').slice(0, 10);
+  return `${slug.slice(0, 60).replace(/-$/, '') || 'q'}-${hash}`;
+};
 
 export async function loadAnswers(): Promise<Answer[]> {
   const files = await readdir(ANSWERS_DIR).catch(() => [] as string[]);
@@ -160,6 +173,12 @@ export const QUIET_MS = 3 * 60 * 1000;
 
 export const isComplete = (answer: Answer, now = Date.now()) =>
   answer.complete !== false || now - Date.parse(answer.updated_at ?? answer.gathered_at) > QUIET_MS;
+
+/**
+ * Whether readers can buy it. A finished answer stays on sale while another contributor tops it
+ * up: it was finished before the top-up began.
+ */
+export const isSellable = (answer: Answer, now = Date.now()) => isComplete(answer, now) || Boolean(answer.adding);
 
 // ── Topping up a finished answer ────────────────────────────────────────────────────────────
 
@@ -317,7 +336,7 @@ export function checkSubmission(body: unknown): { ok: true; submission: Submissi
 
 // ── Storing: whole answers, and answers built up place by place ─────────────────────────────
 
-const placeKey = (name: string) => words(name).join(' ');
+const placeKey = (name: string) => words(name).join(' ') || name.trim().toLowerCase();
 
 /** What a submission may do, given what is already stored for its question. */
 export function decide(
@@ -344,27 +363,37 @@ export function addPlaces(answer: Answer, submission: Submission, now = new Date
   const retrieved = now.toISOString().slice(0, 10);
   const added: Place[] = [];
 
+  // A top-up answers the same question: it cannot add criteria of its own.
+  const topUp = answer.adding && answer.adding.contributor === submission.contributor ? answer.adding : null;
   for (const criterion of submission.criteria) {
-    if (!answer.criteria.includes(criterion) && answer.criteria.length < 10) answer.criteria.push(criterion);
+    if (!topUp && !answer.criteria.includes(criterion) && answer.criteria.length < 10) answer.criteria.push(criterion);
   }
   for (const place of submission.places) {
     const claims = place.claims.map((claim) => ({ ...claim, retrieved, contributor: submission.contributor }));
     const known = answer.places.find((entry) => placeKey(entry.name) === placeKey(place.name));
     if (known) {
+      // On a place found before the top-up, the top-up may only fill a criterion it has no fact
+      // for. Otherwise piling extra sources onto others' places would move their share of each read.
+      const before = topUp !== null && answer.places.indexOf(known) < topUp.places_before;
       for (const claim of claims) {
-        const has = known.claims.some((c) => c.attribute === claim.attribute && c.source_url === claim.source_url);
-        if (!has && known.claims.length < 10) known.claims.push(claim);
+        const has = before
+          ? known.claims.some((c) => c.attribute === claim.attribute)
+          : known.claims.some((c) => c.attribute === claim.attribute && c.source_url === claim.source_url);
+        if (!has && known.claims.length < 10 && answer.criteria.includes(claim.attribute)) known.claims.push(claim);
       }
       continue;
     }
     if (answer.places.length >= MAX_PLACES) continue;
+    // A top-up's new place counts only with facts about the question's own criteria.
+    const kept = topUp ? claims.filter((claim) => answer.criteria.includes(claim.attribute)) : claims;
+    if (kept.length === 0) continue;
     const entry: Place = {
       id: `${answer.id}-${String(answer.places.length + 1).padStart(3, '0')}`,
       name: place.name,
       address: place.address ?? null,
       area: place.area ?? '',
       website: place.website ?? null,
-      claims,
+      claims: kept,
     };
     answer.places.push(entry);
     added.push(entry);

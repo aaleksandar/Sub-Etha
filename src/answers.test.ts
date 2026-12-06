@@ -10,6 +10,7 @@ import {
   checkSubmission,
   decide,
   isComplete,
+  isSellable,
   lastLook,
   questionId,
   questionKey,
@@ -212,12 +213,13 @@ test('a top-up adds places and facts under the second contributor, and only it c
   answer.adding = { contributor: SECOND, places_before: 2, facts_before: 2 };
   const submission = { ...part('Brand New', 'https://b.example/new', true), contributor: SECOND };
   assert.equal(addPlaces(answer, submission, new Date(soon)).length, 1);
-  // A new source for a place the first contributor found is credited to the second.
+  // Another source for a criterion a place found before the top-up already has is not added:
+  // piling sources onto others' places would move their share of every read.
   addPlaces(answer, { ...part('Place 0', 'https://b.example/other', true), contributor: SECOND }, new Date(soon));
 
   assert.equal(answer.contributor, FIRST);
   assert.equal(answer.places[2].claims[0].contributor, SECOND);
-  assert.deepEqual(answer.places[0].claims.map((claim) => claim.contributor), [FIRST, SECOND]);
+  assert.deepEqual(answer.places[0].claims.map((claim) => claim.contributor), [FIRST]);
   assert.equal(decide(answer, SECOND, soon, 10), 'append');
   assert.equal(decide(answer, FIRST, soon, 10), 'not_yours');
 });
@@ -237,4 +239,59 @@ test('after a look that added nothing the answer rests for a day; a look that ad
 
 test('an answer with 50 places never wants more', () => {
   assert.equal(wantsMore(finished(50), 50, soon), null);
+});
+
+test('a top-up may fill a missing criterion on an earlier place, but cannot add criteria of its own', () => {
+  const answer = finished(1);
+  answer.criteria.push('wifi');
+  answer.adding = { contributor: SECOND, places_before: 1, facts_before: 1 };
+  const filling = { ...part('Place 0', 'https://b.example/wifi', true), contributor: SECOND };
+  filling.criteria = ['wifi'];
+  filling.places[0].claims[0].attribute = 'wifi';
+  addPlaces(answer, filling, new Date(soon));
+  assert.deepEqual(answer.places[0].claims.map((claim) => [claim.attribute, claim.contributor]), [['organic_matcha', FIRST], ['wifi', SECOND]]);
+
+  const own = { ...part('New Place', 'https://b.example/new', true), contributor: SECOND };
+  own.criteria = ['rooftop'];
+  own.places[0].claims[0].attribute = 'rooftop';
+  addPlaces(answer, own, new Date(soon));
+  assert.deepEqual(answer.criteria, ['organic_matcha', 'wifi']);
+  assert.equal(answer.places.some((place) => place.name === 'New Place'), false);
+});
+
+test('a finished answer stays on sale while it is topped up', () => {
+  const answer = finished(2);
+  answer.adding = { contributor: SECOND, places_before: 2, facts_before: 2 };
+  addPlaces(answer, { ...part('Brand New', 'https://b.example/new', true), contributor: SECOND }, new Date(soon));
+  assert.equal(isComplete(answer, soon), false);
+  assert.equal(isSellable(answer, soon), true);
+  assert.equal(isSellable({ ...emptyAnswer(), complete: false, updated_at: new Date(soon).toISOString() }, soon), false);
+});
+
+test('questions in any script get distinct, non-empty, file-safe ids and keys', () => {
+  const ids = [
+    questionId('抹茶カフェ', '東京'),
+    questionId('ラーメン', '東京'),
+    questionId('кофейня с wifi', 'Москва'),
+    questionId('пекарня с wifi', 'Москва'),
+    questionId('???', 'London'),
+  ];
+  for (const id of ids) assert.match(id, /^[a-z0-9-]+$/);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.notEqual(questionKey('кофейня с wifi', 'Москва'), questionKey('пекарня с wifi', 'Москва'));
+  assert.notEqual(questionKey('cafes', 'Tromsø'), questionKey('cafes', 'Troms'));
+  assert.equal(questionKey('cafes', 'Tromsø'), questionKey('cafes', 'Tromso'));
+});
+
+test('long questions that differ only near the end get different ids; short ones keep their readable id', () => {
+  const long = 'warehouses to let with 10m clear height and EV charging and sprinklers and yard space and';
+  assert.notEqual(questionId(`${long} zebra crossings`, 'United Kingdom'), questionId(`${long} zoning approval`, 'United Kingdom'));
+  assert.equal(questionId('organic matcha', 'London'), 'london-matcha-organic');
+});
+
+test('places with non-Latin names are kept apart', () => {
+  const answer = emptyAnswer();
+  addPlaces(answer, part('抹茶館', 'https://a.example/1', true), new Date(soon));
+  addPlaces(answer, part('茶房', 'https://a.example/2', true), new Date(soon));
+  assert.equal(answer.places.length, 2);
 });

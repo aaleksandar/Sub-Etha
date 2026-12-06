@@ -39,6 +39,7 @@ import {
   completeAnswer,
   findAnswer,
   isComplete,
+  isSellable,
   loadAnswers,
   priceOf,
   questionId,
@@ -90,11 +91,19 @@ const RETRY_AFTER_SECONDS = 15;
 const TAPE_LENGTH = 200;
 
 // Limits on money leaving the platform account. 1 HBAR is 100,000,000 tinybars.
+// A limit that does not parse would compare false against everything and switch itself off, so
+// a bad value stops the server instead.
+function tinybarsSetting(name: string, fallback: number) {
+  const raw = process.env[name];
+  const value = raw === undefined || raw === '' ? fallback : Number(raw.replace(/_/g, ''));
+  if (!Number.isSafeInteger(value) || value <= 0) throw new Error(`${name} must be a whole number of tinybars above 0, not "${raw}"`);
+  return value;
+}
 const WITHDRAW_LIMITS: Limits = {
-  min_tinybars: Number(process.env.MIN_WITHDRAW_TINYBARS ?? 10_000_000), // 0.1 HBAR
-  max_per_day_tinybars: Number(process.env.MAX_WITHDRAW_PER_DAY_TINYBARS ?? 2_000_000_000), // 20 HBAR
+  min_tinybars: tinybarsSetting('MIN_WITHDRAW_TINYBARS', 10_000_000), // 0.1 HBAR
+  max_per_day_tinybars: tinybarsSetting('MAX_WITHDRAW_PER_DAY_TINYBARS', 2_000_000_000), // 20 HBAR
 };
-const SWEEP_THRESHOLD_TINYBARS = Number(process.env.SWEEP_THRESHOLD_TINYBARS ?? 500_000_000); // 5 HBAR
+const SWEEP_THRESHOLD_TINYBARS = tinybarsSetting('SWEEP_THRESHOLD_TINYBARS', 500_000_000); // 5 HBAR
 
 /** Credits any open sale to suppliers, then moves the platform's share out if it is due. */
 const settle = () =>
@@ -249,6 +258,8 @@ function recentlyWanted(rows: Awaited<ReturnType<typeof readQuestions>>) {
   const wanted = new Map<string, { limit: number; times: number; first: string; last: string }>();
   for (const row of rows) {
     if (Date.parse(row.at) < since) continue;
+    // A reader turned away by the price was not waiting for more places, and costs nothing to fake.
+    if (row.outcome === 'too_expensive') continue;
     const key = questionKey(row.question, row.city);
     const entry = wanted.get(key) ?? { limit: 0, times: 0, first: row.at, last: row.at };
     entry.limit = Math.max(entry.limit, row.limit);
@@ -440,15 +451,15 @@ app.get('/places', async (req, res, next) => {
 
   const id = questionId(read.question, read.city);
   let stored = await findAnswer(read.question, read.city);
-  if (!stored || !isComplete(stored)) {
+  if (!stored || !isSellable(stored)) {
     if (!stored) await postAsk(id, read);
     const deadline = Date.now() + read.hold * 1000;
     while (Date.now() < deadline && !res.destroyed) {
       await sleep(300);
       stored = await findAnswer(read.question, read.city);
-      if (stored && isComplete(stored)) break;
+      if (stored && isSellable(stored)) break;
     }
-    if (!stored || !isComplete(stored)) {
+    if (!stored || !isSellable(stored)) {
       res.status(202).set('Retry-After', String(RETRY_AFTER_SECONDS));
       res.json(await stillWaiting(id, read, stored));
       return;
@@ -566,7 +577,7 @@ app.get('/quote', async (req, res) => {
     return;
   }
   const stored = await findAnswer(read.question, read.city);
-  if (stored && isComplete(stored)) {
+  if (stored && isSellable(stored)) {
     res.json({ status: 'stored', quote: quoteOf(stored) });
     return;
   }
@@ -831,7 +842,7 @@ async function marketSnapshot() {
     })),
     // Stored answers and what a read of each costs.
     answers: answers
-      .filter((answer) => isComplete(answer))
+      .filter((answer) => isSellable(answer))
       .map((answer) => ({
         id: answer.id,
         question: answer.question,
