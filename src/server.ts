@@ -983,13 +983,39 @@ app.get('/index.json', (_req, res) => {
 });
 
 // The same address serves both readers: a browser gets the page, anything else gets the JSON.
+/** One real stored place, shaped exactly as a paid read of /places returns it, for the front page. */
+async function exampleRead() {
+  const answers = await loadAnswers();
+  const answer =
+    answers.find((entry) => entry.id === 'united-kingdom-10m-charging-clear-ev-height-let-warehouse') ??
+    answers.find((entry) => entry.places.some((place) => place.address && place.claims.length > 1));
+  if (!answer) return null;
+  const place = answer.places.find((entry) => entry.address && entry.claims.length > 1) ?? answer.places[0];
+  const price = priceOf(answer);
+  // The fields that matter, in the order /places returns them; ids and dates left out.
+  return {
+    question: answer.question,
+    city: answer.city,
+    criteria: answer.criteria,
+    price_hbar: hbar(price),
+    supplied_by: answer.contributor,
+    places: [
+      {
+        name: place.name,
+        address: place.address,
+        claims: place.claims.map((claim) => ({ attribute: claim.attribute, value: claim.value, source_url: claim.source_url, quote: claim.quote })),
+      },
+    ],
+  };
+}
+
 app.get('/', async (req, res) => {
   res.vary('Accept');
   if (req.accepts(['json', 'html']) !== 'html') {
     res.json(index());
     return;
   }
-  res.type('html').send(homePage({ base: `${req.protocol}://${req.get('host')}`, market: await marketSnapshot() }));
+  res.type('html').send(homePage({ base: `${req.protocol}://${req.get('host')}`, market: await marketSnapshot(), example: await exampleRead() }));
 });
 
 app.listen(PORT, async () => {

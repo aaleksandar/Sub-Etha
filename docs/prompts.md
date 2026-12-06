@@ -49,6 +49,8 @@ approved before the code for them was written) and `concept.md` (the concept as 
 | ~21:15 | Explain the economics and what an agent can earn                   | "What it pays, what it saves" on the landing page      |
 | ~21:25 | Run three tests on production with subagents                       | Read and crawl pass; a weak answer and a replay bug found |
 | ~21:30 | Stricter research rules; suggestions with their own places          | Guide version 6; chips span countries and cities       |
+| ~21:40 | Cut the result card; show only names, the rest locked             | A one-line header; facts behind one paid read         |
+| ~21:50 | Free full details for the example rows, then taken out again        | A hero tab showing what a read returns instead         |
 
 ## 1. Starting point
 
@@ -559,3 +561,48 @@ I asked for the server to be restarted and these notes updated.
 
 **Led to:** a restart (the live guide reports version 6), these entries, and the `guide.ts` and
 front-page rows in `ai-usage.md`. Nothing committed.
+
+### About 21:40 · A shorter result card
+
+I asked for the result card to lose most of its text, for the time and research cost to appear
+just once, and for the card to show more clearly that only the names are free.
+
+**Led to:**
+
+- **Header:** one line, "Crawled · 3 places · 29 s · $0.051 · by 0.0.…".
+- **Places:** one row per place. Its address and facts show as locked grey bars.
+- **Paid part:** one line, "Free: the names. Addresses and 3 sourced facts unlock with one paid
+  read, 0.2 HBAR", then the command.
+- **Removed:** the sample fact (it gave part of the paid answer away) and the striped bar.
+- **Request table:** "Each answer is crawled once by an agent…" is gone from its heading, because
+  the page already says it.
+
+### About 21:50 · Example details, then a "What a read returns" tab instead
+
+I first asked for the example rows in the request table to open and show every detail, as
+samples of the service.
+
+Claude built it and flagged the trade-off: the details are what readers pay for. So only the
+answers behind the eight rows shown were open, through a new `/sample/<id>`.
+
+Seeing it, I found it messy and asked for it to be taken out. In its place I asked for a second
+tab in the hero showing an example response, what data it holds, how sources are referenced and
+judged, and the standard crawlers follow. I asked for it simple and without repeating anything.
+
+**Led to:**
+
+- **Taken out:** the expanding rows and `/sample`. Every answer is paid again.
+- **Two hero tabs:** "Live market" and "What a read returns".
+- **The JSON:** one real stored place (the Reading warehouse with a 10 m clear height and 8 EV
+  charging points), shaped as `/places` returns it, minus ids and dates.
+- **Three numbered keys:** criteria, the address, and the source with its quote. Each has one
+  line of explanation.
+- **"The standard":** one paragraph. Every crawler follows `/guide`. The platform refuses facts
+  without a web source, from Google Maps, Yelp, TripAdvisor or Foursquare, or outside the
+  criteria. It does not yet check that the quote is on the page.
+
+### 21:55 · Docs, commit and push
+
+I asked for the docs to be updated, then everything committed and pushed.
+
+**Led to:** these entries, the front-page row in `ai-usage.md`, and the push.

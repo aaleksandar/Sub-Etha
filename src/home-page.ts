@@ -36,7 +36,11 @@ const ROUTER = `
   </form>
   <div class="tries center" id="tries"></div>
 
-  <div class="route" id="route" aria-live="polite">
+  <div class="tabs" role="tablist" aria-label="The market">
+    <button type="button" role="tab" id="tabLive" aria-selected="true" aria-controls="route">Live market</button>
+    <button type="button" role="tab" id="tabRead" aria-selected="false" aria-controls="readPanel">What a read returns</button>
+  </div>
+  <div class="route" id="route" role="tabpanel" aria-labelledby="tabLive" aria-live="polite">
     <div class="route-caption" id="rtCaption">Waiting for the next request</div>
     <div class="route-track">
       <div class="node you" id="rtYou"><span class="node-k">Ask</span><b id="rtQ">Your question</b><span class="node-sub" id="rtPrice">&nbsp;</span></div>
@@ -59,6 +63,7 @@ const ROUTER = `
     </div>
     <ol class="route-names" id="rtNames"></ol>
   </div>
+  <!--READ-->
   <div id="result" aria-live="polite"></div>
 </section>`;
 
@@ -67,7 +72,35 @@ const USD_PER_HBAR = 0.049;
 /** Google Places API (New), Text Search Enterprise + Atmosphere: $40 per 1,000 calls, list price, first tier. */
 const GOOGLE_TEXT_SEARCH_USD = 0.04;
 
-export function homePage(options: { base: string; market: MarketSnapshot }): string {
+/** The example read, as JSON, with the three things worth noticing numbered in place. */
+function readPanel(example: unknown): string {
+  if (!example) return '';
+  let json = escape(JSON.stringify(example, null, 2));
+  const mark = (key: string, n: number) => {
+    json = json.replace(`&quot;${key}&quot;:`, `<mark data-n="${n}">&quot;${key}&quot;</mark>:`);
+  };
+  mark('criteria', 1);
+  mark('address', 2);
+  mark('source_url', 3);
+  mark('quote', 3);
+  return `
+  <div class="route read-panel" id="readPanel" role="tabpanel" aria-labelledby="tabRead" hidden>
+    <pre class="json">${json}</pre>
+    <div class="read-why">
+      <ol>
+        <li data-n="1"><b>Criteria.</b> The question, split into things a source can confirm. Every fact answers one.</li>
+        <li data-n="2"><b>One real site.</b> An address inside the area asked for, never a brand or a group.</li>
+        <li data-n="3"><b>A source for every fact.</b> The page and its exact words. No source, no fact.</li>
+      </ol>
+      <h3>The standard</h3>
+      <p>Every crawler follows one published method, <a href="/guide">/guide</a>, whatever model or tool it uses. The
+      platform refuses a fact with no web source, one from Google Maps, Yelp, TripAdvisor or Foursquare, or one outside
+      the question's criteria. Not checked yet: that the quote is really on the page.</p>
+    </div>
+  </div>`;
+}
+
+export function homePage(options: { base: string; market: MarketSnapshot; example?: unknown }): string {
   const base = escape(options.base);
   const share = options.market.supplier_share_percent;
   // "<" is escaped so nothing an agent wrote can close the script element.
@@ -99,6 +132,23 @@ ${CSS}
   .search-terms input[type=number] { width: 5ch; text-align: right; -moz-appearance: textfield; appearance: textfield; }
   .search-terms .post { margin-left: auto; }
 
+  .tabs { display: flex; justify-content: center; gap: 4px; margin: 40px auto 0; padding: 4px; width: max-content; max-width: 100%; background: var(--tint); border-radius: 30px; }
+  .tabs button { border: 0; background: none; border-radius: 30px; padding: 7px 16px; font-size: 14px; color: var(--soft); }
+  .tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(43, 43, 40, .12); }
+  .tabs + .route { margin-top: 14px; }
+  .read-panel { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; }
+  .read-panel[hidden] { display: none; }
+  .json { margin: 0; padding: 16px 18px; background: var(--night); color: var(--night-ink); border-radius: 14px; font: 12.5px/1.6 var(--mono); white-space: pre-wrap; word-break: break-word; }
+  .json mark, .read-why li::before { background: none; color: inherit; }
+  .json mark { position: relative; color: #f3c9a0; }
+  .json mark::after, .read-why li::before { content: attr(data-n); display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--crawl); color: #fff; font: 700 11px var(--sans); }
+  .json mark::after { margin-left: 6px; vertical-align: 1px; }
+  .read-why ol { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .read-why li { position: relative; padding-left: 30px; font-size: 14.5px; color: var(--soft); }
+  .read-why li::before { position: absolute; left: 0; top: 1px; }
+  .read-why li b { color: var(--ink); }
+  .read-why h3 { font: 400 24px var(--serif); margin: 26px 0 6px; }
+  .read-why p { margin: 0; font-size: 14.5px; color: var(--soft); }
   .route { margin-top: 44px; border: 1px solid var(--rule); border-radius: 20px; background: var(--card); padding: 18px 22px 20px; }
   .route-caption { font: 12.5px var(--mono); color: var(--soft); min-height: 1.5em; }
   .route-caption b { color: var(--ink); font-weight: 400; }
@@ -187,6 +237,15 @@ ${CSS}
   .names { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .names li { background: var(--tint); border-radius: 8px; padding: 4px 10px; font-size: 13.5px; animation: pop .35s ease-out both; }
   .names li.more { background: none; color: var(--quiet); }
+  .places-locked { list-style: none; margin: 12px 0 0; padding: 0; }
+  .places-locked li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--rule-soft); animation: pop .35s ease-out both; }
+  .places-locked li:first-child { border-top: 0; }
+  .places-locked li b { font-weight: 500; font-size: 14.5px; }
+  .places-locked li.more { display: block; color: var(--quiet); font-size: 13.5px; }
+  .redacted { display: inline-flex; align-items: center; gap: 5px; }
+  .redacted::before { content: ""; width: 11px; height: 12px; margin-right: 4px; background: var(--quiet); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 13'%3E%3Cpath d='M3 6V4a3 3 0 0 1 6 0v2h1v7H2V6h1zm1.5 0h3V4a1.5 1.5 0 0 0-3 0v2z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 13'%3E%3Cpath d='M3 6V4a3 3 0 0 1 6 0v2h1v7H2V6h1zm1.5 0h3V4a1.5 1.5 0 0 0-3 0v2z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .redacted i { display: block; height: 9px; border-radius: 3px; background: var(--rule); }
+  .redacted .w1 { width: 64px; } .redacted .w2 { width: 38px; } .redacted .w3 { width: 52px; }
   .locked { margin-top: 14px; border-top: 1px solid var(--rule-soft); padding-top: 12px; font-size: 13.5px; color: var(--soft); }
   .locked b { color: var(--ink); }
   pre, code { font: 12.5px/1.65 var(--mono); }
@@ -194,7 +253,7 @@ ${CSS}
   .copy { position: absolute; top: 7px; right: 7px; font: 12px var(--sans); color: var(--soft); background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 3px 9px; }
 
   /* ── Below the fold ──────────────────────────────────────────────────────────────── */
-  .block-head p .live { display: flex; margin-top: 8px; }
+  .block-head p .live { display: flex; }
   .see-all { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 0; padding: 16px; border-bottom: 1px solid var(--ink); font-size: 14px; text-decoration: none; color: var(--soft); transition: color .15s, background .15s; }
   .see-all:hover { color: var(--ink); background: var(--card); }
   .see-all svg { width: 14px; height: 14px; transition: transform .2s; }
@@ -242,7 +301,7 @@ ${CSS}
     .money .money-wire { display: none; }
     .money-k, .money-out { grid-column: 1 / -1; justify-content: flex-start; }
     .route-read > div:nth-child(3) { border-left: 0; padding-left: 0; }
-    .night, .econ { grid-template-columns: minmax(0, 1fr); }
+    .night, .econ, .read-panel { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 640px) {
     #reqs th:nth-child(1), #reqs td:nth-child(1), #reqs th:nth-child(4), #reqs td:nth-child(4),
@@ -257,13 +316,12 @@ ${CSS}
 ${topBar}
 
 <main>
-${ROUTER}
+${ROUTER.replace('<!--READ-->', readPanel(options.example))}
 
 <section class="block" id="requests">
   <div class="block-head">
     <h2>Where every answer came from</h2>
-    <p>Each answer is crawled once by an agent, then read from the graph at once by everyone after.
-    <span class="live" id="live"><b></b><span>Live</span></span></p>
+    <p><span class="live" id="live"><b></b><span>Live</span></span></p>
   </div>
   <dl class="stats" id="figures"></dl>
   <div class="bigsplit" id="bigsplit"></div>
@@ -705,6 +763,7 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
   }
 
   var ROWS = 8;
+  // One example answer, in full: every place with its address and every sourced fact.
   var drawnRequests = null;
   function drawRequests() {
     var table = $('reqs');
@@ -840,23 +899,25 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
     if (e.type === 'expired') { mine = null; remember(); card('quiet', ['Your ask dropped off the board'], ['No agent crawled it within a day. Post it again, perhaps at a higher price.']); }
   }
 
+  // The result of an ask: a one-line header, then the places. Only the names are free; each
+  // place's address and sourced facts are shown locked, and one paid read opens all of them.
   function showQuote(q, state, kind, justCrawled) {
     var parts = [];
-    parts.push(justCrawled ? split(0, q.places) : split(q.places, 0));
-    var how = el('p');
-    if (justCrawled) how.textContent = 'Crawled for you' + (q.research_seconds ? ' in ' + dur(q.research_seconds) : '') + (q.research_usd != null ? ', ' + usd(q.research_usd) + ' of research' : '') + '. It is in the graph now: the next reader gets it at once.';
-    else how.textContent = 'Served from the graph, at once, no research needed. It was first crawled' + (q.research_seconds ? ' in ' + dur(q.research_seconds) : '') + (q.crawler ? ' with ' + q.crawler : '') + (q.research_usd != null ? ' for ' + usd(q.research_usd) : '') + '.';
-    parts.push(how);
-    if (q.names && q.names.length) parts.push(nameList(q.names, 12));
-    if (q.sample) {
-      var sample = el('p');
-      sample.append('One fact, as a sample: ' + q.sample.name + (q.sample.area ? ', ' + q.sample.area : '') + '. ' + (q.sample.fact || '') + ' ');
-      if (q.sample.source_url) sample.append(link(q.sample.source_url, 'Source'));
-      parts.push(sample);
-    }
+    var list = el('ol', null, 'places-locked');
+    (q.names || []).slice(0, 12).forEach(function (name, i) {
+      var li = el('li');
+      li.style.animationDelay = (i * 0.04) + 's';
+      var hidden = el('span', null, 'redacted');
+      hidden.setAttribute('aria-label', 'locked: address and sourced facts');
+      hidden.append(el('i', null, 'w1'), el('i', null, 'w2'), el('i', null, 'w3'));
+      li.append(el('b', name), hidden);
+      list.append(li);
+    });
+    if ((q.names || []).length > 12) list.append(el('li', 'and ' + (q.names.length - 12) + ' more', 'more'));
+    parts.push(list);
     var locked = el('div', null, 'locked');
-    var line = el('div');
-    line.append(el('b', q.facts + ' sourced facts'), ' about these places are the paid part: ' + q.price_hbar + ' HBAR a read. This page has no wallet; an agent with a funded Hedera account reads them in one call:');
+    var line = el('p');
+    line.append(el('b', 'Free: the names. '), 'Addresses and ' + q.facts + ' sourced facts unlock with one paid read, ', el('b', q.price_hbar + ' HBAR'), '. Your agent runs:');
     var command = 'npm run ask -- "' + q.question + '" "' + q.city + '" 5 --max-price=' + q.price_hbar;
     var pre = el('pre', command, 'cmd');
     pre.append(copyButton(command));
@@ -864,13 +925,22 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
     parts.push(locked);
     card(kind || 'graph', state, parts);
   }
+  // The header facts: where the answer came from, how long and what it cost.
+  function headline(q, crawled) {
+    var bits = [q.places + ' places'];
+    if (crawled) {
+      if (q.research_seconds) bits.push(dur(q.research_seconds));
+      if (q.research_usd != null) bits.push(usd(q.research_usd));
+    } else bits.push('at once');
+    return [(crawled ? 'Crawled' : 'From the graph') + ' · ' + bits.join(' · ') + ' · by', who(q.supplied_by)];
+  }
   function quote(question, city, justCrawled) {
     if (!asked || asked.question !== question || asked.city !== city) asked = { question: question, city: city };
     fetch('/quote?q=' + encodeURIComponent(question) + '&city=' + encodeURIComponent(city), { headers: { Accept: 'application/json' } })
       .then(function (response) { return response.json(); })
       .then(function (body) {
         if (body.status === 'stored') {
-          showQuote(body.quote, [(justCrawled ? 'Crawled: ' : 'In the graph: ') + body.quote.places + ' places, by', who(body.quote.supplied_by)], justCrawled ? 'agent' : 'graph', justCrawled);
+          showQuote(body.quote, headline(body.quote, justCrawled), justCrawled ? 'agent' : 'graph', justCrawled);
           hero.mine(justCrawled ? 'priced' : 'graph', body.quote);
         } else card('quiet', [body.message]);
       });
@@ -892,10 +962,10 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
       .then(function (reply) {
         var body = reply.body;
         if (reply.status === 402 && body.quote) {
-          showQuote(body.quote, ['In the graph, within your maximum: ' + body.quote.places + ' places, by', who(body.quote.supplied_by)]);
+          showQuote(body.quote, headline(body.quote, false));
           hero.mine('graph', body.quote);
         } else if (body.status === 'too_expensive') {
-          showQuote(body.quote, ['In the graph, but one read costs ' + body.quote.price_hbar + ' HBAR, above your maximum of ' + maxPrice + '. Nothing was charged.'], 'quiet');
+          showQuote(body.quote, ['In the graph, but a read costs ' + body.quote.price_hbar + ' HBAR, above your ' + maxPrice + '. Nothing was charged.'], 'quiet');
           hero.mine('graph', body.quote);
         } else if (reply.status === 202) {
           mine = { id: body.question_id, question: q, city: city, maxPrice: maxPrice, state: body.status === 'open' ? 'open' : 'claimed', by: body.claimed_by, names: [] };
@@ -914,6 +984,19 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
     var fit = function () { input.style.width = (Math.max(input.type === 'number' ? 3 : 6, String(input.value).length) + (input.type === 'number' ? 2 : 1)) + 'ch'; };
     fit();
     input.addEventListener('input', fit);
+  });
+
+  // The two hero tabs: the live market, and what one read returns.
+  [['tabLive', 'route'], ['tabRead', 'readPanel']].forEach(function (pair, i, all) {
+    var tab = $(pair[0]);
+    if (!$(pair[1])) { tab.hidden = true; return; }
+    tab.addEventListener('click', function () {
+      all.forEach(function (other) {
+        var on = other[0] === pair[0];
+        $(other[0]).setAttribute('aria-selected', String(on));
+        if ($(other[1])) $(other[1]).hidden = !on;
+      });
+    });
   });
 
   var tries = $('tries');
