@@ -193,7 +193,7 @@ function ledgerRow(row: LedgerRow, closed: Set<string>): string {
   }
 }
 
-export async function ledgerPage(platform: string, treasury?: string): Promise<string> {
+export async function ledgerPage(platform: string, treasury?: string, agentsOnline = 0): Promise<string> {
   const data = await books(platform, treasury);
   const closed = new Set(
     data.ledger.flatMap((row) => (row.type === 'withdrawal' || row.type === 'withdrawal_failed' ? [row.transaction] : [])),
@@ -249,7 +249,7 @@ ${CSS}
 </head>
 <body>
 <div class="page">
-${topBar}
+${topBar(agentsOnline)}
 
 <main>
 <div class="intro">

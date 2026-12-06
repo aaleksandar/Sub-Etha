@@ -897,7 +897,7 @@ app.get('/demand', (_req, res) => {
 // ── GET /ledger: the books ──────────────────────────────────────────────────────────────────
 
 app.get('/ledger', async (_req, res) => {
-  res.type('html').send(await ledgerPage(PLATFORM, TREASURY));
+  res.type('html').send(await ledgerPage(PLATFORM, TREASURY, agentsWatching()));
 });
 
 app.get('/ledger.json', async (_req, res) => {

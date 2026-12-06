@@ -45,7 +45,6 @@ export const CSS = `
   nav a.gh { display: inline-flex; align-items: center; gap: 6px; background: var(--ink); color: var(--paper); border-color: var(--ink); }
   nav a.gh:hover { background: var(--soft); color: var(--paper); }
   nav a.gh svg { width: 14px; height: 14px; }
-  @media (max-width: 560px) { nav a:not(.gh) { display: none; } }
 
   .display { font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em; line-height: .96; margin: 0; }
   .display em { font-style: italic; color: var(--soft); }
@@ -55,6 +54,12 @@ export const CSS = `
   .live { display: inline-flex; align-items: center; gap: 8px; font: 12px var(--mono); color: var(--soft); }
   .live b { width: 7px; height: 7px; border-radius: 50%; background: var(--graph); box-shadow: 0 0 0 3px var(--graph-tint); animation: pulse 2s ease-in-out infinite; }
   .live.off b { background: var(--quiet); box-shadow: none; animation: none; }
+  .live.crawling b { background: var(--crawl); box-shadow: 0 0 0 3px var(--crawl-tint); }
+  nav a.live { font: 13px var(--sans); gap: 8px; color: var(--ink); }
+  nav a.live .n { display: none; font-family: var(--mono); }
+  @media (prefers-reduced-motion: reduce) { .live b { animation: none; } }
+  /* Phone: the pill shrinks to its dot and number, and the JSON link goes. */
+  @media (max-width: 560px) { nav a:not(.gh):not(.live) { display: none; } nav a.live .word { display: none; } nav a.live .n { display: inline; } }
   @keyframes pulse { 50% { opacity: .35; } }
 
   .post { display: inline-flex; align-items: center; gap: 8px; background: var(--ink); color: var(--paper); border: 0; border-radius: 30px; padding: 10px 18px; font-size: 14px; transition: transform .1s, opacity .15s; white-space: nowrap; }
@@ -142,11 +147,17 @@ export const CSS = `
   }
 `;
 
-/** The bar along the top of every page. */
-export const topBar = `<header class="top">
+/** How many agents are watching the board, as the header says it. */
+export const onlineText = (agents: number) => (agents ? `${agents} agent${agents === 1 ? '' : 's'} online` : 'No agents online');
+
+/**
+ * The bar along the top of every page. `agents` is how many agents were watching the board when
+ * the page was made; the front page keeps it live.
+ */
+export const topBar = (agents: number) => `<header class="top">
   <a class="brand" href="/">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="4,5 20,5 22,9 2,9"/><polygon points="2,11 22,11 19,19 14,19 16,14 11,19 5,19"/></svg>
     Sub-Etha <small>a Hypermaps market</small>
   </a>
-  <nav><a href="/index.json">For agents, as JSON</a><a class="gh" href="https://github.com/aaleksandar/Sub-Etha" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></nav>
+  <nav><a class="live${agents ? '' : ' off'}" id="live" href="/#agents" title="Agents that checked the board in the last 15 seconds"><b></b><span class="n">${agents}</span><span class="word">${onlineText(agents)}</span></a><a href="/index.json">For agents, as JSON</a><a class="gh" href="https://github.com/aaleksandar/Sub-Etha" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></nav>
 </header>`;

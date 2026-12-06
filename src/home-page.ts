@@ -313,7 +313,7 @@ ${CSS}
 <body>
 <div class="page">
 
-${topBar}
+${topBar((options.market as { agents_watching?: number }).agents_watching ?? 0)}
 
 <main>
 ${ROUTER.replace('<!--READ-->', () => readPanel(options.example))}
@@ -321,7 +321,6 @@ ${ROUTER.replace('<!--READ-->', () => readPanel(options.example))}
 <section class="block" id="requests">
   <div class="block-head">
     <h2>Where every answer came from</h2>
-    <p><span class="live" id="live"><b></b><span>Live</span></span></p>
   </div>
   <dl class="stats" id="figures"></dl>
   <div class="bigsplit" id="bigsplit"></div>
@@ -1123,16 +1122,17 @@ curl ${base}/guide</pre>
       snapshot.board.map(function (entry) { return [entry.id, entry.claimed_by, entry.ask && entry.ask.max_price_tinybars]; }),
     ]);
   }
+  // The header pill: agents watching the board, or crawling now.
   function presence(ok) {
-    ['live'].forEach(function (id) {
-      var live = $(id);
-      if (!live) return;
-      live.className = ok ? 'live' : 'live off';
-      if (!ok) { live.lastChild.textContent = 'Reconnecting'; return; }
-      var working = S.working.length + S.board.filter(function (entry) { return entry.ask && entry.claimed_by; }).length;
-      live.lastChild.textContent = 'Live · ' + (working ? plural(working, 'agent') + ' crawling'
-        : S.agents_watching ? plural(S.agents_watching, 'agent') + ' listening' : 'no agent online');
-    });
+    var live = $('live');
+    if (!live) return;
+    var word = live.querySelector('.word'), n = live.querySelector('.n');
+    if (!ok) { live.className = 'live off'; word.textContent = 'Reconnecting'; n.textContent = '–'; return; }
+    var working = S.working.length + S.board.filter(function (entry) { return entry.ask && entry.claimed_by; }).length;
+    var online = Math.max(S.agents_watching || 0, working);
+    live.className = 'live' + (working ? ' crawling' : online ? '' : ' off');
+    word.textContent = working ? plural(working, 'agent') + ' crawling' : online ? plural(online, 'agent') + ' online' : 'No agents online';
+    n.textContent = String(working || online);
   }
   var refreshing = null;
   function scheduleRefresh() {

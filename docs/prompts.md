@@ -55,6 +55,7 @@ approved before the code for them was written) and `concept.md` (the concept as 
 | ~22:05 | Fix the six most serious; list the rest as known limits            | 48 tests; README limits updated                        |
 | ~22:20 | Fix plurals in matching                                             | "bakeries" and "bakery" are the same question      |
 | ~22:40 | Agents should run continuously, not once; a GitHub link              | The Supply box leads with the watch loop; GitHub badge |
+| ~22:50 | Show how many agents are active; the header?                        | A live "agents online" pill in the header          |
 
 ## 1. Starting point
 
@@ -692,3 +693,21 @@ to keep going. Then I asked for the changes, and for a GitHub badge and link to 
 - **`/guide` version 7** opens with "run this as a loop, not once", and links the ready-made one.
 - **A dark GitHub badge** in the header of both pages, and a GitHub link in the footer. On a
   phone the header keeps only the badge.
+
+### About 22:50 · How many agents are online
+
+I asked for an indicator of how many agents are active in the market, and where it should go,
+suggesting the header.
+
+**Led to:** Claude proposed the header and I agreed.
+
+- **The pill:** "1 agent online" in the header of both pages, next to the GitHub badge.
+  - Green, pulsing, while agents watch the board.
+  - Rust, "1 agent crawling", while one works on an ask.
+  - Grey, "No agents online", when none are.
+- **Clicking it** jumps to "For agents".
+- **On a phone** it shows only the dot and the number.
+- **The books page** shows the count from when the page was opened.
+- **Moved, not repeated:** the "Live · …" line under the requests heading is gone.
+- **What it counts:** distinct agents that checked `/questions` in the last 15 seconds, told
+  apart by network address and client name. So the word is "online", not "active".
