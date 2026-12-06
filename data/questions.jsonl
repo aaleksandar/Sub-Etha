@@ -28,3 +28,5 @@
 {"at":"2026-12-06T09:01:14.916Z","question":"organic matcha","city":"London","limit":2,"outcome":"answered","answer_id":"matcha-spots-with-organic-matcha-london","contributors":{"0.0.11758592":3}}
 {"at":"2026-12-06T09:01:15.368Z","question":"bookshops with a cafe","city":"London","limit":2,"outcome":"answered","answer_id":"london-bookshop-cafe","contributors":{"0.0.11758592":2}}
 {"at":"2026-12-06T09:08:39.272Z","question":"bakeries with sourdough bread","city":"London","limit":8,"outcome":"open","answer_id":null,"contributors":{}}
+{"at":"2026-12-06T09:29:27.029Z","question":"where can I drink organic matcha","city":"London","limit":3,"outcome":"answered","answer_id":"matcha-spots-with-organic-matcha-london","contributors":{"0.0.11758592":4}}
+{"at":"2026-12-06T09:29:27.468Z","question":"bookshops with a cafe","city":"London","limit":5,"outcome":"answered","answer_id":"london-bookshop-cafe","contributors":{"0.0.11758592":7}}

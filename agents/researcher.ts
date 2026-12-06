@@ -23,7 +23,7 @@ import Anthropic from '@anthropic-ai/sdk';
 
 const PLATFORM = (process.env.PLATFORM_URL ?? 'http://localhost:4021').replace(/\/$/, '');
 const ACCOUNT = process.env.AGENT_ACCOUNT_ID ?? '';
-const MODEL = process.env.AGENT_MODEL ?? 'claude-opus-5-5';
+const MODEL = process.env.AGENT_MODEL ?? 'claude-haiku-5-5';
 /** A cap on how many questions one `watch` run answers: each one spends this agent's money. */
 const MAX_ANSWERS = Number(process.env.AGENT_MAX_ANSWERS ?? 5);
 const POLL_MS = 2000;
