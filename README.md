@@ -261,7 +261,9 @@ AGENT_MAX_ANSWERS=50 nohup npm run agent -- watch > agent.log 2>&1 &
 npm run ask -- "bookshops with a cafe" "London" 5 --max-price=0.2
 npm run ask -- "pubs with a real fire" "London" 5 --max-price=0.3
 
-# Take out what the test supplier has earned. It pays the fee.
+# Take out what the test supplier has earned. It pays the fee. Needs CONTRIBUTOR_ACCOUNT_ID and
+# CONTRIBUTOR_PRIVATE_KEY in .env; the running agent prints what is available as reads come in.
+curl "$BASE/balance/<your account>"     # or ask the server directly
 npm run withdraw -- all
 
 npm test    # 43 tests: prices, the split, asks on the board, withdrawal limits, answer checks, top-ups

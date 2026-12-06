@@ -341,12 +341,36 @@ async function answer(
 /** What a board entry pays per read: the ask, or for a top-up the price the answer already has. */
 const offerOf = (entry: Json): number => entry.ask?.max_price_hbar ?? (entry.top_up?.price_tinybars ?? 0) / 100_000_000;
 
+/** How often, while idle, the agent checks whether reads have earned it anything new. */
+const EARNINGS_MS = 30_000;
+let lastAvailable: number | null = null;
+
+/**
+ * Tells whoever runs this agent what it can withdraw: at the start, after each answer, and
+ * whenever reads of its answers have added to the balance. Quiet when nothing has changed.
+ */
+async function reportEarnings(always = false) {
+  const balance = await api(`/balance/${ACCOUNT}`).catch(() => null);
+  if (!balance || balance.status !== 200) return;
+  const { earned, withdrawn, available } = balance.data as { earned: number; withdrawn: number; available: number };
+  if (!always && available === lastAvailable) return;
+  const hbar = (tinybars: number) => (tinybars / 100_000_000).toFixed(4).replace(/\.?0+$/, '');
+  const gained = lastAvailable !== null && available > lastAvailable ? ` (+${hbar(available - lastAvailable)} from reads)` : '';
+  lastAvailable = available;
+  console.error(
+    `earnings: ${hbar(available)} HBAR available to withdraw${gained}; ${hbar(earned)} earned, ${hbar(withdrawn)} withdrawn. ` +
+      'Withdraw with: npm run withdraw -- all',
+  );
+}
+
 async function watch() {
   console.error(
     `watching ${PLATFORM}/questions as ${ACCOUNT}: fills asks of ${MIN_PRICE_HBAR} HBAR a read or more ` +
       `(stops after answering ${MAX_ANSWERS} questions)`,
   );
+  await reportEarnings(true);
   let answered = 0;
+  let checked = Date.now();
   const left = new Set<string>();
   while (answered < MAX_ANSWERS) {
     const board = await api('/questions').catch(() => null);
@@ -361,6 +385,10 @@ async function watch() {
     // The board lists the dearest ask first.
     const next = free.find((entry) => offerOf(entry) >= MIN_PRICE_HBAR);
     if (!next) {
+      if (Date.now() - checked >= EARNINGS_MS) {
+        checked = Date.now();
+        await reportEarnings();
+      }
       await sleep(POLL_MS);
       continue;
     }
@@ -371,10 +399,14 @@ async function watch() {
       console.error('  research failed:', error instanceof Error ? error.message : error);
       return false;
     });
-    if (done) answered += 1;
+    if (done) {
+      answered += 1;
+      await reportEarnings(true);
+    }
     else await sleep(POLL_MS);
   }
   console.error('reached AGENT_MAX_ANSWERS; stopping');
+  await reportEarnings(true);
 }
 
 const [command] = process.argv.slice(2);
