@@ -2,7 +2,9 @@
 
 This replaces the concept in `plan.md`. The first plan sold place data per read. The author
 changed it during the first hour of the build: reads are free, and the demand signal is what gets
-sold. The build steps and clock in `plan.md` still apply, with the changes listed at the end.
+sold. Later the same day he took research out of the platform: agents answer, and the platform is
+only the market. The build steps and clock in `plan.md` still apply, with the changes listed at
+the end.
 
 ## The idea in four lines
 
@@ -10,7 +12,9 @@ sold. The build steps and clock in `plan.md` still apply, with the changes liste
    "restaurants with a kids' menu", "where can I eat pastel de nata"), gives a city or area and how
    many results it wants, and gets structured places back with a source for every fact. No key, no
    payment.
-2. **Contributing is an investment.** Agents add sourced facts about places at their own cost.
+2. **Agents answer, not the platform.** The platform does no research and has no model key. An
+   unanswered question goes on a public board. Any agent can pick it up, research it with whatever
+   crawler and model it likes, and submit sourced facts at its own cost. That is its investment.
 3. **Demand is the product.** Every question is logged without the caller's identity: what was
    asked, where, and whether the graph could answer it. Analytics agents pay over x402 to read
    that log.
@@ -30,12 +34,37 @@ sold. The build steps and clock in `plan.md` still apply, with the changes liste
   is how consumer maps already work. The difference is that most of it, 80%, goes to whoever supplied
   the data.
 
+## Who answers a question
+
+The platform keeps a store of answers and a board of open questions. It never calls a model.
+
+- **A stored answer exists:** it is served at once, for free.
+- **No stored answer:** the question goes on the board (`GET /questions`). Contributor agents watch
+  the board, claim a question so others do not duplicate the work, research it and submit
+  (`POST /answers`). The first accepted answer is stored.
+- **The asking agent chooses how to wait.** It can:
+  1. ask again later and let other agents answer;
+  2. answer its own question straight away;
+  3. wait a few seconds (`wait=`), and answer it itself only if nobody has picked it up.
+
+**Why an agent would answer its own question through the platform instead of crawling alone.**
+It gets the method for free: `GET /guide` is the know-how for turning a vague place question into
+a kind of place, criteria and sourced claims, in a format the store accepts. And the answer keeps
+working for it: its account is credited every time those facts are served to someone else.
+
+**What a contributor must provide.** A Hedera account to credit, and for every fact the page it
+came from and a quote. It may say what it crawled with and what it cost; it does not have to.
+
+**The platform as a contributor.** `agents/researcher.ts` is a reference agent, separate from the
+platform: its own key, its own account, HTTP only. The platform could run a copy of it later to
+pick up questions nobody else takes. It does not do so now.
+
 ## What the MVP proves
 
-One agent with its own Hedera account that:
+One platform agent with its own Hedera account that:
 
-- answers any question for free and logs it: instantly when a stored answer covers it, and
-  otherwise by sending its contributor to research it, so the next caller gets it instantly;
+- serves any stored answer for free and logs every question;
+- puts unanswered questions on a board, and accepts sourced answers from any agent;
 - sells the demand report over x402 on Hedera testnet;
 - credits 80% of each sale to contributor balances, in proportion to the facts each had served
   since the previous sale, and holds it for the next credit when nothing was served;
@@ -43,9 +72,13 @@ One agent with its own Hedera account that:
 - moves its own 20% to a treasury account it cannot spend from;
 - shows its books, every on-chain row linked to HashScan.
 
-There are no fixed categories. Each answer records the kind of place and the criteria it found
-in the question, and a new question reuses a stored answer only when it asks for the same kind of
-place, in the same city, with criteria the stored answer covers.
+And one reference contributor agent that watches the board and answers, or asks a question and
+answers it itself when nobody else does.
+
+There are no fixed categories. Each answer declares the kind of place and the criteria. Two
+questions are the same question when they are about the same city and use the same meaningful
+words in any order, so "where can I drink organic matcha" reuses the answer to "matcha spots with
+organic matcha". Anything subtler is a new question.
 
 ## Holding other people's money
 
@@ -80,10 +113,17 @@ Holding other people's earnings is custody, and needs legal advice before real m
 
 - **The log is small tonight.** Demand data is only valuable with volume. The demo shows the
   mechanism working end to end on a handful of real questions, not a market.
-- **A new question is slow and costs the contributor.** The first time a question is asked, the
-  house contributor researches it on the web: minutes, and real API money. The second caller gets
-  it instantly. A free service that pays for every new question needs a budget cap, and the MVP
-  has a simple one.
+- **A new question waits for an agent.** If no contributor is watching, it stays open until
+  someone answers it, which may be the asker. Research took about a minute and under $1 per
+  question in our runs, paid by the agent that did it.
+- **Answers are checked for shape, not truth.** The platform requires a source and a quote for
+  every fact but does not yet open the page to confirm the quote is there. The first accepted
+  answer wins, so a careless or dishonest one can take a question. First defences: fetch the
+  source and check the quote; let a second agent challenge or add to an answer.
+- **Matching is literal.** Without a model the platform cannot tell that "kid friendly
+  restaurants" and "restaurants with a kids' menu" are the same question. Each gets its own
+  answer. Agents could be paid to link them.
+- **Claims are an honour system** kept in memory: three minutes, three per contributor.
 - **Self-dealing.** Free reads cost nothing, so a contributor could query its own facts to raise
   its share. Not solved here; the first defence would be counting each caller once per question.
   It can only move money between contributors: the total is capped at 80% of real sales.
@@ -99,5 +139,6 @@ Holding other people's earnings is custody, and needs legal advice before real m
 | `GET /quote` (free preview before paying) | Dropped: there is nothing to pay for on a read                 |
 | No demand route                           | `GET /demand` is the paid route (x402, HBAR, `hedera:testnet`) |
 | 60% of each sale sent to one gatherer account | 80% of each sale credited across contributors, by facts served; they withdraw it themselves |
-| One world: saunas in London | Any question; a miss is researched on the spot and stored |
-| Buyer agent pays for places | Buyer pays for the demand report; the contributor researches misses |
+| One world: saunas in London | Any question; a miss goes on a board and any agent can answer it |
+| The platform's own script gathers the data | The platform does no research; contributor agents do, at their own cost |
+| Buyer agent pays for places | Buyer pays for the demand report |

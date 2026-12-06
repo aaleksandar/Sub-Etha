@@ -1,0 +1,227 @@
+{
+  "id": "london-kid-menu-restaurant",
+  "question": "restaurants with a kids menu",
+  "city": "London",
+  "kind": "restaurant",
+  "criteria": [
+    "kids_menu"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T08:17:25.442Z",
+  "crawler": "claude-opus-5-5 with web search",
+  "cost": {
+    "usd": 0.7862
+  },
+  "places": [
+    {
+      "id": "london-kid-menu-restaurant-001",
+      "name": "Dishoom Covent Garden",
+      "address": "12 Upper St Martin's Lane, London WC2H 9FB",
+      "area": "Covent Garden",
+      "website": "https://www.dishoom.com",
+      "claims": [
+        {
+          "attribute": "kids_menu",
+          "value": "yes: children's menu served at breakfast, lunch and dinner (e.g. cinnamon pancakes, eggs & beans on toast)",
+          "source_url": "https://www.dishoom.com/menu/children-covent-garden/",
+          "quote": "Take a look at the Dishoom Covent Garden Children's Menu, available at breakfast, lunch and dinner.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-kid-menu-restaurant-002",
+      "name": "Giraffe Southbank",
+      "address": "Riverside Level 1, Royal Festival Hall, Belvedere Road, London SE1 8XX",
+      "area": "South Bank",
+      "website": "https://giraffe.net",
+      "claims": [
+        {
+          "attribute": "kids_menu",
+          "value": "yes: kids' breakfast and lunch/dinner menu for under-10s",
+          "source_url": "https://southbank.london/eat-and-drink/giraffe",
+          "quote": "there's a dedicated kids' breakfast and lunch/dinner menu (for kids under 10)",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "kids_menu",
+          "value": "yes: from £6 for a main and two sides",
+          "source_url": "https://southbank.london/eat-and-drink/giraffe",
+          "quote": "the kids menu starts at £6 for a main and two sides",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-kid-menu-restaurant-003",
+      "name": "Bill's Baker Street",
+      "address": null,
+      "area": "Marylebone",
+      "website": "https://bills-website.co.uk",
+      "claims": [
+        {
+          "attribute": "kids_menu",
+          "value": "yes: kids' breakfast and lunch dishes such as beef burger and tomato & cheese pasta",
+          "source_url": "https://bills-website.co.uk/events/baker-street-kids-family-menu/",
+          "quote": "For lunch, kids can tuck into satisfying classics like our Beef Burger or tasty tomato & cheese pasta.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-kid-menu-restaurant-004",
+      "name": "Kanishka",
+      "address": "17-19 Maddox Street, London W1S 2QH",
+      "area": "Mayfair",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "kids_menu",
+          "value": "yes: dedicated children's menu including paneer tikka and Old Delhi butter chicken",
+          "source_url": "https://guide.michelin.com/gb/en/article/travel/best-family-friendly-restaurants-london",
+          "quote": "Kanishka in Mayfair is one of the few Indian restaurants with a dedicated children's menu",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "kids_menu",
+          "value": "yes: praised as a very thoughtful children's menu",
+          "source_url": "https://www.thegoodwebguide.co.uk/article/food/reviewed-kanishka-by-atul-kochhar-mayfair/26127",
+          "quote": "thanks to one of the most thoughtful children's menus we've encountered",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-kid-menu-restaurant-005",
+      "name": "BAO King's Cross",
+      "address": null,
+      "area": "King's Cross",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "kids_menu",
+          "value": "yes: kids choose any three items (bao, fried chicken, dumplings, fries etc.); also at BAO Battersea",
+          "source_url": "https://www.visitlondon.com/things-to-do/food-and-drink/restaurant/best-family-restaurants",
+          "quote": "Both BAO Battersea and BAO King's Cross offer a dedicated kids' menu",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-kid-menu-restaurant-006",
+      "name": "Flat Iron Southbank",
+      "address": "Royal Festival Hall, Belvedere Road, London SE1 8XX",
+      "area": "South Bank",
+      "website": "https://flatironsteak.co.uk",
+      "claims": [
+        {
+          "attribute": "kids_menu",
+          "value": "yes: kids' menu available at select branches including Southbank",
+          "source_url": "https://flatironsteak.co.uk/faqs/",
+          "quote": "A kids' menu is available at select restaurants: Hammersmith, Kensington, Piccadilly, Southbank",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "kids_menu",
+          "value": "yes",
+          "source_url": "https://www.visitlondon.com/things-to-do/food-and-drink/restaurant/best-family-restaurants",
+          "quote": "Southbank is one of the most family-friendly of Flat Iron's branches, with a dedicated kids menu",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-kid-menu-restaurant-007",
+      "name": "Rosa's Thai Spitalfields",
+      "address": "12 Hanbury Street, London E1 6QR",
+      "area": "Spitalfields",
+      "website": "https://rosasthai.com",
+      "claims": [
+        {
+          "attribute": "kids_menu",
+          "value": "yes: 'Little Rosa's' build-your-own kids' menu with mild Thai dishes",
+          "source_url": "https://rosasthai.com/locations/rosas-thai-restaurant-delivery-takeaway-spitalfields",
+          "quote": "Our kids' menu is a tasty, Thai, build-your-own meal adventure.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "kids_menu",
+          "value": "yes: £7.50 for a starter, main and drink",
+          "source_url": "https://rosasthai.com/news-and-events/kid-friendly-thai-restaurant",
+          "quote": "For just £7.50, kids can pick their own feast from mild, fuss-free Thai flavours",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-kid-menu-restaurant-008",
+      "name": "Humble Grape",
+      "address": null,
+      "area": "Battersea, Canary Wharf and Islington",
+      "website": "https://www.humblegrape.co.uk",
+      "claims": [
+        {
+          "attribute": "kids_menu",
+          "value": "yes: 3-course 'Little Grape' children's menu for £12 on weekends at Battersea, Canary Wharf and Islington",
+          "source_url": "https://www.humblegrape.co.uk/family-friendly-dining",
+          "quote": "Available on weekends at Battersea, Canary Wharf and Islington for just £12, the Little Grape Menu gives kids three courses",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-kid-menu-restaurant-009",
+      "name": "Farang",
+      "address": "72 Highbury Park, London N5 2XE",
+      "area": "Highbury",
+      "website": "https://faranglondon.co.uk",
+      "claims": [
+        {
+          "attribute": "kids_menu",
+          "value": "yes: children's menu with dishes like battered chicken bites and sticky rice",
+          "source_url": "https://guide.michelin.com/gb/en/article/travel/best-family-friendly-restaurants-london",
+          "quote": "At Farang, the children's menu offers younger diners a taste of Thailand",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "kids_menu",
+          "value": "yes: kids menu listed on the venue's menus page",
+          "source_url": "https://faranglondon.co.uk/farang-menus",
+          "quote": "Menus Kids Menu",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-kid-menu-restaurant-010",
+      "name": "Poppies Fish & Chips Spitalfields",
+      "address": "6-8 Hanbury Street, London E1 6QR",
+      "area": "Spitalfields",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "kids_menu",
+          "value": "yes: children's meals (cod bites and chips) listed on its Deliveroo delivery menu",
+          "source_url": "https://deliveroo.co.uk/menu/london/brick-lane/poppies",
+          "quote": "Children's Meals: Cod Bites and Chips 3pc Cod Bites served with Chips",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ]
+}

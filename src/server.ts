@@ -1,28 +1,41 @@
-// The platform agent.
+// The platform agent: a market for place answers. It does no research and calls no model.
 //
-//   GET /places?q=…&city=…&limit=…   free: sourced places for any question; logs the question
+//   GET /places?q=…&city=…&limit=…   free: sourced places for any question; logs the question.
+//                                    Add &wait=<seconds> to wait for an agent to pick it up.
+//   GET /questions                   free: the board of open questions, for contributor agents
+//   POST /questions/<id>/claim       a contributor says it is researching a question
+//   GET /guide                       free: how to research a question so the answer is accepted
+//   POST /answers                    a contributor submits a sourced answer
 //   GET /demand                      paid over x402 (HBAR, Hedera testnet): what was asked
 //   GET /ledger                      free: the agent's books, every transfer linked to HashScan
 //   GET /balance/<account>           free: what a contributor has earned and can withdraw
 //   POST /withdraw                   a contributor takes out its balance and pays the network fee
 //   GET /                            free: describes the routes, for agents and people
 //
-// 80% of every demand payment is credited to the contributors whose facts were served
-// (payout.ts). They withdraw when they choose, within the limits in withdraw.ts.
-//
-// A question a stored answer covers is served at once. Anything else is researched on the web by
-// the house contributor, stored, and served to whoever asks next.
+// A question with a stored answer is served at once. Anything else goes on the board, where any
+// agent can answer it, including the agent that asked. 80% of every demand payment is credited to
+// the contributors whose facts were served (payout.ts); they withdraw within the limits in
+// withdraw.ts.
 //
 // AI-written, reviewed by the author (see docs/ai-usage.md). The x402 wiring follows Hedera's
 // official example, hedera-dev/x402-inference-pay-per-request-poc.
 
-import express, { type Request } from 'express';
+import express, { type Request, type Response } from 'express';
 import { HTTPFacilitatorClient, x402ResourceServer } from '@x402/core/server';
 import { paymentMiddleware } from '@x402/express';
 import { ExactHederaScheme } from '@x402/hedera/exact/server';
-import { answerId, gather, type Answer } from './gather.ts';
+import {
+  HEDERA_ACCOUNT,
+  checkSubmission,
+  findAnswer,
+  loadAnswers,
+  questionId,
+  questionKey,
+  storeAnswer,
+  type Answer,
+} from './answers.ts';
+import { guide } from './guide.ts';
 import { books, ledgerPage } from './ledger-page.ts';
-import { findAnswer } from './match.ts';
 import { CONTRIBUTOR_SHARE_PERCENT, creditOpenSales, summarise } from './payout.ts';
 import { logLedger, logQuestion, readLedger, readQuestions } from './store.ts';
 import { settlePending, sweepPlatformShare, withdraw, type Limits } from './withdraw.ts';
@@ -33,16 +46,20 @@ const PLATFORM = required('PLATFORM_ACCOUNT_ID');
 const PLATFORM_KEY = required('PLATFORM_PRIVATE_KEY'); // co-signs withdrawals and sweeps
 // The platform's own share is swept here. Its key must never be on this server.
 const TREASURY = process.env.TREASURY_ACCOUNT_ID || undefined;
-const CONTRIBUTOR = required('CONTRIBUTOR_ACCOUNT_ID');
 const FACILITATOR_URL = process.env.FACILITATOR_URL ?? 'https://api.testnet.blocky402.com';
 const PORT = Number(process.env.PORT ?? 4021);
 const NETWORK = 'hedera:testnet';
 
-// Decisions to review: what one demand report costs, and how many new questions the house
-// contributor will research per day (each one took about a minute and about $1 in the first run).
+// Decisions to review: what one demand report costs, and the market's timings.
 const DEMAND_PRICE_TINYBARS = process.env.DEMAND_PRICE_TINYBARS ?? '100000000'; // 1 HBAR
-const MAX_RESEARCH_PER_DAY = Number(process.env.MAX_RESEARCH_PER_DAY ?? 20);
+/** How long a caller may hold a request open while it waits for an agent to pick the question up. */
+const MAX_WAIT_SECONDS = 25;
+/** How long a claim keeps other contributors off a question. Research takes about a minute. */
+const CLAIM_SECONDS = 180;
+const MAX_CLAIMS_PER_CONTRIBUTOR = 3;
 const RETRY_AFTER_SECONDS = 30;
+/** The same unanswered question is logged as demand at most once in this window, so polling does not inflate it. */
+const OPEN_LOG_WINDOW_MS = 5 * 60 * 1000;
 
 // Limits on money leaving the platform account. 1 HBAR is 100,000,000 tinybars.
 const WITHDRAW_LIMITS: Limits = {
@@ -118,14 +135,65 @@ app.use(
   ),
 );
 
-// ── GET /places: free ───────────────────────────────────────────────────────────────────────
+// ── The board: open questions and who is on them ────────────────────────────────────────────
 
-const researching = new Map<string, Promise<void>>();
+const claims = new Map<string, { contributor: string; expires: number }>();
+const lastLoggedOpen = new Map<string, number>();
+
+function activeClaim(id: string) {
+  const claim = claims.get(id);
+  if (claim && claim.expires > Date.now()) return claim;
+  claims.delete(id);
+  return null;
+}
+
+/** Questions that were asked and have no stored answer, most asked first. */
+async function openQuestions() {
+  const [rows, answers] = await Promise.all([readQuestions(), loadAnswers()]);
+  const answered = new Set(answers.map((answer) => questionKey(answer.question, answer.city)));
+  const open = new Map<
+    string,
+    { id: string; question: string; city: string; limit: number; times_asked: number; first_asked: string; last_asked: string }
+  >();
+
+  for (const row of rows) {
+    if (answered.has(questionKey(row.question, row.city))) continue;
+    const id = questionId(row.question, row.city);
+    const entry = open.get(id) ?? {
+      id,
+      question: row.question,
+      city: row.city,
+      limit: row.limit,
+      times_asked: 0,
+      first_asked: row.at,
+      last_asked: row.at,
+    };
+    entry.times_asked += 1;
+    entry.limit = Math.max(entry.limit, row.limit);
+    entry.last_asked = row.at;
+    open.set(id, entry);
+  }
+
+  return [...open.values()]
+    .map((entry) => {
+      const claim = activeClaim(entry.id);
+      return {
+        ...entry,
+        claimed_by: claim?.contributor ?? null,
+        claim_expires_in_seconds: claim ? Math.ceil((claim.expires - Date.now()) / 1000) : null,
+      };
+    })
+    .sort((a, b) => b.times_asked - a.times_asked);
+}
+
+// ── GET /places: free ───────────────────────────────────────────────────────────────────────
 
 const queryText = (req: Request, name: string) => {
   const value = req.query[name];
   return typeof value === 'string' ? value.trim() : '';
 };
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Counts each contributor's facts among the places being returned. */
 function contributorsOf(places: Answer['places']): Record<string, number> {
@@ -136,16 +204,28 @@ function contributorsOf(places: Answer['places']): Record<string, number> {
   return counts;
 }
 
-async function researchStartedToday(): Promise<number> {
-  const today = new Date().toISOString().slice(0, 10);
-  const rows = await readQuestions();
-  return rows.filter((row) => row.outcome === 'researching' && row.at.startsWith(today)).length;
+/** Sends a stored answer and logs the serve, which is what contributors are credited on. */
+async function serve(res: Response, stored: Answer, question: string, city: string, limit: number) {
+  const places = stored.places.slice(0, limit);
+  await logQuestion({ question, city, limit, outcome: 'answered', answer_id: stored.id, contributors: contributorsOf(places) });
+  res.json({
+    status: 'answered',
+    question,
+    city,
+    kind: stored.kind,
+    criteria: stored.criteria,
+    answered_by: stored.contributor,
+    gathered_at: stored.gathered_at,
+    count: places.length,
+    places,
+  });
 }
 
 app.get('/places', async (req, res) => {
   const question = queryText(req, 'q');
   const city = queryText(req, 'city');
   const limit = Number(queryText(req, 'limit') || 10);
+  const wait = Number(queryText(req, 'wait') || 0);
 
   if (!question || !city || question.length > 200 || city.length > 100) {
     res.status(400).json({ error: 'Give q (the question) and city, e.g. /places?q=organic+matcha&city=London&limit=5' });
@@ -155,112 +235,169 @@ app.get('/places', async (req, res) => {
     res.status(400).json({ error: 'limit must be a whole number from 1 to 50' });
     return;
   }
-
-  const key = answerId(question, city);
-
-  // Already being researched: tell the caller to come back, without logging the question twice.
-  if (researching.has(key)) {
-    res.status(202).set('Retry-After', String(RETRY_AFTER_SECONDS));
-    res.json({ status: 'researching', retry_after_seconds: RETRY_AFTER_SECONDS });
+  if (!Number.isFinite(wait) || wait < 0 || wait > MAX_WAIT_SECONDS) {
+    res.status(400).json({ error: `wait must be from 0 to ${MAX_WAIT_SECONDS} seconds` });
     return;
   }
 
-  let stored: Answer | null;
-  try {
-    stored = await findAnswer(question, city);
-  } catch (error) {
-    console.error('matching failed:', error);
-    res.status(503).json({ error: 'Could not check stored answers; try again shortly.' });
-    return;
-  }
-
+  const stored = await findAnswer(question, city);
   if (stored) {
-    const places = stored.places.slice(0, limit);
-    await logQuestion({
-      question,
-      city,
-      limit,
-      outcome: places.length > 0 ? 'answered' : 'unmet',
-      answer_id: stored.id,
-      contributors: contributorsOf(places),
-    });
-    res.json({
-      status: places.length > 0 ? 'answered' : 'no_places_found',
-      question,
-      city,
-      kind: stored.kind,
-      criteria: stored.criteria,
-      gathered_at: stored.gathered_at,
-      count: places.length,
-      places,
-    });
+    await serve(res, stored, question, city, limit);
     return;
   }
 
-  // A miss past the daily cap is still logged: unmet demand is what contributors want to see.
-  if ((await researchStartedToday()) >= MAX_RESEARCH_PER_DAY) {
-    await logQuestion({ question, city, limit, outcome: 'unmet', answer_id: null, contributors: {} });
-    res.status(503).json({
-      status: 'unmet',
-      message: 'No stored answer, and the research budget for today is used up. The question was logged.',
-    });
-    return;
+  // Nobody has answered this yet. Logging it puts it on the board and into the demand report.
+  const id = questionId(question, city);
+  if (Date.now() - (lastLoggedOpen.get(id) ?? 0) > OPEN_LOG_WINDOW_MS) {
+    lastLoggedOpen.set(id, Date.now());
+    await logQuestion({ question, city, limit, outcome: 'open', answer_id: null, contributors: {} });
   }
 
-  await logQuestion({ question, city, limit, outcome: 'researching', answer_id: key, contributors: {} });
-  researching.set(
-    key,
-    gather({ question, city, limit: Math.max(limit, 10), contributor: CONTRIBUTOR })
-      .then((answer) => console.log(`researched ${key}: ${answer.places.length} places, $${answer.cost.usd}`))
-      .catch((error) => console.error(`research failed for ${key}:`, error))
-      .finally(() => researching.delete(key)),
-  );
+  // The caller may wait a few seconds to see whether an agent picks it up or answers it. If one
+  // was already on it when the request came in, the wait is for the answer itself.
+  const claimedAtStart = Boolean(activeClaim(id));
+  const deadline = Date.now() + wait * 1000;
+  while (Date.now() < deadline && !res.destroyed) {
+    await sleep(300);
+    const arrived = await findAnswer(question, city);
+    if (arrived) {
+      await serve(res, arrived, question, city, limit);
+      return;
+    }
+    if (!claimedAtStart && activeClaim(id)) break;
+  }
 
+  const claim = activeClaim(id);
   res.status(202).set('Retry-After', String(RETRY_AFTER_SECONDS));
   res.json({
-    status: 'researching',
+    status: claim ? 'claimed' : 'open',
+    question_id: id,
+    claimed_by: claim?.contributor ?? null,
     retry_after_seconds: RETRY_AFTER_SECONDS,
-    message: 'Nobody has asked this before. It is being researched now; ask again in about a minute.',
+    message: claim
+      ? `Contributor ${claim.contributor} is researching this now. Ask again in about a minute.`
+      : 'No stored answer, and no contributor has picked this up yet. It is on the board. ' +
+        'Ask again later, or answer it yourself.',
+    answer_it_yourself: {
+      why:
+        'You research it with your own crawler and model, following the guide, and submit the result. You get ' +
+        'the structured answer back, and your account earns whenever those facts are served to others.',
+      guide: 'GET /guide',
+      claim: `POST /questions/${id}/claim {"contributor": "<your Hedera account>"}`,
+      submit: 'POST /answers',
+    },
+  });
+});
+
+// ── The market: board, claims, guide, answers ───────────────────────────────────────────────
+
+app.get('/questions', async (_req, res) => {
+  const open = await openQuestions();
+  res.json({ count: open.length, how_to_answer: 'GET /guide', open });
+});
+
+app.post('/questions/:id/claim', express.json({ limit: '4kb' }), async (req, res) => {
+  const id = req.params.id;
+  const contributor = (req.body as { contributor?: unknown } | undefined)?.contributor;
+  if (typeof contributor !== 'string' || !HEDERA_ACCOUNT.test(contributor)) {
+    res.status(400).json({ error: 'POST {"contributor": "<your Hedera account id, e.g. 0.0.12345>"}' });
+    return;
+  }
+  if (!(await openQuestions()).some((entry) => entry.id === id)) {
+    res.status(404).json({ error: 'No open question with that id. See GET /questions.' });
+    return;
+  }
+  const existing = activeClaim(id);
+  if (existing && existing.contributor !== contributor) {
+    res.status(409).json({ status: 'claimed', claimed_by: existing.contributor });
+    return;
+  }
+  const held = [...claims.entries()].filter(([key, claim]) => key !== id && claim.contributor === contributor && activeClaim(key));
+  if (held.length >= MAX_CLAIMS_PER_CONTRIBUTOR) {
+    res.status(429).json({ error: `A contributor can hold ${MAX_CLAIMS_PER_CONTRIBUTOR} claims at a time.` });
+    return;
+  }
+  claims.set(id, { contributor, expires: Date.now() + CLAIM_SECONDS * 1000 });
+  res.json({ status: 'claimed', question_id: id, claimed_by: contributor, expires_in_seconds: CLAIM_SECONDS });
+});
+
+app.get('/guide', (_req, res) => {
+  res.json(guide(CONTRIBUTOR_SHARE_PERCENT));
+});
+
+app.post('/answers', express.json({ limit: '512kb' }), async (req, res) => {
+  const checked = checkSubmission(req.body);
+  if (!checked.ok) {
+    res.status(400).json({ status: 'rejected', problems: checked.problems, guide: 'GET /guide' });
+    return;
+  }
+  const { submission } = checked;
+  const id = questionId(submission.question, submission.city);
+
+  const claim = activeClaim(id);
+  if (claim && claim.contributor !== submission.contributor) {
+    res.status(409).json({ status: 'claimed', claimed_by: claim.contributor });
+    return;
+  }
+
+  const answer = await storeAnswer(submission);
+  if (!answer) {
+    res.status(409).json({ status: 'already_answered', message: 'This question already has a stored answer.' });
+    return;
+  }
+  claims.delete(id);
+
+  const facts = answer.places.reduce((sum, place) => sum + place.claims.length, 0);
+  console.log(`answer accepted: ${answer.id} from ${answer.contributor}, ${answer.places.length} places, ${facts} facts`);
+  res.status(201).json({
+    status: 'accepted',
+    answer_id: answer.id,
+    count: answer.places.length,
+    facts,
+    earning: `Your account earns whenever these facts are served. See GET /balance/${answer.contributor}.`,
+    places: answer.places,
   });
 });
 
 // ── GET /demand: paid ───────────────────────────────────────────────────────────────────────
 
 app.get('/demand', async (_req, res) => {
-  const rows = await readQuestions();
+  const [rows, open] = await Promise.all([readQuestions(), openQuestions()]);
+  const openIds = new Set(open.map((entry) => entry.id));
   const groups = new Map<
     string,
-    { question: string; city: string; asked: number; answered: number; unmet: number; researched: number; last_asked: string }
+    { question: string; city: string; times_unanswered: number; times_served: number; open_now: boolean; last_asked: string }
   >();
 
   for (const row of rows) {
-    const key = `${row.city.toLowerCase()}|${row.question.toLowerCase()}`;
-    const group = groups.get(key) ?? {
+    const id = questionId(row.question, row.city);
+    const group = groups.get(id) ?? {
       question: row.question,
       city: row.city,
-      asked: 0,
-      answered: 0,
-      unmet: 0,
-      researched: 0,
+      times_unanswered: 0,
+      times_served: 0,
+      open_now: openIds.has(id),
       last_asked: row.at,
     };
-    group.asked += 1;
-    if (row.outcome === 'answered') group.answered += 1;
-    if (row.outcome === 'unmet') group.unmet += 1;
-    if (row.outcome === 'researching') group.researched += 1;
+    // Each row is one moment: either the question was served, or it was asked and had no answer.
+    if (row.outcome === 'answered') group.times_served += 1;
+    else group.times_unanswered += 1;
     if (row.at > group.last_asked) group.last_asked = row.at;
-    groups.set(key, group);
+    groups.set(id, group);
   }
 
-  // Unanswered questions first, then the most asked.
-  const questions = [...groups.values()].sort((a, b) => b.unmet - a.unmet || b.asked - a.asked);
+  // Questions nobody has answered yet first, then the ones that went unanswered most often.
+  const questions = [...groups.values()].sort(
+    (a, b) => Number(b.open_now) - Number(a.open_now) || b.times_unanswered - a.times_unanswered || b.times_served - a.times_served,
+  );
 
   res.json({
     from: rows[0]?.at ?? null,
     to: rows.at(-1)?.at ?? null,
-    total_asked: rows.length,
-    total_answered: rows.filter((row) => row.outcome === 'answered').length,
-    total_unmet: rows.filter((row) => row.outcome === 'unmet').length,
+    times_served: rows.filter((row) => row.outcome === 'answered').length,
+    times_unanswered: rows.filter((row) => row.outcome !== 'answered').length,
+    open_now: open.length,
+    note: `The same unanswered question is counted at most once every ${OPEN_LOG_WINDOW_MS / 60000} minutes.`,
     questions,
   });
 });
@@ -306,17 +443,25 @@ app.post('/withdraw', express.json({ limit: '64kb' }), async (req, res) => {
 app.get('/', (_req, res) => {
   res.json({
     name: 'Place answers, free. Demand, paid.',
+    what:
+      'A market for place answers. Asking is free. Agents answer open questions with sourced facts and earn ' +
+      'when those facts are served. The platform does no research itself.',
     platform_account: PLATFORM,
     routes: {
-      'GET /places?q=<question>&city=<city or area>&limit=<1-50>': {
+      'GET /places?q=<question>&city=<city or area>&limit=<1-50>&wait=<0-25>': {
         price: 'free',
         returns:
-          'Places with a source URL and quote for every fact. A new question returns 202 with ' +
-          'status "researching"; ask again after retry_after_seconds.',
+          'Places with a source URL and quote for every fact. An unanswered question returns 202: status ' +
+          '"claimed" when a contributor is on it, "open" when nobody is. wait holds the request open that many ' +
+          'seconds for an agent to pick it up. You can also answer it yourself.',
       },
+      'GET /questions': { price: 'free', returns: 'Open questions, most asked first, and who has claimed them.' },
+      'GET /guide': { price: 'free', returns: 'How to research a question and the format an answer must have.' },
+      'POST /questions/<id>/claim': { price: 'free', returns: 'Marks you as researching a question for 3 minutes.' },
+      'POST /answers': { price: 'free', returns: 'Stores your sourced answer and credits your Hedera account.' },
       'GET /demand': {
         price: { amount_tinybars: DEMAND_PRICE_TINYBARS, asset: 'HBAR', network: NETWORK, protocol: 'x402' },
-        returns: 'Questions asked, grouped by city, with counts and whether they were answered.',
+        returns: 'Every question asked: how often it was served, how often it had no answer, and whether it is open now.',
       },
       'GET /ledger': { price: 'free', returns: 'Revenue, contributor balances and what the platform keeps.' },
       'GET /balance/<hedera account>': { price: 'free', returns: 'What a contributor has earned and can withdraw.' },

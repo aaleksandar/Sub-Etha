@@ -1,0 +1,217 @@
+{
+  "id": "london-food-restaurant-vegan",
+  "question": "restaurants with vegan food",
+  "city": "London",
+  "kind": "restaurant",
+  "criteria": [
+    "vegan_food"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T08:23:03.580Z",
+  "crawler": "claude-opus-5-5 with web search",
+  "cost": {
+    "usd": 0.6651
+  },
+  "places": [
+    {
+      "id": "london-food-restaurant-vegan-001",
+      "name": "Mildreds Soho",
+      "address": "45 Lexington Street, London W1F 9AN",
+      "area": "Soho",
+      "website": "https://www.mildreds.com/soho/",
+      "claims": [
+        {
+          "attribute": "vegan_food",
+          "value": "yes: fully vegan restaurant since 1988, globally inspired plant-based food",
+          "source_url": "https://www.mildreds.com/soho/",
+          "quote": "Mildreds Soho is London's original vegan pioneer. Since 1988, we've served vibrant, globally inspired plant-based food",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "vegan_food",
+          "value": "yes: named best vegan restaurant for a group dinner",
+          "source_url": "https://www.squaremeal.co.uk/restaurants/best-for/best-vegan-restaurants-in-london_9452",
+          "quote": "Best vegan restaurant for a group dinner: Mildreds, Soho",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-food-restaurant-vegan-002",
+      "name": "Holy Carrot",
+      "address": "156 Portobello Road, London W11 2EB",
+      "area": "Notting Hill",
+      "website": "https://holycarrot.co.uk",
+      "claims": [
+        {
+          "attribute": "vegan_food",
+          "value": "yes: vegan cuisine, listed in the Michelin Guide",
+          "source_url": "https://guide.michelin.com/gb/en/greater-london/london/restaurant/holy-carrot",
+          "quote": "London's constantly expanding vegan food scene received another boost when this former pop-up and supper club opened up permanently on Portobello Road.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "vegan_food",
+          "value": "yes: flame-scorched plant-based menu by an ex-Acme Fire Cult chef",
+          "source_url": "https://thenudge.com/best-vegan-restaurants-london/",
+          "quote": "Holy Carrot in Notting Hill is probably one of the chicest vegan restaurants in London.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-food-restaurant-vegan-003",
+      "name": "Plates London",
+      "address": "320 Old Street, London EC1V 9DR",
+      "area": "Shoreditch",
+      "website": "https://plates-london.com",
+      "claims": [
+        {
+          "attribute": "vegan_food",
+          "value": "yes: first vegan restaurant in the UK with a Michelin star",
+          "source_url": "https://theweek.com/culture-life/food-drink/plates-uks-first-vegan-michelin-starred-restaurant-is-clever-brilliant-fun",
+          "quote": "Plates in Shoreditch, east London, has become the first plant-based restaurant in the UK to earn a coveted Michelin star.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "vegan_food",
+          "value": "yes: plant-based fine dining",
+          "source_url": "https://www.veganfoodandliving.com/features/best-vegan-restaurants-london/",
+          "quote": "For a truly special vegan dining experience, Plates London should be firmly at the top of your list.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-food-restaurant-vegan-004",
+      "name": "Purezza Camden",
+      "address": "45-47 Parkway, Camden Town, London NW1 7PN",
+      "area": "Camden Town",
+      "website": "https://purezza.co.uk/locations/camden/",
+      "claims": [
+        {
+          "attribute": "vegan_food",
+          "value": "yes: fully vegan pizzeria",
+          "source_url": "https://purezza.co.uk/locations/camden/",
+          "quote": "At Purezza Camden, we are proud to be the largest vegan restaurant in the UK",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "vegan_food",
+          "value": "yes: the whole menu is free of egg, dairy and meat",
+          "source_url": "https://www.timeout.com/london/restaurants/purezza",
+          "quote": "everything on the menu, from the small plates to the main event, is egg, dairy and meat-free.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-food-restaurant-vegan-005",
+      "name": "Andu Ethiopian Vegan Cafe",
+      "address": "528 Kingsland Road, London E8 4AH",
+      "area": "Dalston",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "vegan_food",
+          "value": "yes: cash-only, fully vegan Ethiopian food",
+          "source_url": "https://www.theinfatuation.com/london/reviews/andu-cafe",
+          "quote": "Andu Café is a cash-only, vegan spot in Dalston serving great Ethiopian food.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "vegan_food",
+          "value": "yes: traditional vegan Ethiopian plates for about £11",
+          "source_url": "https://thenudge.com/london-restaurants/andu-cafe/",
+          "quote": "Andu Ethiopian Vegan Cafe is a laid-back Ethiopian joint serving plates of traditional vegan Ethiopian food for £11.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-food-restaurant-vegan-006",
+      "name": "Mallow Borough Market",
+      "address": "1 Cathedral Street, London SE1 9DE",
+      "area": "Borough / London Bridge",
+      "website": "https://mallowlondon.com",
+      "claims": [
+        {
+          "attribute": "vegan_food",
+          "value": "yes: 100% vegan restaurant",
+          "source_url": "https://substack.com/home/post/p-153649587",
+          "quote": "Mallow is a 100% vegan restaurant with two locations, Borough Market and Canary Wharf.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "vegan_food",
+          "value": "yes: named best vegan weekend brunch",
+          "source_url": "https://www.squaremeal.co.uk/restaurants/best-for/best-vegan-restaurants-in-london_9452",
+          "quote": "Best vegan weekend brunch: Mallow, London Bridge",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-food-restaurant-vegan-007",
+      "name": "The Spread Eagle",
+      "address": "Homerton High Street, London E9 6AS",
+      "area": "Homerton",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "vegan_food",
+          "value": "yes: London's first 100% vegan pub, with a restaurant",
+          "source_url": "https://fatgayvegan.com/2026/03/26/new-menu-at-legendary-london-vegan-pub/",
+          "quote": "The Spread Eagle is a 100% vegan pub situated on Homerton High Street",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "vegan_food",
+          "value": "yes: first fully vegan pub in London",
+          "source_url": "https://www.visitlondon.com/things-to-do/food-and-drink/restaurant/vegan",
+          "quote": "Find London's first completely vegan pub, The Spread Eagle, in Homerton in east London.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-food-restaurant-vegan-008",
+      "name": "Tofu Vegan Islington",
+      "address": "105 Upper Street, London N1 1QN",
+      "area": "Islington",
+      "website": "https://tofuvegan.com",
+      "claims": [
+        {
+          "attribute": "vegan_food",
+          "value": "yes: vegan Chinese (Sichuan, Cantonese, Dongbei) and vegan dim sum",
+          "source_url": "https://www.squaremeal.co.uk/restaurants/tofu-vegan-islington_24410",
+          "quote": "Tofu Vegan is a vegan Chinese restaurant in Islington, specialising in Sichuan, Cantonese and Dongbei cooking, as well as vegan dim sum.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "vegan_food",
+          "value": "yes: vegan outpost of the Xi'an Impression group",
+          "source_url": "https://www.thegoodfoodguide.co.uk/restaurant/tofu-vegan-islington/id/42852",
+          "quote": "There's fierce competition for a table at this vegan outpost from the feted Xi'an Impression stable.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ]
+}

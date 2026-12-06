@@ -5,3 +5,13 @@
 {"at":"2026-12-06T07:46:42.098Z","question":"where can I eat pastel de nata","city":"London","limit":3,"outcome":"answered","answer_id":"where-can-i-eat-pastel-de-nata-london","contributors":{"0.0.11758592":6}}
 {"at":"2026-12-06T08:00:51.000Z","question":"matcha spots with organic matcha","city":"London","limit":3,"outcome":"answered","answer_id":"matcha-spots-with-organic-matcha-london","contributors":{"0.0.11758592":4}}
 {"at":"2026-12-06T08:02:43.684Z","question":"where can i eat pastel de nata","city":"London","limit":5,"outcome":"answered","answer_id":"where-can-i-eat-pastel-de-nata-london","contributors":{"0.0.11758592":8}}
+{"at":"2026-12-06T08:15:09.271Z","question":"matcha spots with organic matcha","city":"London","limit":2,"outcome":"answered","answer_id":"matcha-spots-with-organic-matcha-london","contributors":{"0.0.11758592":3}}
+{"at":"2026-12-06T08:15:09.350Z","question":"where can I drink organic matcha","city":"london","limit":2,"outcome":"answered","answer_id":"matcha-spots-with-organic-matcha-london","contributors":{"0.0.11758592":3}}
+{"at":"2026-12-06T08:15:09.361Z","question":"best pastel de nata","city":"London","limit":10,"outcome":"answered","answer_id":"where-can-i-eat-pastel-de-nata-london","contributors":{"0.0.11758592":12}}
+{"at":"2026-12-06T08:15:09.371Z","question":"coworking spaces with external monitors","city":"London","limit":5,"outcome":"open","answer_id":null,"contributors":{}}
+{"at":"2026-12-06T08:15:41.974Z","question":"coworking spaces with external monitors","city":"London","limit":5,"outcome":"open","answer_id":null,"contributors":{}}
+{"at":"2026-12-06T08:16:22.060Z","question":"coworking spaces with external monitors","city":"London","limit":5,"outcome":"answered","answer_id":"london-coworking-external-monitor-space","contributors":{"0.0.11758592":14}}
+{"at":"2026-12-06T08:16:28.590Z","question":"restaurants with a kids menu","city":"London","limit":4,"outcome":"open","answer_id":null,"contributors":{}}
+{"at":"2026-12-06T08:17:25.639Z","question":"restaurant with kids menus","city":"london","limit":2,"outcome":"answered","answer_id":"london-kid-menu-restaurant","contributors":{"0.0.11758592":3}}
+{"at":"2026-12-06T08:22:12.120Z","question":"restaurants with vegan food","city":"London","limit":5,"outcome":"open","answer_id":null,"contributors":{}}
+{"at":"2026-12-06T08:23:03.842Z","question":"restaurants with vegan food","city":"London","limit":5,"outcome":"answered","answer_id":"london-food-restaurant-vegan","contributors":{"0.0.11758592":10}}

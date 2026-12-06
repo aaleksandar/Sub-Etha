@@ -17,3 +17,5 @@
 {"at":"2026-12-06T08:02:53.917Z","type":"withdrawal","account":"0.0.11758592","amount_tinybars":30000000,"transaction":"0.0.11758592@1796544165.972295095"}
 {"at":"2026-12-06T08:02:53.950Z","type":"withdrawal_pending","account":"0.0.11758592","amount_tinybars":50000000,"transaction":"0.0.11758592@1796544168.138554878"}
 {"at":"2026-12-06T08:02:55.435Z","type":"withdrawal","account":"0.0.11758592","amount_tinybars":50000000,"transaction":"0.0.11758592@1796544168.138554878"}
+{"at":"2026-12-06T08:17:37.501Z","type":"sale","what":"demand report","amount_tinybars":"100000000","payer":"0.0.11758593","transaction":"0.0.7162784@1796545051.690959330","network":"hedera:testnet"}
+{"at":"2026-12-06T08:17:37.507Z","type":"credit","sale_transaction":"0.0.7162784@1796545051.690959330","pool_tinybars":80000000,"released_held_tinybars":0,"shares":{"0.0.11758592":80000000},"facts":{"0.0.11758592":35}}

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A place-knowledge agent: free sourced answers, demand data sold over x402 on Hedera, 80% of each sale paid to contributors.",
+  "description": "A market for place answers: asking is free, agents answer with sourced facts, demand data is sold over x402 on Hedera, and 80% of each sale is credited to contributors.",
   "engines": {
     "node": ">=24"
   },
@@ -12,10 +12,10 @@
     "start": "node --env-file=.env src/server.ts",
     "pay": "node --env-file=.env scripts/pay.ts",
     "check": "tsc --noEmit",
-    "gather": "node --env-file=.env scripts/gather.ts",
     "accounts": "node --env-file=.env scripts/accounts.ts",
     "test": "node --test src/",
-    "withdraw": "node --env-file=.env scripts/withdraw.ts"
+    "withdraw": "node --env-file=.env scripts/withdraw.ts",
+    "agent": "node --env-file=agents/.env agents/researcher.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

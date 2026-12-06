@@ -4,7 +4,7 @@
 //
 // AI-written (see docs/ai-usage.md).
 
-import { loadAnswers } from './match.ts';
+import { loadAnswers } from './answers.ts';
 import { CONTRIBUTOR_SHARE_PERCENT, summarise } from './payout.ts';
 import { readLedger, readQuestions, type LedgerRow } from './store.ts';
 
@@ -59,7 +59,7 @@ export async function books(platform: string, treasury?: string) {
   for (const answer of answers) {
     const entry = contributor(answer.contributor);
     entry.answers_researched += 1;
-    entry.research_cost_usd = Number((entry.research_cost_usd + answer.cost.usd).toFixed(4));
+    entry.research_cost_usd = Number((entry.research_cost_usd + (answer.cost?.usd ?? 0)).toFixed(4));
   }
 
   return {
@@ -79,8 +79,7 @@ export async function books(platform: string, treasury?: string) {
     questions: {
       asked: questions.length,
       answered: questions.filter((row) => row.outcome === 'answered').length,
-      researched: questions.filter((row) => row.outcome === 'researching').length,
-      unmet: questions.filter((row) => row.outcome === 'unmet').length,
+      unanswered: questions.filter((row) => row.outcome !== 'answered').length,
     },
     contributors: [...contributors.values()].sort((a, b) => b.earned_tinybars - a.earned_tinybars),
     ledger,
@@ -190,10 +189,10 @@ export async function ledgerPage(platform: string, treasury?: string): Promise<s
 </head>
 <body>
 <h1>Ledger</h1>
-<p>Place answers are free. The demand report is sold over x402. ${data.contributor_share_percent}% of every sale is
+<p>Place answers are free and come from contributor agents. The demand report is sold over x402. ${data.contributor_share_percent}% of every sale is
 credited to the contributors whose facts were served; they withdraw when they choose and pay the network fee
 themselves. Platform account ${accountLink(platform)} on Hedera testnet.</p>
-<p class="muted">Testnet HBAR has no market value. Research cost is what the contributor paid for web research, in US dollars.</p>
+<p class="muted">Testnet HBAR has no market value. Research cost is what each contributor says it spent, in US dollars.</p>
 
 <div class="tiles">
   ${tile('Revenue', hbar(totals.revenue_tinybars), `${totals.sales} demand report${totals.sales === 1 ? '' : 's'} sold`)}
@@ -201,12 +200,12 @@ themselves. Platform account ${accountLink(platform)} on Hedera testnet.</p>
   ${tile('Withdrawn by contributors', hbar(totals.withdrawn_by_contributors_tinybars), 'sent on-chain')}
   ${tile('Platform share', hbar(totals.platform_share_tinybars), `${100 - data.contributor_share_percent}% of sales`)}
   ${tile('In the treasury', hbar(totals.swept_to_treasury_tinybars), data.treasury_account ? 'moved out of reach of this server' : 'no treasury account set')}
-  ${tile('Questions asked', String(questions.asked), `${questions.answered} answered · ${questions.researched} sent to research · ${questions.unmet} unmet`)}
+  ${tile('Questions asked', String(questions.asked), `${questions.answered} served · ${questions.unanswered} had no answer yet`)}
 </div>
 
 <h2>Contributors</h2>
 <div class="scroll"><table>
-  <tr><th>Account</th><th class="num">Answers researched</th><th class="num">Research cost</th>
+  <tr><th>Account</th><th class="num">Questions answered</th><th class="num">Research cost</th>
       <th class="num">Facts served</th><th class="num">Earned</th><th class="num">Withdrawn</th>
       <th class="num">Available</th></tr>
   ${

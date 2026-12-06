@@ -8,7 +8,8 @@ export const DATA_DIR = new URL('../data/', import.meta.url);
 const QUESTIONS_LOG = new URL('questions.jsonl', DATA_DIR);
 const LEDGER = new URL('ledger.jsonl', DATA_DIR);
 
-export type Outcome = 'answered' | 'researching' | 'unmet';
+/** 'open': asked while no answer was stored. 'researching' and 'unmet' are from before agents did the research. */
+export type Outcome = 'answered' | 'open' | 'researching' | 'unmet';
 
 /** One row per question asked. It holds nothing about who asked. */
 export type QuestionRow = {

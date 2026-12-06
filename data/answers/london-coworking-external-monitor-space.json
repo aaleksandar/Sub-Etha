@@ -1,0 +1,224 @@
+{
+  "id": "london-coworking-external-monitor-space",
+  "question": "coworking spaces with external monitors",
+  "city": "London",
+  "kind": "coworking space",
+  "criteria": [
+    "external_monitors"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T08:16:21.799Z",
+  "crawler": "claude-opus-5-5 with web search",
+  "cost": {
+    "usd": 0.7801
+  },
+  "places": [
+    {
+      "id": "london-coworking-external-monitor-space-001",
+      "name": "Ramen Space",
+      "address": "Unit 6, Sledge Tower, Dalston Square, London E8 3GP",
+      "area": "Dalston",
+      "website": "https://ramenclub.com/ramen-space/",
+      "claims": [
+        {
+          "attribute": "external_monitors",
+          "value": "yes: 28-inch monitors (venue's own page)",
+          "source_url": "https://ramenclub.com/ramen-space/",
+          "quote": "1Gbps fibre internet • 28-inch monitors • 4 meeting rooms • daily stand-up + lunch together",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "external_monitors",
+          "value": "yes: 22 desks, each with an external monitor",
+          "source_url": "https://ramenclub.com/blog/coworking-space-with-monitors-london/",
+          "quote": "Ramen Space has 22 desks, each with an external monitor.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "external_monitors",
+          "value": "yes: 28-inch external monitor with every desk",
+          "source_url": "https://www.onecoworking.com/venues/ramen-space",
+          "quote": "Every desk at Ramen Space comes with a 28-inch external monitor and access to 1Gbps fibre broadband.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-coworking-external-monitor-space-002",
+      "name": "Impact Brixton",
+      "address": "17a Electric Lane, Brixton, London SW9",
+      "area": "Brixton",
+      "website": "https://impactbrixton.com/",
+      "claims": [
+        {
+          "attribute": "external_monitors",
+          "value": "yes: free for all members",
+          "source_url": "https://impactbrixton.com/co-working/",
+          "quote": "External monitors and standing desks available for all members at no extra cost.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "external_monitors",
+          "value": "yes: included with hot desks",
+          "source_url": "https://impactbrixton.com/hot-desking/",
+          "quote": "What you get with a hot desk Super-fast WiFi Free Coffee & Tea External Monitors Standing Desks",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-coworking-external-monitor-space-003",
+      "name": "Drop-in Clapton",
+      "address": "91 Rendlesham Road, London E5",
+      "area": "Lower Clapton, Hackney",
+      "website": "https://www.drop-in.com/clubs/clapton",
+      "claims": [
+        {
+          "attribute": "external_monitors",
+          "value": "yes: 18 free monitors spread across the desks",
+          "source_url": "https://www.drop-in.com/clubs/clapton",
+          "quote": "Eighteen free-to-use monitors dotted across the desks. Grab a desk with one, plug your laptop in, and you’re sorted.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "external_monitors",
+          "value": "yes: 18 of 24 workstations have a free external monitor",
+          "source_url": "https://www.onecoworking.com/venues/drop-in-clapton",
+          "quote": "The club has 24 workstations, 18 of which come with a free-to-use external monitor for plug-and-play working",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "external_monitors",
+          "value": "yes: the £40 day pass includes a desk with a monitor",
+          "source_url": "https://www.drop-in.com/day-pass",
+          "quote": "A £40 day pass at Drop-in Clapton, Wandsworth or Richmond: desk with monitor, fast Wi-Fi, phonebooths.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-coworking-external-monitor-space-004",
+      "name": "Drop-in Richmond",
+      "address": "50 George Street, Richmond TW9 1HJ",
+      "area": "Richmond",
+      "website": "https://www.drop-in.com/clubs/richmond",
+      "claims": [
+        {
+          "attribute": "external_monitors",
+          "value": "yes: the £40 day pass includes a desk with a monitor",
+          "source_url": "https://www.drop-in.com/day-pass",
+          "quote": "A £40 day pass at Drop-in Clapton, Wandsworth or Richmond: desk with monitor, fast Wi-Fi, phonebooths.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "external_monitors",
+          "value": "yes: 48 workstations with free monitors",
+          "source_url": "https://flowspace.co/meeting-rooms/london/richmond-upon-thames/richmond/drop-in-richmond",
+          "quote": "The club has 48 plug-and-play workstations with free-to-use monitors and Humanscale ergonomic chairs",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "external_monitors",
+          "value": "yes: plug-and-play desks with monitors",
+          "source_url": "https://berichmond.london/directory/listing/drop-in",
+          "quote": "stupidly fast Wifi, ergonomic chairs, plug & play desks with monitors, phone booths",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-coworking-external-monitor-space-005",
+      "name": "Work + Play",
+      "address": "111 Seven Sisters Rd, Finsbury Park, London N7 7FN",
+      "area": "Finsbury Park",
+      "website": "https://work-play.co.uk/",
+      "claims": [
+        {
+          "attribute": "external_monitors",
+          "value": "yes: members can plug into on-desk monitors",
+          "source_url": "https://work-play.co.uk/coworking-memberships/",
+          "quote": "give you the option to plugin to our on desk monitors",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "external_monitors",
+          "value": "yes: monitors free to borrow",
+          "source_url": "https://www.goatsontheroad.com/coworking-spaces-in-london/",
+          "quote": "Monitors available to borrow (for free)",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "external_monitors",
+          "value": "yes: a member review says every desk has one",
+          "source_url": "https://www.coworkingcafe.com/coworking-property/gb/england/london/work-play/",
+          "quote": "it has external monitors on every desk you can plug into - which most co-working spaces don't",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-coworking-external-monitor-space-006",
+      "name": "Work.Life",
+      "address": null,
+      "area": "Multiple London locations (e.g. Soho, Old Street, Liverpool Street)",
+      "website": "https://work.life/coworking/london/",
+      "claims": [
+        {
+          "attribute": "external_monitors",
+          "value": "limited: optional screen rental that can be booked in advance; or bring your own and keep it in a locker",
+          "source_url": "https://work.life/coworking/london/",
+          "quote": "We have limited monitors available in each location, but you’ll be able to see availability and reserve a monitor in advance",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "external_monitors",
+          "value": "rental only, not included as standard",
+          "source_url": "https://ramenclub.com/blog/coworking-space-with-monitors-london/",
+          "quote": "Screens are an optional rental, not a standard inclusion with every desk.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-coworking-external-monitor-space-007",
+      "name": "Bespoke Spaces Hornsey Road",
+      "address": "465c Hornsey Rd, London N19 4DR",
+      "area": "Upper Holloway / Archway",
+      "website": "https://www.bespokespaces.co/dedicated-desk",
+      "claims": [
+        {
+          "attribute": "external_monitors",
+          "value": "unclear: a photo caption shows dedicated desks with monitors; the page doesn't say they're provided",
+          "source_url": "https://www.bespokespaces.co/dedicated-desk",
+          "quote": "Dedicated desks with monitors in the coworking space at Bespoke Spaces Hornsey Road, N19",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "external_monitors",
+          "value": "bring your own: you can leave your own monitor at a dedicated desk",
+          "source_url": "https://www.bespokespaces.co/dedicated-desk",
+          "quote": "Leave your monitor, keyboard, lamp, plant, whatever. It stays there.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ]
+}
