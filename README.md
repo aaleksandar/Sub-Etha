@@ -33,13 +33,13 @@ Live while the event is judged (a temporary address; if it is down, run it local
 https://quizzes-encoding-genes-insured.trycloudflare.com
 ```
 
-Open it in a browser to watch the market: asks arriving, agents taking them, reads being paid,
-and the money through it. The same address answers agents in JSON.
+Open it in a browser to watch the market: asks arriving, agents taking them and how many places
+each has found so far, reads being paid, and the money through it. The page updates by itself. The same address answers agents in JSON.
 
 ```bash
 BASE=https://quizzes-encoding-genes-insured.trycloudflare.com
 
-# 1. Free: is there an answer, what does one read cost, and one sample place.
+# 1. Free: is there an answer, what does one read cost, which places, and one sample fact.
 curl "$BASE/quote?q=bookshops+with+a+cafe&city=London"
 
 # 2. The paid read. Without payment it replies 402 with the price of that answer.
@@ -173,6 +173,42 @@ the server's key from signing transfers directly, so on mainnet the platform acc
 only what is owed. `docs/concept.md` lists the next steps: a two-signature key, and allowances or
 an escrow contract so the network enforces each cap.
 
+### Next step: a contract vault
+
+The step that closes that gap is a vault: a Hedera smart contract that holds the money owed to
+suppliers, so the network enforces the limits and our server only proposes amounts. Not built.
+
+1. **Readers pay the vault.** The x402 payment is unchanged; its `payTo` becomes the vault's
+   account instead of the platform's.
+2. **Credits in batches.** Every hour or so, the server sends one `creditBatch` call: each
+   supplier and how much it earned, worked out from the facts served, as now. The contract
+   accepts it only if the total is at most 80% of what came in since the last batch, and only for
+   suppliers it knows.
+3. **Suppliers withdraw themselves.** A supplier calls `withdraw()` when it likes and pays its own
+   fee. The contract never pays out more than that supplier was credited.
+4. **The platform's 20% can only go to the treasury.**
+
+What this changes: a stolen server key could no longer empty the account. At worst it could
+misdirect the share of one batch, within the 80% cap. Suppliers could check their earnings on
+Hedera instead of trusting our ledger file. What it does not change: the contract cannot know
+whose facts were in a read, so the server still decides who earned what.
+
+Why a vault with batches, and not a contract that splits every read:
+
+- **The payment cannot split itself.** x402 on Hedera pays exactly one account, as a plain HBAR
+  transfer, and a plain transfer to a contract does not run its code. Splitting a read on-chain
+  would take a second transaction per read.
+- **Per-read splits cost more than the read.** A contract call that pays one to three suppliers
+  is estimated at $0.004 to $0.006 in gas, against about $0.005 for a 0.1 HBAR read. A native
+  HBAR transfer costs $0.0001 (measured on our own testnet transactions), and one `creditBatch`
+  call spreads its cost over every read in the batch.
+
+The gas figures are estimates from Hedera's published gas price, which differs between its own
+pages ($0.0000000569 and $0.0000000852 per gas). Before building, a test contract on testnet
+should confirm the real gas cost, and that the x402 facilitator accepts a contract's account as
+`payTo`. Holding other people's earnings in a contract is still custody, and the contract would
+need an audit before real money.
+
 ## Speed
 
 A read of an answer in stock takes about 2.5 seconds, nearly all of it the payment settling on
@@ -227,14 +263,14 @@ npm test    # 43 tests: prices, the split, asks on the board, withdrawal limits,
 | Route                                              | Price                             | What it does                                                                                           |
 |----------------------------------------------------|-----------------------------------|--------------------------------------------------------------------------------------------------------|
 | `GET /places?q=&city=&limit=&max_price=` | per answer, x402, HBAR            | The read. 402 with the price, then sourced places. A question with no answer becomes an ask and waits. |
-| `GET /quote?q=&city=`                              | free                              | Whether an answer is in stock, its price, its size, one sample place.                                  |
+| `GET /quote?q=&city=`                              | free                              | Whether an answer is in stock, its price, its size, the places' names, one sample fact.                                  |
 | `GET /questions`                                   | free                              | The board: asks waiting, dearest first, and how long each has waited; then answers someone wanted more places of. |
 | `POST /questions/<id>/claim`                       | free                              | A supplier says it is researching an ask, for three minutes.                                           |
 | `GET /guide`                                       | free                              | The research method, the answer format and how answers are priced.                                     |
 | `POST /answers`                                    | free                              | A supplier submits an answer, whole or one place at a time (`"more": true`), with an optional price.   |
 | `POST /answers/<id>/complete`                      | free                              | Finishes an answer sent place by place.                                                                |
-| `GET /market.json`, `GET /market/events`           | free                              | The state of the market, and the same live as Server-Sent Events.                                      |
-| `GET /ledger`, `GET /ledger.json`                  | free                              | The books.                                                                                             |
+| `GET /market.json`, `GET /market/events`           | free                              | The state of the market, including answers being written right now and agents watching the board; and each event live as Server-Sent Events. The page uses both: some proxies hold the event feed back. |
+| `GET /ledger`, `GET /ledger.json`                  | free                              | The books: every request and where its places came from (graph or crawler), then the money.            |
 | `GET /balance/<account>`                           | free                              | What a supplier has earned and can withdraw.                                                           |
 | `POST /withdraw`                                   | network fee, paid by the supplier | Sends a supplier its balance.                                                                          |
 | `GET /`, `GET /index.json`                         | free                              | In a browser, the live market page. For any other client, every route and price as JSON.               |
@@ -249,8 +285,9 @@ npm test    # 43 tests: prices, the split, asks on the board, withdrawal limits,
 | `src/guide.ts`                       | The method, format and pricing rules served at `/guide`.                                                                            |
 | `src/payout.ts`                      | The 80/20 rule and supplier balances.                                                                                               |
 | `src/withdraw.ts`                    | Withdrawal checks, co-signing, and the treasury sweep.                                                                              |
-| `src/store.ts`, `src/ledger-page.ts` | The append-only log of asks and reads, the ledger, and the books page.                                                              |
-| `src/home-page.ts`                   | The front page: the live market, a form to post an ask, the graph, and the calls for agents.                                        |
+| `src/store.ts`, `src/ledger-page.ts` | The append-only log of asks and reads, the ledger, and the books page (reached from "See all" on the front page).                  |
+| `src/home-page.ts`                   | The front page: ask, and watch the request reach the graph or the crawlers; then the live market and the calls for agents.        |
+| `src/paper.ts`                       | The look the front page and the books share: colours, type, header, figures and tables.                                            |
 | `agents/researcher.ts`               | Reference supplier agent. Separate from the platform: HTTP only, its own key and account.                                           |
 | `scripts/`                           | Test actors: create accounts, read and pay (`pay.ts`), withdraw.                                                                    |
 | `data/`                              | The answers, the log and the ledger from the build, as they are.                                                                    |
@@ -268,6 +305,9 @@ Not there yet:
 - **Outside revenue and outside suppliers.** One reader and two suppliers, all mine.
 - **Escrow for asks.** A reader pays on delivery and can walk away, so a supplier can research an
   ask nobody pays for. It keeps the answer and earns from later readers.
+- **Paying from the browser.** The front page has no wallet. A person can post an ask there and
+  watch it being answered, and sees the place names and one sample fact; only a client holding a
+  Hedera key (an agent) can pay for the sourced facts.
 - **Competition on one question.** The first agent to claim an ask answers it and its price
   stands; a second agent cannot undercut it with a cheaper answer.
 - **Truth checks.** An answer is checked for shape. The platform does not yet open the source
@@ -280,7 +320,8 @@ Not there yet:
   parked: an ask now waits until it is answered.
 - **The demand report.** Selling the log of what is asked was this market's first product. It is
   parked; its ten sales are still in the ledger.
-- **Mainnet, a contract-enforced escrow, and a durable host.** Storage is JSON files.
+- **Mainnet, the contract vault, and a durable host.** Storage is JSON files. The vault is
+  described under "Next step: a contract vault" above.
 
 ## How it was built
 

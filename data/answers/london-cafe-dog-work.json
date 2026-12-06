@@ -1,0 +1,216 @@
+{
+  "id": "london-cafe-dog-work",
+  "question": "cafes where you can work with a dog",
+  "city": "London",
+  "kind": "cafe",
+  "criteria": [
+    "dog_friendly",
+    "laptop_friendly_workspace",
+    "wifi_available"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T11:57:26.391Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 30000000,
+  "asked_at": "2026-12-06T11:56:48.122Z",
+  "places": [
+    {
+      "id": "london-cafe-dog-work-001",
+      "name": "Pawsitive Café",
+      "address": "52 Westbourne Grove, London W2 5SH",
+      "area": "Notting Hill",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "laptop_friendly_workspace",
+          "value": "yes: the author says laptop working at the cafe is encouraged",
+          "source_url": "https://www.amiebarron.co.uk/news/top-dog-friendly-cafes-in-london-pawsitive-cafe",
+          "quote": "Bringing your laptop and working from the cafe is encouraged",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-cafe-dog-work-002",
+      "name": "Potter & Reid",
+      "address": null,
+      "area": "Shoreditch",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "dog_friendly",
+          "value": "yes: dogs can come along to the Shoreditch cafe",
+          "source_url": "https://laptopfriendlycafe.com/cafes/london/potter-reid",
+          "quote": "Potter & Reid is dog-friendly",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-cafe-dog-work-003",
+      "name": "Tamp Coffee",
+      "address": null,
+      "area": "Chiswick",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "dog_friendly",
+          "value": "yes: dogs welcome in the outdoor seating area",
+          "source_url": "https://laptopfriendlycafe.com/cafes/london/tamp-coffee",
+          "quote": "we're a dog-friendly cafe that welcomes pets in our outdoor seating area",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-cafe-dog-work-004",
+      "name": "Common",
+      "address": null,
+      "area": "Clapham Common",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "dog_friendly",
+          "value": "yes: well-behaved dogs welcome inside the cafe",
+          "source_url": "https://laptopfriendlycafe.com/cafes/london/common",
+          "quote": "we welcome well-behaved dogs to join you in our cafe",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-cafe-dog-work-005",
+      "name": "Fuckoffee",
+      "address": null,
+      "area": "Not stated in source (London)",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "dog_friendly",
+          "value": "yes: has a dog-friendly policy",
+          "source_url": "https://laptopfriendlycafe.com/cafes/london/fuckoffee-2",
+          "quote": "With friendly staff, free Wi-Fi, power outlets, and a dog-friendly policy",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "wifi_available",
+          "value": "yes: free Wi-Fi and power outlets",
+          "source_url": "https://laptopfriendlycafe.com/cafes/london/fuckoffee-2",
+          "quote": "With friendly staff, free Wi-Fi, power outlets, and a dog-friendly policy",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-cafe-dog-work-006",
+      "name": "Lumberjack Cafe",
+      "address": "70 Camberwell Church St, London SE5 8QZ",
+      "area": "Camberwell",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "dog_friendly",
+          "value": "yes: dogs are allowed",
+          "source_url": "https://thatsup.co.uk/london/guide/work-and-study-friendly-cafes-in-london",
+          "quote": "Remote workers are free to bring their laptops and dogs are allowed as well.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "laptop_friendly_workspace",
+          "value": "yes: remote workers may bring laptops and work there",
+          "source_url": "https://thatsup.co.uk/london/guide/work-and-study-friendly-cafes-in-london",
+          "quote": "Remote workers are free to bring their laptops and dogs are allowed as well.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-cafe-dog-work-007",
+      "name": "Ozone Coffee Roasters",
+      "address": "11 Leonard Street, EC2A 4AQ",
+      "area": "Shoreditch",
+      "website": "https://ozonecoffee.co.uk",
+      "claims": [
+        {
+          "attribute": "dog_friendly",
+          "value": "yes: dogs welcome inside; water bowls provided",
+          "source_url": "https://www.essentialliving.co.uk/blogs-insights/best-dog-friendly-cafes-in-london",
+          "quote": "Dogs are welcome inside, and staff are happy to provide water bowls.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "laptop_friendly_workspace",
+          "value": "yes: described as a destination for remote work",
+          "source_url": "https://www.onecoworking.com/blog/best-cafes-to-work-in-london-a-curated-list",
+          "quote": "As a new destination for remote work",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-cafe-dog-work-008",
+      "name": "Oat Coffee",
+      "address": null,
+      "area": "Brick Lane",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "dog_friendly",
+          "value": "yes: welcomes dogs of all sizes",
+          "source_url": "https://www.christoff.ai/london/cafes-and-bakeries/coffee-shops-with-wifi-for-remote-work",
+          "quote": "The welcoming atmosphere extends to dogs of all sizes",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-cafe-dog-work-009",
+      "name": "EZ & Moss'",
+      "address": "183 Holloway Rd, London N7 8LX",
+      "area": "Holloway",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "dog_friendly",
+          "value": "yes: dog-friendly",
+          "source_url": "https://candaceabroad.com/best-cafes-to-work-in-london-from-a-londoner/",
+          "quote": "Plus they’re dog-friendly.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-cafe-dog-work-010",
+      "name": "Burr & Co.",
+      "address": null,
+      "area": "Central London (inside the Kimpton Fitzroy Hotel)",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "dog_friendly",
+          "value": "yes: dog-friendly cafe",
+          "source_url": "https://www.dogfriendlycottages.co.uk/blog/cafes-london",
+          "quote": "Burr & Co. is a dog-friendly cafe in central London.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.0278
+  },
+  "filled_seconds": 42.8
+}

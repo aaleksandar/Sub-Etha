@@ -1,0 +1,154 @@
+{
+  "id": "london-bar-heater-rooftop",
+  "question": "rooftop bars with heaters",
+  "city": "London",
+  "kind": "rooftop bar",
+  "criteria": [
+    "outdoor_heaters",
+    "rooftop_terrace"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T12:10:07.712Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 20000000,
+  "asked_at": "2026-12-06T12:09:47.557Z",
+  "places": [
+    {
+      "id": "london-bar-heater-rooftop-001",
+      "name": "Wagtail Rooftop Bar & Restaurant",
+      "address": "68 King William St, London EC4N 7HR",
+      "area": "City of London (Bank)",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "outdoor_heaters",
+          "value": "yes: patio heaters on the lush, stylish terrace",
+          "source_url": "https://www.therooftopguide.com/rooftop-news/best-winter-open-rooftop-bars-in-london-open-all-year-round.html",
+          "quote": "patio heaters and covered VIP booths",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "rooftop_terrace",
+          "value": "yes: rooftop terrace with a cool bar and lounge spots",
+          "source_url": "https://www.therooftopguide.com/rooftop-news/best-winter-open-rooftop-bars-in-london-open-all-year-round.html",
+          "quote": "the lush and stylish terrace features a cool bar, comfy lounge spots",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bar-heater-rooftop-002",
+      "name": "London Bridge Rooftop",
+      "address": null,
+      "area": "London Bridge",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "outdoor_heaters",
+          "value": "yes: heaters across the venue and covered outdoor seating with heaters",
+          "source_url": "https://www.therooftopguide.com/rooftop-news/best-winter-open-rooftop-bars-in-london-open-all-year-round.html",
+          "quote": "covered outdoor seating with heaters",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "rooftop_terrace",
+          "value": "yes: rooftop venue with pergolas, fairy lights and plants",
+          "source_url": "https://www.therooftopguide.com/rooftop-news/best-winter-open-rooftop-bars-in-london-open-all-year-round.html",
+          "quote": "the grey concrete of the rooftop mingles with mint green pergolas",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "outdoor_heaters",
+          "value": "yes: heated, covered outdoor terrace",
+          "source_url": "https://www.londonbridgerooftop.com/",
+          "quote": "a heated, covered outdoor terrace",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bar-heater-rooftop-003",
+      "name": "The Rooftop at The Trafalgar St",
+      "address": null,
+      "area": "Trafalgar St",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "outdoor_heaters",
+          "value": "yes: outdoor blankets and heaters, open year-round",
+          "source_url": "https://www.therooftopguide.com/rooftop-news/best-winter-open-rooftop-bars-in-london-open-all-year-round.html",
+          "quote": "Equipped with a retractable roof and outdoor blankets and heaters",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "rooftop_terrace",
+          "value": "yes: rooftop with a retractable roof",
+          "source_url": "https://www.therooftopguide.com/rooftop-news/best-winter-open-rooftop-bars-in-london-open-all-year-round.html",
+          "quote": "Equipped with a retractable roof and outdoor blankets and heaters",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bar-heater-rooftop-004",
+      "name": "Radio Rooftop",
+      "address": null,
+      "area": "Strand",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "outdoor_heaters",
+          "value": "yes: heated patios",
+          "source_url": "https://www.londontravelgeek.co.uk/articles/best-rooftop-bars-london/",
+          "quote": "Radio Rooftop on the Strand has heated patios",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "rooftop_terrace",
+          "value": "yes: rooftop bar on the Strand",
+          "source_url": "https://www.londontravelgeek.co.uk/articles/best-rooftop-bars-london/",
+          "quote": "Radio Rooftop on the Strand has heated patios",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bar-heater-rooftop-005",
+      "name": "Sabine's Rooftop",
+      "address": null,
+      "area": "St Paul's",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "outdoor_heaters",
+          "value": "yes: rooftop terrace open through winter with heaters and blankets",
+          "source_url": "https://absolutelymagazines.com/londons-best-winter-rooftops-2026/",
+          "quote": "remains open through winter with heaters",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "rooftop_terrace",
+          "value": "yes: rooftop terrace opposite St Paul's Cathedral",
+          "source_url": "https://absolutelymagazines.com/londons-best-winter-rooftops-2026/",
+          "quote": "Perched opposite St Paul's Cathedral",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.048
+  },
+  "filled_seconds": 29
+}

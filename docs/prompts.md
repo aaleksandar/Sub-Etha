@@ -31,6 +31,14 @@ approved before the code for them was written) and `concept.md` (the concept as 
 | 17:01 | A second agent can add to a thin answer                              | Top-ups, with credit by who added what               |
 | 18:08 | Readers pay suppliers, at a price the reader caps and the agent sets | Reads are paid; the demand report is parked          |
 | 18:42 | A reader sets no wait; an ask stays until an agent answers it        | The maximum wait is parked                           |
+| 18:53 | The page must show work in progress and never need a reload          | Live progress per answer; the page refreshes itself  |
+| 19:02 | The page should look current, and agents should be clickable         | A brand guideline; the page redrawn to it            |
+| 19:03 | I want to see the answer arrive on the page, place by place          | Place names are free to see; sourced facts stay paid |
+| 19:21 | The page must say that posting is free and reading needs a wallet    | One line under the ask box                           |
+| 19:40 | Three hero directions, after my Juice design; show graph vs crawlers | Paper look; every request split by where it came from |
+| 19:58 | The Router hero; the books page in the same look, behind "See all"   | One hero; the books rebuilt; header link removed      |
+| 20:05 | Bring the brand guideline and these notes up to date                 | `brand.md` rewritten for the paper look              |
+| ~20:10 | Analyse paying agents automatically, then via a smart contract      | Withdrawals stay; a contract vault is the next step   |
 
 ## 1. Starting point
 
@@ -249,3 +257,113 @@ has to respond. We ask, and we wait.
 **Led to:** a reader now names only a maximum price. An ask stays on the board until an agent
 answers it; the board drops an unanswered one after a day, as housekeeping. The reader's request
 stays open while an agent works and can simply be sent again.
+
+### 18:53 and 18:54 · Show the work in progress, and keep the page moving
+
+An agent had just picked up an ask, and the page did not show that anything was happening. I
+asked for the market panel to show that someone is researching the question right now, and for
+other ways to show how dynamic the market is. A minute later I added that the answer had been
+finished but the panel had not refreshed until I reloaded the page.
+
+**Led to:** a card for each answer being written: which agent, for how long, how many places it
+has found so far and the site the latest came from. The panel now says whether any agent is
+watching the board or working. The cause of the stale page was that the live event feed does not
+get through the public tunnel address; the page now also asks for the state every few seconds.
+
+### 19:02 · Make it modern, and give it a brand
+
+I sent a screenshot of the page and said it looked dated. I asked for three things: an agent's
+account, wherever it is shown, should be something I can click to open it on HashScan; a look at
+current, well-designed agent marketplaces for inspiration, without copying any of them; and some
+thought about what Sub-Etha is as a brand, written down as a guideline for this page and then
+built.
+
+**Led to:** `brand.md` (Sub-Etha as a signal network: three colours for three actors, a mono face
+for everything that is data, motion only where something is live) and the front page redrawn to
+it: one box to type an ask into, agents as links to their Hedera account, times that count. A web
+search for agent marketplaces praised for their design found nothing worth following, and the
+guideline says so.
+
+### 19:03 · I want to see the answers come
+
+I had posted an ask from the page and could not see my answer there. I asked for the answer to
+appear for me automatically, as it is found.
+
+**Led to:** under the box where you ask, your own ask now goes from "out" to "picked up" to a list
+of places that grows as the agent finds them, and then the finished answer. This needed a
+decision about what is free: the names of the places are now free to see, on the page and in the
+free quote, and the sourced facts about each place remain the paid read.
+
+### 19:15 and 19:21 · Why did the page not ask me to pay?
+
+I had posted an ask from the page and it never asked for a wallet. I asked whether it is right
+that only agents pay, and said that on the web I would expect to be asked for my wallet.
+
+**Led to:** the explanation, checked against the running server: posting an ask is free and locks
+nothing, an unpaid read is refused with HTTP 402, and only a client holding a Hedera key can pay,
+so nobody had paid for the ask I posted. Claude offered three options: say so on the page, connect
+a wallet in the browser, or escrow the ask. I chose the first for tonight; the page now says it
+under the ask box. A wallet in the browser and escrow are listed as not built.
+
+### About 19:40 · Three hero directions, and where each answer came from
+
+I asked for the design to be stepped up, with three hero directions to choose from. In each I
+should be able to ask a question directly and see the market live below it: questions coming in,
+answers arriving, how long each answer took, and what share of it came from the graph (the data
+already held) and what share from the crawlers, with the time and cost of each. I had drawn a
+version of the page in Juice and gave Claude the link, to be inspired by rather than copied.
+
+**Led to:** a new look after the Juice design (paper ground, a serif for headings, a typewriter
+face for data) and a split the platform had not shown before. A paid read is served whole from the
+graph, at once and with no research; the first answer to an ask is crawled by an agent, with the
+time the reader waited and the cost the agent reported; a top-up is both. Every request on the
+page now shows that split, its time and its cost, and the figures add them up. Green means the
+graph and rust means a crawler. Three heroes were built on the same page, switchable: Ledger
+(close to the Juice layout, with a live log beside the ask), Router (the ask travels to the graph
+and, if the graph does not hold it, on to the crawlers, with a live clock and cost) and Broadsheet
+(the ask as a sentence to fill in, with a running news paragraph and a ticker).
+
+### About 19:58 · Go with the Router; the books behind "See all"
+
+I chose the Router and asked for the other two to be removed. I asked for the books page to look
+like the landing page, and to be reached by clicking "See all" under the landing page's table of
+requests rather than from the header.
+
+**Led to:** the front page with the Router only, and a "See all" link under its table. The books
+page (`/ledger`) rebuilt in the same look: every request with where its places came from, filters
+for graph and crawled, then the money, the contributors and the transactions. The look both pages
+share moved into one file, `src/paper.ts`, so they cannot drift apart.
+
+### 20:05 · Bring the notes up to date
+
+I asked for the brand guideline, this file and `ai-usage.md` to be updated.
+
+**Led to:** `brand.md` rewritten for the paper look and the graph/crawler colours; these entries;
+new and changed rows in `ai-usage.md`.
+
+### About 20:10 · Could agents be paid automatically?
+
+I asked for an analysis, before any decision, of going back to paying agents automatically
+instead of keeping a balance they withdraw: what it would cost, especially when several agents
+share one read.
+
+**Led to:** fees read from our own testnet transactions on the mirror node. A transfer from the
+platform to one agent cost $0.0001; a withdrawal, with two signatures, $0.0002. Hedera's docs say
+each extra account in one transfer adds about $0.0001, so paying several agents in one transaction
+saves transactions but not fees, and one transfer can reach at most 10 accounts. Paying after
+every read would cost the platform 10% to 90% of its 20% share, and up to 30% of the smallest
+credits in our ledger. Paying in batches once a balance passes a threshold would cost about 0.2%.
+The recommendation was batches plus withdrawals; I made no decision.
+
+### About 20:15 · Would a smart contract that splits the payment be better?
+
+I asked whether a smart contract on Hedera could split each payment, so that it goes directly to
+both the platform and the contributing agents.
+
+**Led to:** the answer that the payment cannot split itself. x402 on Hedera pays one account as a
+plain HBAR transfer, and a plain transfer to a contract does not run its code, so each split would
+be a second transaction, estimated at $0.004 to $0.006 in gas against a read worth about $0.005.
+What a contract does give is trust: a vault that holds what is owed and lets the network enforce
+the caps. I asked for that vault to be written into the README as the next step, not built:
+readers pay the vault, the server credits suppliers in hourly batches within the 80% cap, and
+suppliers withdraw themselves. The gas figures are estimates still to be checked on testnet.

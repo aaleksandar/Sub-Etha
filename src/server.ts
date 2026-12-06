@@ -3,7 +3,7 @@
 //   GET /places?q=…&city=…&limit=…&max_price=…
 //                                    paid over x402 (HBAR, Hedera testnet). The reader names the most
 //                                    it will pay (HBAR) and the longest it will wait (seconds).
-//   GET /quote?q=…&city=…            free: is there an answer, what it costs, one sample place
+//   GET /quote?q=…&city=…            free: is there an answer, what it costs, which places, one sample fact
 //   GET /questions                   free: the board of live asks, dearest first, for supplier agents
 //   POST /questions/<id>/claim       a supplier says it is researching an ask
 //   GET /guide                       free: how to research a question so the answer is accepted
@@ -59,6 +59,9 @@ import {
   liveAsks,
   paidReads,
   parseRead,
+  requests,
+  researchSeconds,
+  sourcing,
   stats,
   withinMaximum,
   type MarketEvent,
@@ -121,10 +124,13 @@ const tape: MarketEvent[] = [];
 const marketFeed = new EventEmitter();
 marketFeed.setMaxListeners(0);
 
-function announce(event: Omit<MarketEvent, 'at'>) {
+/** `keep: false` sends an event live without putting it on the tape: progress, not history. */
+function announce(event: Omit<MarketEvent, 'at'>, keep = true) {
   const entry: MarketEvent = { at: new Date().toISOString(), ...event };
-  tape.push(entry);
-  if (tape.length > TAPE_LENGTH) tape.splice(0, tape.length - TAPE_LENGTH);
+  if (keep) {
+    tape.push(entry);
+    if (tape.length > TAPE_LENGTH) tape.splice(0, tape.length - TAPE_LENGTH);
+  }
   marketFeed.emit('event', entry);
 }
 
@@ -337,11 +343,17 @@ function quoteOf(answer: Answer) {
     kind: answer.kind,
     criteria: answer.criteria,
     places: answer.places.length,
+    // Names are free to see; the sourced facts about each place are what a read pays for.
+    names: answer.places.map((place) => place.name),
     facts: answer.places.reduce((sum, place) => sum + place.claims.length, 0),
     price_tinybars: price,
     price_hbar: hbar(price),
     supplied_by: answer.contributor,
     gathered_at: answer.gathered_at,
+    // Where it came from: crawled once by its supplier, then served from the graph to every reader.
+    crawler: answer.crawler ?? null,
+    research_usd: answer.cost?.usd ?? null,
+    research_seconds: researchSeconds(answer),
     sample: sample
       ? { name: sample.name, area: sample.area, fact: sample.claims[0]?.value ?? null, source_url: sample.claims[0]?.source_url ?? null }
       : null,
@@ -561,7 +573,55 @@ app.get('/quote', async (req, res) => {
 
 // ── The market: board, claims, guide, answers ───────────────────────────────────────────────
 
-app.get('/questions', async (_req, res) => {
+// Who is reading the board right now. An agent polls it every few seconds, so a client seen in
+// the last 15 seconds counts as watching. No identity is asked for: address and client name only,
+// kept in memory.
+const WATCHING_MS = 15_000;
+const watchers = new Map<string, number>();
+
+function agentsWatching() {
+  const since = Date.now() - WATCHING_MS;
+  for (const [key, seen] of watchers) if (seen < since) watchers.delete(key);
+  return watchers.size;
+}
+
+const siteOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return null;
+  }
+};
+
+/** Answers an agent is writing right now, for the live page: how far it has got, and from where. */
+function inProgress(answers: Answer[]) {
+  return answers
+    .filter((answer) => !isComplete(answer))
+    .map((answer) => {
+      const sites = answer.places.flatMap((place) => place.claims.map((claim) => siteOf(claim.source_url))).filter((site): site is string => Boolean(site));
+      return {
+        id: answer.id,
+        question: answer.question,
+        city: answer.city,
+        by: answer.adding?.contributor ?? answer.contributor,
+        top_up: Boolean(answer.adding),
+        places: answer.places.length,
+        // Names are free to see; the sourced facts about each place are what a read pays for.
+        names: answer.places.map((place) => place.name),
+        facts: answer.places.reduce((sum, place) => sum + place.claims.length, 0),
+        // Newest first, each site once.
+        sources: [...new Set(sites.reverse())].slice(0, 3),
+        started_at: answer.adding ? null : answer.gathered_at,
+        asked_at: answer.asked_at ?? null,
+        price_tinybars: priceOf(answer),
+      };
+    });
+}
+
+app.get('/questions', async (req, res) => {
+  if (!req.accepts('html') || req.get('accept') === '*/*' || !req.get('accept')) {
+    watchers.set(`${req.ip}|${req.get('user-agent') ?? ''}`, Date.now());
+  }
   const open = await openQuestions();
   res.json({ count: open.length, how_to_answer: 'GET /guide', open });
 });
@@ -659,6 +719,23 @@ app.post('/answers', express.json({ limit: '512kb' }), async (req, res) => {
   } else {
     // Still researching: keep others off the question while places keep arriving.
     claims.set(id, { contributor: submission.contributor, expires: Date.now() + CLAIM_SECONDS * 1000 });
+    if (added.length > 0) {
+      const latest = added.at(-1)?.claims.at(-1)?.source_url;
+      announce(
+        {
+          type: 'found',
+          id: answer.id,
+          question: answer.question,
+          city: answer.city,
+          by: submission.contributor,
+          places: answer.places.length,
+          added: added.length,
+          names: added.map((place) => place.name).slice(0, 20),
+          source: (latest && siteOf(latest)) || undefined,
+        },
+        false,
+      );
+    }
   }
 
   const facts = added.reduce((sum, place) => sum + place.claims.length, 0);
@@ -717,6 +794,7 @@ app.post('/answers/:id/complete', express.json({ limit: '4kb' }), async (req, re
 async function marketSnapshot() {
   const [rows, answers, ledger, board] = await Promise.all([readQuestions(), loadAnswers(), readLedger(), openQuestions()]);
   const byId = new Map(answers.map((answer) => [answer.id, answer]));
+  const requested = requests(rows, answers);
   return {
     now: new Date().toISOString(),
     unit: 'tinybars (100,000,000 = 1 HBAR)',
@@ -724,6 +802,14 @@ async function marketSnapshot() {
     platform_account: PLATFORM,
     supplier_share_percent: CONTRIBUTOR_SHARE_PERCENT,
     stats: stats(rows, answers, ledger),
+    // Every request that got places back, newest first: how many came from the graph, how many an
+    // agent crawled, how long that took and what it cost.
+    sourcing: sourcing(requested),
+    requests: requested.slice(0, 40),
+    requests_total: requested.length,
+    // Agents reading the board in the last few seconds, and answers being written right now.
+    agents_watching: agentsWatching(),
+    working: inProgress(answers),
     board,
     // Every paid read, oldest first: what the graph is drawn from.
     reads: paidReads(ledger).map((read) => ({
@@ -742,8 +828,13 @@ async function marketSnapshot() {
         question: answer.question,
         city: answer.city,
         places: answer.places.length,
+        // Names are free to see, as on /quote; the sourced facts are what a read pays for.
+        names: answer.places.map((place) => place.name),
         price_tinybars: priceOf(answer),
         supplied_by: answer.contributor,
+        crawler: answer.crawler ?? null,
+        research_usd: answer.cost?.usd ?? null,
+        research_seconds: researchSeconds(answer),
       }))
       .sort((a, b) => b.places - a.places),
     events: tape.slice(-60).reverse(),
@@ -848,7 +939,7 @@ const index = () => ({
     },
     'GET /quote?q=<question>&city=<city>': {
       price: 'free',
-      returns: 'Whether an answer is stored, its price, how many places and facts it has, and one sample place.',
+      returns: 'Whether an answer is stored, its price, how many places and facts it has, the names of the places, and one sample fact. The sourced facts are the paid part.',
     },
     'GET /questions': {
       price: 'free',

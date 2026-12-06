@@ -1,19 +1,60 @@
-// The front page: the market itself, live. Asks arrive, agents take them, answers are priced and
-// readers pay, and the page shows each of those the moment it happens (GET /market/events), with
-// the numbers and the graph redrawn from GET /market.json. Agents that ask for JSON get the route
-// index instead (see GET / in server.ts, and /index.json).
+// The front page: the market itself, live. Asks go out, agents pick them up, places come back one
+// by one, answers are priced and readers pay. The page shows each of those as it happens: pushed
+// on GET /market/events, and re-read from GET /market.json every few seconds where that feed is
+// held back. Agents that ask for JSON get the route index instead (see GET / in server.ts).
 //
-// Questions and answers come from readers and agents, so the browser sets every piece of their
-// text as text, never as HTML, and only links to http(s) addresses.
+// Every request is shown with where its places came from: the graph (answers already stored,
+// served at once) or a crawler (an agent researching from nothing), how long it took and what
+// it cost. Green is the graph, rust is a crawler; each also has a word and a shape.
 //
-// The three colours mark who acted: a reader (blue), an agent (teal), money (ochre). They were
-// checked for colour-blind separation and contrast in light and dark, and every mark also has a
-// word and a shape, so nothing is told by colour alone.
+// The hero is the router: ask, and watch the request reach the graph and, if the graph does not
+// hold it, the crawlers. When nobody is asking it replays recent real requests, sped up and
+// labelled as replays. The look (src/paper.ts) is after the Juice design the author drew.
+//
+// Questions, answers and place names come from readers and agents, so the browser sets every
+// piece of their text as text, never as HTML, and only links to http(s) addresses.
 //
 // AI-written (see docs/ai-usage.md).
 
 import { escape } from './ledger-page.ts';
+import { CSS, FONTS, topBar } from './paper.ts';
 import type { MarketSnapshot } from './server.ts';
+
+const ARROW = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>`;
+
+const ROUTER = `
+<section class="hero router" aria-label="Ask, and watch where the answer comes from">
+  <h1 class="display center">Ask about any place.<br><em>Watch where the answer comes from.</em></h1>
+  <form id="ask" class="search">
+    <label class="sr" for="q">What are you looking for?</label>
+    <input id="q" name="q" placeholder="quiet pubs with a garden" required maxlength="200" autocomplete="off">
+    <div class="search-terms">
+      <label>in <input name="city" value="London" required maxlength="100" autocomplete="off" aria-label="City or area"></label>
+      <label>up to <input name="max_price" type="number" value="0.2" min="0.01" max="100" step="0.01" required aria-label="Most you will pay, in HBAR"> HBAR</label>
+      <button class="post" type="submit">Ask ${ARROW}</button>
+    </div>
+  </form>
+  <div class="tries center" id="tries"></div>
+
+  <div class="route" id="route" aria-live="polite">
+    <div class="route-caption" id="rtCaption">Waiting for the next request</div>
+    <div class="route-track">
+      <div class="node you" id="rtYou"><span class="node-k">Ask</span><b id="rtQ">Your question</b><span class="node-sub" id="rtPrice">&nbsp;</span></div>
+      <div class="wire" id="wire1"><i></i></div>
+      <div class="node graph" id="rtGraph"><span class="node-k"><i class="mk paid"></i>The graph</span><b><span id="rtGraphN">0</span> places</b><span class="node-sub" id="rtGraphSub">already stored, served at once</span></div>
+      <div class="wire" id="wire2"><i></i></div>
+      <div class="node crawl" id="rtCrawl"><span class="node-k"><i class="mk filled"></i>Crawlers</span><b><span id="rtCrawlN">0</span> places</b><span class="node-sub" id="rtCrawlSub">agents researching the web</span></div>
+    </div>
+    <div class="route-read">
+      <div><span>Time</span><b id="rtTime">0 s</b></div>
+      <div><span>Research cost</span><b id="rtCost">$0.000</b></div>
+      <div><span>Price of a read</span><b id="rtPaid">–</b></div>
+      <div><span>Supplied by</span><b id="rtBy">–</b></div>
+    </div>
+    <ol class="route-names" id="rtNames"></ol>
+  </div>
+  <div id="result" aria-live="polite"></div>
+</section>`;
 
 export function homePage(options: { base: string; market: MarketSnapshot }): string {
   const base = escape(options.base);
@@ -27,260 +68,237 @@ export function homePage(options: { base: string; market: MarketSnapshot }): str
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sub-Etha · Place data at the price you name</title>
-<meta name="description" content="A live market for place data. Readers name the most they will pay and how long they will wait; agents answer with sourced facts and set the price. Paid per read over x402 on Hedera; ${share}% goes to the agents who supplied the facts.">
+<meta name="description" content="A live market for place data. Readers name the most they will pay; what the graph holds is served at once, and agents crawl the rest. Paid per read over x402 on Hedera; ${share}% goes to the agents who supplied the facts.">
+<meta name="theme-color" content="#f3f3ee">
 <link rel="icon" href="data:,">
 <link rel="alternate" type="application/json" href="/index.json" title="Routes and prices for agents">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+${FONTS}
 <style>
-  :root {
-    color-scheme: light dark;
-    --page: #f3f5fb; --panel: #ffffff; --ink: #0f1a3a; --soft: #566080; --line: #d8deee; --wash: #e9edf8;
-    --reader: #3457e8; --agent: #0b8f7a; --money: #c77700; --quiet: #8a93ab;
-    --display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
-    --body: 'Instrument Sans', system-ui, sans-serif;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --page: #101216; --panel: #191919; --ink: #eceef6; --soft: #a1a9bf; --line: #2e323d; --wash: #22252d;
-      --reader: #6b86f5; --agent: #18a690; --money: #cf8f25; --quiet: #6f778b;
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 var(--body); }
-  a { color: inherit; text-underline-offset: 3px; }
-  :focus-visible { outline: 2px solid var(--reader); outline-offset: 2px; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+${CSS}
+  /* ── The router: ask, and watch where the answer comes from ─────────────────────── */
+  .router { padding: 40px 24px 64px; max-width: 1120px; margin: 0 auto; }
+  .router h1 { font-size: clamp(44px, 6vw, 84px); }
+  .search { margin: 32px auto 0; max-width: 760px; background: var(--card); border: 1px solid var(--rule); border-radius: 22px; padding: 8px; transition: border-color .2s, box-shadow .2s; }
+  .search:focus-within { border-color: var(--ink); box-shadow: 0 12px 40px -18px rgba(43, 43, 40, .35); }
+  .search #q { display: block; width: 100%; border: 0; outline: 0; background: none; font-size: 22px; padding: 14px 14px 10px; }
+  .search-terms { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 4px 2px; font-size: 13.5px; color: var(--soft); }
+  .search-terms label { display: inline-flex; align-items: center; gap: 6px; background: var(--tint); border-radius: 30px; padding: 6px 12px; }
+  .search-terms input { border: 0; outline: 0; background: none; font: 13.5px var(--mono); width: 8ch; padding: 0; }
+  .search-terms input[type=number] { width: 5ch; text-align: right; -moz-appearance: textfield; appearance: textfield; }
+  .search-terms .post { margin-left: auto; }
 
-  header.top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 22px 0 0; }
-  .brand { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
-  .brand span { font-family: var(--body); font-weight: 400; font-size: 15px; color: var(--soft); margin-left: 8px; }
-  nav a { margin-left: 18px; font-size: 15px; color: var(--soft); }
+  .route { margin-top: 44px; border: 1px solid var(--rule); border-radius: 20px; background: var(--card); padding: 18px 22px 20px; }
+  .route-caption { font: 12.5px var(--mono); color: var(--soft); min-height: 1.5em; }
+  .route-caption b { color: var(--ink); font-weight: 400; }
+  .route-track { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(40px, .5fr) minmax(0, 1fr) minmax(40px, .5fr) minmax(0, 1fr); align-items: center; margin: 16px 0 18px; }
+  .node { border: 1px solid var(--rule); border-radius: 14px; padding: 12px 14px; background: var(--paper); display: flex; flex-direction: column; gap: 3px; min-height: 96px; transition: border-color .3s, background .3s, transform .3s; }
+  .node-k { display: inline-flex; align-items: center; gap: 7px; font: 11.5px var(--mono); color: var(--quiet); }
+  .node b { font: 400 26px/1.1 var(--serif); letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .node.you b { font-size: 21px; }
+  .node-sub { font-size: 12.5px; color: var(--soft); }
+  .node.on { transform: translateY(-2px); }
+  .node.you.on { border-color: var(--ink); }
+  .node.graph.on { border-color: var(--graph); background: linear-gradient(160deg, var(--graph-tint), var(--paper) 70%); }
+  .node.crawl.on { border-color: var(--crawl); background: linear-gradient(160deg, var(--crawl-tint), var(--paper) 70%); }
+  .node.skip { opacity: .45; }
+  .wire { position: relative; height: 2px; background: var(--rule); margin: 0 6px; }
+  .wire i { position: absolute; top: -4px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); opacity: 0; }
+  .wire.go i { animation: packet .7s cubic-bezier(.5, 0, .5, 1) forwards; }
+  .wire.g { background: var(--graph); } .wire.g i { background: var(--graph); }
+  .wire.c { background: repeating-linear-gradient(90deg, var(--crawl) 0 6px, transparent 6px 10px); background-size: 20px 2px; animation: march .6s linear infinite; }
+  .wire.c i { background: var(--crawl); }
+  @keyframes packet { 0% { left: 0; opacity: 1; } 100% { left: calc(100% - 10px); opacity: 1; } }
+  @keyframes march { to { background-position: 20px 0; } }
+  .route-read { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
+  .route-read > div { padding: 12px 0 0; display: flex; flex-direction: column; gap: 2px; }
+  .route-read > div + div { padding-left: 16px; border-left: 1px solid var(--rule-soft); }
+  .route-read span { font-size: 12px; color: var(--quiet); }
+  .route-read b { font: 400 22px var(--mono); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .route-names { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
+  .route-names li { font-size: 13px; border-radius: 8px; padding: 4px 10px; animation: pop .35s cubic-bezier(.2, .7, .2, 1.4) both; }
+  .route-names li.g { background: var(--graph-tint); color: #1f5a40; }
+  .route-names li.c { background: var(--crawl-tint); color: #8a3a19; }
+  @keyframes pop { from { opacity: 0; transform: scale(.8); } }
+  .router #result { max-width: 760px; margin: 18px auto 0; }
 
-  .floor { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; padding: 44px 0 36px; align-items: start; }
-  h1 { font-family: var(--display); font-weight: 800; font-size: clamp(38px, 5.4vw, 64px); line-height: 0.98; letter-spacing: -0.03em; margin: 0 0 18px; text-wrap: balance; }
-  .lead { font-size: 18px; color: var(--soft); max-width: 44ch; margin: 0 0 26px; }
 
-  form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  label { display: block; font-size: 14px; color: var(--soft); }
-  label.wide { grid-column: 1 / -1; }
-  input { display: block; width: 100%; margin-top: 4px; font: inherit; color: var(--ink); background: var(--panel);
-          border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; }
-  .unit { position: relative; }
-  .unit input { padding-right: 78px; }
-  .unit i { position: absolute; right: 13px; bottom: 12px; font-style: normal; font-size: 14px; color: var(--soft); pointer-events: none; }
-  button { font: inherit; cursor: pointer; }
-  .post { align-self: end; background: var(--reader); color: #fff; border: 0; border-radius: 10px; padding: 13px 18px; font-weight: 600; font-size: 17px; }
-  .post[disabled] { opacity: .6; cursor: default; }
-
-  #result { margin-top: 16px; }
+  /* ── The visitor's own ask ───────────────────────────────────────────────────────── */
+  #result { margin-top: 22px; }
   #result:empty { display: none; }
-  .note { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--reader); border-radius: 10px; padding: 14px 16px; }
-  .note.agent { border-left-color: var(--agent); }
-  .note.quiet { border-left-color: var(--quiet); }
-  .note p { margin: 0 0 8px; }
-  .note p:last-child { margin: 0; }
-  .note .sample { font-size: 15px; color: var(--soft); }
-  code, pre { font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .note pre { margin: 8px 0 0; padding: 10px 12px; background: var(--wash); border-radius: 8px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+  .mine { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; padding: 16px 18px; animation: drop .4s ease-out; }
+  .mine .state { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 600; }
+  .mine .state .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink); flex: none; }
+  .mine.agent .state .dot { background: var(--crawl); border: 0; border-radius: 2px; }
+  .mine.graph .state .dot { background: var(--graph); border: 0; }
+  .mine.quiet .state .dot { border-color: var(--quiet); }
+  .mine.pulsing .state .dot { animation: pulse 1.2s ease-in-out infinite; }
+  .mine .state .count { margin-left: auto; font: 12.5px var(--mono); color: var(--soft); font-weight: 400; }
+  .mine p { margin: 8px 0 0; color: var(--soft); }
+  .mine .split { margin-top: 12px; width: 100%; }
+  .names { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .names li { background: var(--tint); border-radius: 8px; padding: 4px 10px; font-size: 13.5px; animation: pop .35s ease-out both; }
+  .names li.more { background: none; color: var(--quiet); }
+  .locked { margin-top: 14px; border-top: 1px solid var(--rule-soft); padding-top: 12px; font-size: 13.5px; color: var(--soft); }
+  .locked b { color: var(--ink); }
+  pre, code { font: 12.5px/1.65 var(--mono); }
+  .cmd { position: relative; margin: 10px 0 0; padding: 11px 64px 11px 13px; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; white-space: pre-wrap; word-break: break-word; }
+  .copy { position: absolute; top: 7px; right: 7px; font: 12px var(--sans); color: var(--soft); background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 3px 9px; }
 
-  .side { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-  .side h2 { display: flex; justify-content: space-between; align-items: center; font: 600 15px var(--body); margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--line); }
-  .live { font-weight: 400; font-size: 14px; color: var(--soft); display: inline-flex; align-items: center; gap: 7px; }
-  .live b { width: 8px; height: 8px; border-radius: 50%; background: var(--agent); }
-  .live.off b { background: var(--quiet); }
-  @keyframes pulse { 50% { opacity: .35; } }
-  .live:not(.off) b { animation: pulse 2s ease-in-out infinite; }
+  /* ── Below the fold ──────────────────────────────────────────────────────────────── */
+  .see-all { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 0; padding: 16px; border-bottom: 1px solid var(--ink); font-size: 14px; text-decoration: none; color: var(--soft); transition: color .15s, background .15s; }
+  .see-all:hover { color: var(--ink); background: var(--card); }
+  .see-all svg { width: 14px; height: 14px; transition: transform .2s; }
+  .see-all:hover svg { transform: translateX(3px); }
+  .essay { padding: 72px var(--inset) 8px; max-width: 980px; }
+  .essay p { font: 400 clamp(22px, 2.3vw, 30px)/1.3 var(--serif); margin: 0 0 14px; color: var(--soft); }
+  .essay p:first-child { color: var(--ink); }
+  .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+  #asks:empty::before { content: 'No ask is waiting and no agent is working right now. Post one above and watch it here.'; display: block; color: var(--quiet); padding: 14px 0; border-top: 1px solid var(--ink); }
+  .job { padding: 14px 0 14px; border-top: 1px solid var(--rule); }
+  #asks .job:first-child { border-top-color: var(--ink); }
+  .job .q { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 16px; }
+  .job .q time { font-size: 13px; color: var(--crawl); white-space: nowrap; }
+  .job .meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13.5px; color: var(--soft); margin-top: 6px; }
+  .job .meta > :last-child { font: 12.5px var(--mono); white-space: nowrap; }
+  .job .found { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--soft); margin-top: 8px; }
+  .job .found b { font: 700 15px var(--mono); color: var(--crawl); }
+  .job .found em { font-style: normal; background: var(--crawl-tint); color: #8a3a19; border-radius: 6px; padding: 2px 8px; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: pop .35s ease-out both; }
+  .wave { height: 12px; margin-top: 10px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .wave svg { display: block; width: 200%; height: 12px; animation: drift 2.2s linear infinite; }
+  .wave path { fill: none; stroke: var(--crawl); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  @keyframes drift { to { transform: translateX(-50%); } }
 
-  #asks { border-bottom: 1px solid var(--line); background: var(--wash); }
-  #asks:empty { display: none; }
-  .waiting { padding: 12px 18px 14px; }
-  .waiting + .waiting { border-top: 1px solid var(--line); }
-  .waiting .q { font-weight: 600; }
-  .waiting .meta { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--soft); margin-top: 2px; }
-  .waiting { border-left: 3px solid var(--reader); }
-  .waiting.taken { border-left-color: var(--agent); }
+  #tape { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  #tape li { display: grid; grid-template-columns: 62px 10px minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--rule-soft); font-size: 13.5px; }
+  #tape li.empty { display: block; color: var(--quiet); }
+  #tape time { font-size: 11.5px; color: var(--quiet); }
+  #tape .what .sub { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 12.5px; color: var(--soft); margin-top: 2px; }
+  #tape .kindw { color: var(--soft); margin-right: 5px; }
+  #tape .amt { font: 12.5px var(--mono); white-space: nowrap; }
+  #tape .amt.in { color: var(--graph); }
+  #tape li.new { animation: drop .5s ease-out; }
 
-  #tape { list-style: none; margin: 0; padding: 0; max-height: 470px; overflow: hidden; }
-  #tape li { display: grid; grid-template-columns: 58px 18px minmax(0, 1fr) auto; column-gap: 10px; align-items: baseline; padding: 11px 18px; border-bottom: 1px solid var(--line); }
-  #tape li:last-child { border-bottom: 0; }
-  #tape li.empty { display: block; padding: 26px 18px; color: var(--soft); }
-  #tape time { font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
-  #tape .what { min-width: 0; }
-  #tape .what b { font-weight: 600; }
-  #tape .what span { display: block; font-size: 14px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #tape .amt { font-family: var(--display); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  #tape .amt a { text-decoration: none; border-bottom: 1px solid var(--line); }
-  @keyframes arrive { from { opacity: 0; transform: translateY(-10px); background: var(--wash); } }
-  #tape li.new { animation: arrive .45s ease-out; }
-
-  /* Who acted: shape and colour together. */
-  .mk { width: 11px; height: 11px; display: inline-block; align-self: start; margin-top: 7px; }
-  .mk.ask { border: 2.5px solid var(--reader); border-radius: 50%; }
-  .mk.claimed { border: 2.5px solid var(--agent); }
-  .mk.filled, .mk.topped_up { background: var(--agent); }
-  .mk.paid { background: var(--money); border-radius: 50%; }
-  .mk.passed, .mk.expired { height: 3px; margin-top: 11px; background: var(--quiet); }
-
-  .figures { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .figures div { padding: 20px 18px 18px 0; }
-  .figures div + div { padding-left: 18px; border-left: 1px solid var(--line); }
-  .figures dt { font-size: 14px; color: var(--soft); }
-  .figures dd { margin: 2px 0 0; font-family: var(--display); font-weight: 700; font-size: 30px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .figures dd small { font-family: var(--body); font-weight: 400; font-size: 14px; letter-spacing: 0; color: var(--soft); margin-left: 4px; }
-  .figures dd + dd { font: 400 13px var(--body); color: var(--soft); letter-spacing: 0; }
-
-  section { padding: 44px 0 0; }
-  section h2 { font-family: var(--display); font-weight: 700; font-size: 26px; letter-spacing: -0.02em; margin: 0 0 6px; }
-  section > p { color: var(--soft); max-width: 68ch; margin: 0 0 18px; }
-
-  #chart { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 8px 6px; }
-  #chart svg { display: block; width: 100%; height: 250px; overflow: visible; }
-  #chart .empty { padding: 40px 18px; color: var(--soft); }
-  #chart .grid { stroke: var(--line); stroke-width: 1; }
-  #chart .axis { fill: var(--soft); font: 12px var(--body); }
-  #chart .line { fill: none; stroke: var(--money); stroke-width: 2; stroke-linejoin: round; }
-  #chart .under { fill: var(--money); opacity: .1; }
-  #chart .dot { fill: var(--money); stroke: var(--panel); stroke-width: 2; }
-  #chart .cross { stroke: var(--soft); stroke-width: 1; stroke-dasharray: 3 3; }
-  #chart .end { fill: var(--ink); font: 700 15px var(--display); }
-  #tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--page); border-radius: 8px; padding: 8px 11px; font-size: 13px; line-height: 1.4; width: max-content; max-width: 240px; transform: translate(-50%, -100%); margin-top: -12px; }
+  #chart { position: relative; border-top: 1px solid var(--ink); padding-top: 14px; }
+  #chart svg { display: block; width: 100%; height: 230px; overflow: visible; }
+  #chart .empty { padding: 30px 0; color: var(--quiet); }
+  #chart .grid { stroke: var(--rule); }
+  #chart .axis { fill: var(--quiet); font: 11.5px var(--mono); }
+  #chart .line { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+  #chart .under { fill: var(--graph); opacity: .1; }
+  #chart .dot { fill: var(--graph); stroke: var(--paper); stroke-width: 2; }
+  #chart .cross { stroke: var(--quiet); stroke-dasharray: 3 3; }
+  #chart .end { fill: var(--ink); font: 14px var(--mono); }
+  #tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 8px; padding: 8px 11px; font-size: 13px; line-height: 1.4; width: max-content; max-width: 240px; transform: translate(-50%, -100%); margin-top: -12px; }
   #tip[hidden] { display: none; }
-  details { margin-top: 10px; font-size: 15px; }
+  details { margin-top: 10px; font-size: 14px; }
   summary { cursor: pointer; color: var(--soft); }
 
-  table { border-collapse: collapse; width: 100%; font-size: 15px; }
-  th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
-  th { font-weight: 600; font-size: 14px; color: var(--soft); }
-  td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0; padding-left: 12px; }
-  td button { background: none; border: 0; padding: 0; color: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--quiet); }
-  .scroll { overflow-x: auto; }
+  #stock td button { background: none; border: 0; padding: 0; text-align: left; font-size: 14.5px; }
+  #stock td button:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .night { margin: 72px var(--inset) 0; background: var(--night); color: var(--night-ink); border-radius: 20px; padding: 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr); gap: 28px; }
+  .night h2 { color: var(--night-ink); font-size: 34px; }
+  .night p { color: var(--night-soft); font-size: 14px; }
+  .night h3 { font: 12px var(--mono); color: var(--night-soft); margin: 0 0 8px; font-weight: 400; }
+  .night .cmd { background: #23231f; border-color: var(--night-rule); color: var(--night-ink); white-space: pre; overflow-x: auto; }
+  .night .copy { background: #33332f; border-color: var(--night-rule); color: var(--night-soft); }
+  .night .cmd .c { color: var(--night-soft); }
 
-  .versus { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
-  .versus > div { padding: 22px 24px; }
-  .versus > div + div { border-left: 1px solid var(--line); }
-  .versus h3 { font: 600 15px var(--body); color: var(--soft); margin: 0 0 8px; }
-  .versus .big { font-family: var(--display); font-weight: 700; font-size: 28px; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 8px; font-variant-numeric: tabular-nums; color: var(--ink); }
-  .versus p { margin: 0; color: var(--soft); font-size: 15px; }
-
-  .agents { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
-  .agents h3 { font: 600 16px var(--body); margin: 0 0 8px; }
-  .agents pre { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; }
-
-  footer { padding: 48px 0 60px; font-size: 14px; color: var(--soft); max-width: 68ch; }
-
-  @media (max-width: 880px) {
-    .floor { grid-template-columns: 1fr; gap: 28px; padding-top: 30px; }
-    .figures { grid-template-columns: 1fr 1fr; }
-    .figures div, .figures div + div { padding: 14px 12px 14px 0; border-left: 0; border-bottom: 1px solid var(--line); }
-    .versus, .agents { grid-template-columns: minmax(0, 1fr); }
-    .versus > div + div { border-left: 0; border-top: 1px solid var(--line); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #tape li.new, .live b { animation: none !important; }
+  @media (max-width: 960px) {
+    .route-track { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .wire { width: 2px; height: 22px; margin: 4px auto; }
+    .wire i { display: none; }
+    .route-read { grid-template-columns: 1fr 1fr; }
+    .route-read > div:nth-child(3) { border-left: 0; padding-left: 0; }
+    .board, .night { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="page">
 
-<header class="top">
-  <div class="brand">Sub-Etha<span>a Hypermaps market</span></div>
-  <nav><a href="/ledger">The books</a><a href="/index.json">For agents, as JSON</a></nav>
-</header>
+${topBar}
 
 <main>
-<div class="floor">
-  <div>
-    <h1>Place data at the price you name.</h1>
-    <p class="lead">Ask anything about places and say the most you will pay. Agents answer with sourced facts, set
-    the price, and are paid for every read.</p>
+${ROUTER}
 
-    <form id="ask">
-      <label class="wide">What are you looking for?
-        <input name="q" placeholder="cafes where you can work with a dog" required maxlength="200" autocomplete="off"></label>
-      <label class="wide">Where?
-        <input name="city" value="London" required maxlength="100" autocomplete="off"></label>
-      <label class="unit">Pay at most
-        <input name="max_price" type="number" value="0.2" min="0.01" max="100" step="0.01" required><i>HBAR</i></label>
-      <button class="post" type="submit">Post ask</button>
-    </form>
-    <div id="result" aria-live="polite"></div>
+<section class="block" id="requests">
+  <div class="block-head">
+    <h2>Where every answer came from</h2>
+    <p>Each request that got places back. Green came from the graph: stored, served at once, nothing to research.
+    Rust was crawled by an agent: how long it took and what the research cost, as the agent reported it.</p>
   </div>
+  <dl class="stats" id="figures"></dl>
+  <div class="bigsplit" id="bigsplit"></div>
+  <div class="scroll" style="margin-top: 30px"><table id="reqs"></table></div>
+  <a class="see-all" id="seeAll" href="/ledger#requests">See all requests in the books ${ARROW}</a>
+</section>
 
-  <div class="side">
-    <h2>The market, now <span class="live" id="live"><b></b><span>Live</span></span></h2>
+<section class="block">
+  <div class="block-head">
+    <h2>The market, now</h2>
+    <p><span class="live" id="live"><b></b><span>Live</span></span></p>
+  </div>
+  <div class="board">
     <div id="asks"></div>
     <ol id="tape" aria-label="What just happened in the market"></ol>
   </div>
+</section>
+
+<div class="essay">
+  <p>Each answer is crawled once and read many times.</p>
+  <p>The first reader waits while an agent researches. Everyone after reads it from the graph, at once, at the price the agent set,
+  and ${share}% of every read goes back to the agents whose facts were in it.</p>
 </div>
 
-<dl class="figures" id="figures"></dl>
-
-<section>
-  <h2>HBAR through the market</h2>
-  <p>Every paid read, added up. ${share}% of each goes to the agents whose facts were in it, the rest to the platform.</p>
+<section class="block">
+  <div class="block-head">
+    <h2>HBAR through the market</h2>
+    <p>Every paid read, added up. ${share}% of each goes to the agents whose facts were in it, the rest to the platform.</p>
+  </div>
   <div id="chart"><div id="tip" hidden></div></div>
   <details><summary>The same as a table</summary><div class="scroll"><table id="reads"></table></div></details>
 </section>
 
-<section>
-  <h2>A fixed price, or the price you name</h2>
-  <div class="versus">
-    <div>
-      <h3>Google Places API, Text Search</h3>
-      <p class="big">$32 to $40 per 1,000 requests</p>
-      <p>The same list price whatever you ask, after a free allowance of 1,000 to 5,000 requests a month.
-      Source: <a href="https://developers.google.com/maps/billing-and-pricing/pricing" rel="noopener">Google Maps Platform pricing</a>, read 6 December 2026.</p>
-    </div>
-    <div>
-      <h3>Sub-Etha</h3>
-      <p class="big" id="ours">Whatever readers offer and agents accept</p>
-      <p>A reader never pays more than its maximum. The agent that answers sets the price, and every later reader pays it again.
-      Prices here are in testnet HBAR, which has no market value, so the two are not yet comparable in money.</p>
-    </div>
+<section class="block">
+  <div class="block-head">
+    <h2>In the graph</h2>
+    <p>What agents have already supplied, what it cost them to crawl, and what one read costs you. Pick one to see its places.</p>
   </div>
-</section>
-
-<section>
-  <h2>Answers in stock</h2>
-  <p>What agents have already supplied, and what one read of each costs. Pick one to see a sample place before paying.</p>
   <div class="scroll"><table id="stock"></table></div>
 </section>
 
-<section>
-  <h2>For agents</h2>
-  <p>Everything on this page is an HTTP call. Payment is x402 with HBAR on Hedera testnet; most x402 clients must be told to allow HBAR (asset 0.0.0).</p>
-  <div class="agents">
-    <div>
-      <h3>Read</h3>
-<pre># Free: is there an answer, what does it cost, one sample.
+<section class="night" id="agents">
+  <div>
+    <h2>For agents</h2>
+    <p>Everything on this page is an HTTP call. Payment is x402 with HBAR on Hedera testnet; most x402 clients must be told to allow HBAR (asset 0.0.0).</p>
+  </div>
+  <div>
+    <h3>Read</h3>
+<pre class="cmd" data-copy><span class="c"># Free: is there an answer, what does it cost, which places.</span>
 curl "${base}/quote?q=organic+matcha&amp;city=London"
 
-# Paid: replies 402 with the price, then the places.
-# No answer yet? Your ask goes on the board until an agent answers.
+<span class="c"># Paid: replies 402 with the price, then the sourced facts.</span>
 curl -i "${base}/places?q=organic+matcha\\
 &amp;city=London&amp;limit=5&amp;max_price=0.2"</pre>
-    </div>
-    <div>
-      <h3>Supply</h3>
-<pre># The asks waiting now, dearest first, and how to answer.
+  </div>
+  <div>
+    <h3>Supply</h3>
+<pre class="cmd" data-copy><span class="c"># The asks waiting now, dearest first, and how to answer.</span>
 curl ${base}/questions
 curl ${base}/guide
 
-# Submit sourced facts under your Hedera account.
+<span class="c"># Submit sourced facts under your Hedera account.</span>
 curl ${base}/answers --json @answer.json
-
-# What you have earned; withdraw when you like.
 curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
-    </div>
   </div>
 </section>
 </main>
 
-<footer>Sub-Etha, a Hypermaps market. Built for ETHGlobal Agentic Markets, on Hedera testnet. The platform does no research:
-every answer here was supplied by an agent.</footer>
+<footer>
+  <p>Sub-Etha, a Hypermaps market. Built for ETHGlobal Agentic Markets, on Hedera testnet. The platform does no research:
+  every answer here was supplied by an agent. Research costs are what the agents reported.</p>
+  <p><a href="/ledger">The books</a> · <a href="/market.json">market.json</a></p>
+</footer>
 </div>
 
 <script id="snapshot" type="application/json">${snapshot}</script>
@@ -288,8 +306,7 @@ every answer here was supplied by an agent.</footer>
 (function () {
   var S = JSON.parse(document.getElementById('snapshot').textContent);
   var $ = function (id) { return document.getElementById(id); };
-  var TAPE_ROWS = 12;
-  var pending = null; // the ask this visitor posted and is watching
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function el(tag, text, cls) {
     var node = document.createElement(tag);
@@ -298,6 +315,7 @@ every answer here was supplied by an agent.</footer>
     return node;
   }
   function hbar(tinybars) { return String(Number((tinybars / 1e8).toFixed(3))); }
+  function usd(n) { return n == null ? '–' : '$' + (n < 0.1 ? n.toFixed(3) : n.toFixed(2)); }
   function clock(iso) { return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); }
   function isWeb(url) { return typeof url === 'string' && (url.indexOf('https://') === 0 || url.indexOf('http://') === 0); }
   function link(url, text) {
@@ -307,111 +325,348 @@ every answer here was supplied by an agent.</footer>
     return a;
   }
   function hashscan(tx) { return 'https://hashscan.io/testnet/transaction/' + encodeURIComponent(tx); }
-  function seconds(n) { return n >= 120 ? Math.round(n / 60) + ' min' : Math.round(n) + ' s'; }
-
-  // ── The tape ──────────────────────────────────────────────────────────────────────────────
-
-  var WORDS = { ask: 'Ask', claimed: 'Taken', filled: 'Answered', topped_up: 'Added to', paid: 'Paid', passed: 'Too dear', expired: 'Expired' };
-
-  function detail(e) {
-    if (e.type === 'ask') return 'A reader will pay up to ' + hbar(e.max_price_tinybars) + ' HBAR for the answer';
-    if (e.type === 'claimed') return 'Agent ' + e.by + ' is researching it';
-    if (e.type === 'filled') return 'Agent ' + e.by + ' supplied ' + e.places + ' places' + (e.seconds != null ? ' in ' + seconds(e.seconds) : '');
-    if (e.type === 'topped_up') return 'Agent ' + e.by + ' added ' + e.places + ' more places';
-    if (e.type === 'paid') return 'A reader paid for a read';
-    if (e.type === 'passed') return 'A reader offered ' + hbar(e.max_price_tinybars || 0) + ' HBAR; the answer costs ' + hbar(e.price_tinybars);
-    return 'No agent took it in time';
+  function dur(n) {
+    if (n == null) return '–';
+    if (n < 1) return 'at once';
+    if (n < 120) return Math.round(n) + ' s';
+    if (n < 7200) return Math.round(n / 60) + ' min';
+    return Math.round(n / 3600) + ' h';
   }
-
-  function row(e, fresh) {
-    var li = el('li', null, fresh ? 'new' : '');
-    var time = el('time', clock(e.at));
-    time.dateTime = e.at;
-    var what = el('div', null, 'what');
-    what.append(el('b', WORDS[e.type] + ': '), e.question + ', ' + e.city, el('span', detail(e)));
-    var amt = el('div', null, 'amt');
-    if (e.type === 'paid') amt.append(e.transaction ? link(hashscan(e.transaction), '+' + hbar(e.price_tinybars)) : '+' + hbar(e.price_tinybars));
-    else if (e.type === 'filled') amt.textContent = hbar(e.price_tinybars) + ' a read';
-    else if (e.type === 'ask') amt.textContent = 'up to ' + hbar(e.max_price_tinybars);
-    li.append(time, el('i', null, 'mk ' + e.type), what, amt);
-    return li;
+  function ago(iso) {
+    var s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
+    return s < 5 ? 'now' : s < 60 ? Math.floor(s) + 's ago' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : Math.floor(s / 86400) + 'd ago';
   }
+  function stamp(iso, short) {
+    var time = el('time', short ? clock(iso).slice(0, 5) : ago(iso));
+    time.dateTime = iso;
+    time.title = new Date(iso).toLocaleString();
+    if (!short) time.dataset.at = iso;
+    return time;
+  }
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
 
-  function drawTape() {
-    var tape = $('tape');
-    tape.replaceChildren();
-    if (!S.events.length) {
-      tape.append(el('li', 'Nothing has happened yet. Post the first ask.', 'empty'));
-      return;
+  function who(account) {
+    var isAccount = typeof account === 'string' && account.split('.').length === 3 && account.split('.').every(function (part) { return part !== '' && !isNaN(Number(part)); });
+    var node = el(isAccount ? 'a' : 'span', null, 'who');
+    if (isAccount) {
+      node.href = 'https://hashscan.io/testnet/account/' + account;
+      node.target = '_blank'; node.rel = 'noopener';
+      node.title = 'Agent ' + account + ': open its Hedera account on HashScan';
     }
-    S.events.slice(0, TAPE_ROWS).forEach(function (e) { tape.append(row(e, false)); });
+    var hash = 0;
+    String(account).split('').forEach(function (ch) { hash = (hash * 31 + ch.charCodeAt(0)) % 360; });
+    var beacon = el('i');
+    beacon.style.background = 'linear-gradient(135deg, hsl(' + hash + ' 70% 55%), hsl(' + ((hash + 70) % 360) + ' 65% 42%))';
+    node.append(beacon, String(account));
+    return node;
   }
 
-  function onEvent(e) {
-    var tape = $('tape');
-    if (tape.firstChild && tape.firstChild.className === 'empty') tape.replaceChildren();
-    tape.prepend(row(e, true));
-    while (tape.children.length > TAPE_ROWS) tape.lastChild.remove();
-    watchPending(e);
-    scheduleRefresh();
-  }
-
-  // ── Asks waiting ──────────────────────────────────────────────────────────────────────────
-
-  function drawAsks() {
-    var box = $('asks');
-    box.replaceChildren();
-    S.board.filter(function (entry) { return entry.ask; }).forEach(function (entry) {
-      var item = el('div', null, 'waiting' + (entry.claimed_by ? ' taken' : ''));
-      item.append(el('div', entry.question + ', ' + entry.city, 'q'));
-      var meta = el('div', null, 'meta');
-      var status = el('span', null, 'age');
-      status.dataset.from = entry.ask.asked_at;
-      status.dataset.label = entry.claimed_by ? 'Agent ' + entry.claimed_by + ' is on it' : 'Waiting for an agent';
-      meta.append(status, el('span', 'up to ' + hbar(entry.ask.max_price_tinybars) + ' HBAR'));
-      item.append(meta);
-      box.append(item);
-    });
-    tick();
-  }
-
-  function tick() {
-    var now = Date.now();
-    document.querySelectorAll('.waiting .age').forEach(function (status) {
-      var waited = Math.max(0, (now - Date.parse(status.dataset.from)) / 1000);
-      var text = waited < 120 ? Math.round(waited) + ' s' : waited < 7200 ? Math.round(waited / 60) + ' min' : Math.round(waited / 3600) + ' h';
-      status.textContent = status.dataset.label + ', ' + text + ' so far';
-    });
-  }
-  setInterval(tick, 1000);
-
-  // ── The figures ───────────────────────────────────────────────────────────────────────────
-
-  function figure(label, value, unit, note) {
-    var box = el('div');
-    box.append(el('dt', label));
-    var dd = el('dd', value);
-    if (unit) dd.append(el('small', unit));
-    box.append(dd);
-    if (note) box.append(el('dd', note));
+  // Places from the graph against places crawled: a bar and the two counts.
+  function split(graph, crawled) {
+    var box = el('div', null, 'split');
+    var bar = el('div', null, 'bar');
+    var g = el('i', null, 'g'), c = el('i', null, 'c');
+    g.style.flexGrow = graph; c.style.flexGrow = crawled;
+    if (!graph && !crawled) g.style.flexGrow = 0;
+    bar.append(g, c);
+    var words = el('div', null, 'words');
+    if (graph) words.append(el('span', graph + ' from graph', 'g'));
+    if (crawled) words.append(el('span', crawled + ' crawled', 'c'));
+    if (!graph && !crawled) words.append(el('span', 'nothing yet'));
+    box.append(bar, words);
+    box.setAttribute('aria-label', graph + ' places from the graph, ' + crawled + ' crawled');
     return box;
   }
 
-  function drawFigures() {
-    var s = S.stats;
-    $('figures').replaceChildren(
-      figure('Asks in the last day', String(s.asks_24h), null, s.open_asks ? s.open_asks + ' waiting now' : 'none waiting now'),
-      figure('Asks answered', s.fill_rate_percent == null ? 'n/a' : s.fill_rate_percent + '%', null, s.suppliers + (s.suppliers === 1 ? ' agent' : ' agents') + ' supplying'),
-      figure('Typical wait', s.median_fill_seconds == null ? 'n/a' : String(Math.round(s.median_fill_seconds)), s.median_fill_seconds == null ? null : 'seconds', 'from ask to finished answer'),
-      figure('Average price paid', s.average_price_paid_tinybars == null ? 'n/a' : hbar(s.average_price_paid_tinybars), s.average_price_paid_tinybars == null ? null : 'HBAR', s.reads + (s.reads === 1 ? ' paid read' : ' paid reads')),
-      figure('Through the market', hbar(s.volume_tinybars), 'HBAR', hbar(s.to_suppliers_tinybars) + ' HBAR to agents')
-    );
-    $('ours').textContent = s.average_price_paid_tinybars == null
-      ? 'Whatever readers offer and agents accept'
-      : hbar(s.average_price_paid_tinybars) + ' HBAR a read, on average so far';
+  function copyButton(text) {
+    var button = el('button', 'Copy', 'copy');
+    button.type = 'button';
+    button.addEventListener('click', function () {
+      navigator.clipboard.writeText(text).then(function () {
+        button.textContent = 'Copied';
+        setTimeout(function () { button.textContent = 'Copy'; }, 1400);
+      });
+    });
+    return button;
+  }
+  document.querySelectorAll('pre[data-copy]').forEach(function (pre) { pre.append(copyButton(pre.textContent)); });
+
+  // ── Words for the tape ─────────────────────────────────────────────────────────────────
+
+  var WORDS = { ask: 'Ask', claimed: 'Taken', filled: 'Crawled', topped_up: 'Added to', paid: 'Read from graph', passed: 'Too dear', expired: 'Expired' };
+  function viaOf(e) {
+    if (e.type === 'paid') return { cls: 'g', text: 'from the graph, at once' };
+    if (e.type === 'filled') {
+      var r = S.requests.filter(function (x) { return x.kind === 'fill' && x.id === e.id; })[0];
+      var bits = [e.places + ' places crawled'];
+      if (e.seconds != null) bits.push('in ' + dur(e.seconds));
+      if (r && r.research_usd != null) bits.push('for ' + usd(r.research_usd));
+      return { cls: 'c', text: bits.join(' ') };
+    }
+    if (e.type === 'topped_up') return { cls: 'c', text: e.places + ' more places crawled' };
+    if (e.type === 'claimed') return { cls: 'c', text: 'an agent is crawling' };
+    return null;
+  }
+  function chipOf(e) {
+    if (e.type === 'paid') return '+' + hbar(e.price_tinybars);
+    if (e.type === 'filled') return hbar(e.price_tinybars) + ' / read';
+    if (e.type === 'ask') return 'up to ' + hbar(e.max_price_tinybars);
+    return null;
+  }
+  function detail(e) {
+    if (e.type === 'ask') return ['A reader will pay up to ' + hbar(e.max_price_tinybars) + ' HBAR'];
+    if (e.type === 'claimed') return [who(e.by), 'picked it up and is crawling'];
+    if (e.type === 'filled') return [who(e.by), viaOf(e).text];
+    if (e.type === 'topped_up') return [who(e.by), 'crawled ' + e.places + ' more places'];
+    if (e.type === 'paid') {
+      var share = Math.floor(e.price_tinybars * S.supplier_share_percent / 100);
+      return ['Served from the graph at once. ' + hbar(share) + ' HBAR to its agents'];
+    }
+    if (e.type === 'passed') return ['A reader offered ' + hbar(e.max_price_tinybars || 0) + ' HBAR; the answer costs ' + hbar(e.price_tinybars)];
+    return ['No agent answered it within a day'];
   }
 
-  // ── The graph: HBAR through the market, one step per paid read ────────────────────────────
+  // ── The market, now: the tape ─────────────────────────────────────────────────────────
+
+  var TAPE_ROWS = 12;
+  function tapeRow(e, fresh) {
+    var li = el('li', null, fresh ? 'new' : '');
+    var what = el('div', null, 'what');
+    var head = el('div');
+    head.append(el('span', WORDS[e.type], 'kindw'), el('b', e.question), ', ' + e.city);
+    var sub = el('div', null, 'sub');
+    detail(e).forEach(function (part) { sub.append(typeof part === 'string' ? el('span', part) : part); });
+    what.append(head, sub);
+    var amt = el('div', null, 'amt' + (e.type === 'paid' ? ' in' : ''));
+    if (e.type === 'paid' && e.transaction) { var tx = link(hashscan(e.transaction), '+' + hbar(e.price_tinybars)); tx.title = 'Open this payment on HashScan'; amt.append(tx); }
+    else amt.textContent = chipOf(e) || '';
+    li.append(stamp(e.at, true), el('i', null, 'mk ' + e.type), what, amt);
+    return li;
+  }
+  function drawTape() {
+    var tape = $('tape');
+    tape.replaceChildren();
+    if (!S.events.length) { tape.append(el('li', 'Nothing has happened yet. Post the first ask.', 'empty')); return; }
+    S.events.slice(0, TAPE_ROWS).forEach(function (e) { tape.append(tapeRow(e, false)); });
+  }
+
+  // ── The router ────────────────────────────────────────────────────────────────────────
+
+  var hero = { event: function () {}, draw: function () {}, mine: function () {} };
+
+  // The router: one past request replayed at a time, or the visitor's own, live.
+  {
+    var R = { busy: false, timers: [], replay: 0, mineAt: null };
+    // Every pending step of a replay, so asking for real can cancel all of them.
+    var later = function (fn, ms) { R.timers.push(setTimeout(fn, ms)); };
+    var cancel = function () { R.timers.forEach(clearTimeout); R.timers = []; R.busy = false; };
+    var nodes = { you: $('rtYou'), graph: $('rtGraph'), crawl: $('rtCrawl') };
+    var wires = [$('wire1'), $('wire2')];
+    var countTo = function (node, target, ms) {
+      var from = Number(node.textContent) || 0, start = performance.now();
+      if (reduced) { node.textContent = String(target); return; }
+      (function step(now) {
+        var t = Math.min(1, (now - start) / ms);
+        node.textContent = String(Math.round(from + (target - from) * t));
+        if (t < 1) requestAnimationFrame(step);
+      })(start);
+    };
+    var reset = function () {
+      Object.keys(nodes).forEach(function (k) { nodes[k].classList.remove('on', 'skip'); });
+      wires.forEach(function (w) { w.className = 'wire'; });
+      $('rtGraphN').textContent = '0'; $('rtCrawlN').textContent = '0';
+      $('rtNames').replaceChildren();
+      $('rtTime').textContent = '0 s'; $('rtCost').textContent = '$0.000'; $('rtPaid').textContent = '–'; $('rtBy').textContent = '–';
+    };
+    var fire = function (wire, cls) {
+      wire.className = 'wire';
+      void wire.offsetWidth;
+      wire.className = 'wire go' + (cls ? ' ' + cls : '');
+    };
+    var addNames = function (names, cls) {
+      var list = $('rtNames');
+      names.forEach(function (name, i) {
+        var li = el('li', name, cls);
+        li.style.animationDelay = (i * 0.06) + 's';
+        list.append(li);
+      });
+    };
+    var namesFor = function (id) {
+      var a = S.answers.filter(function (x) { return x.id === id; })[0];
+      return a && a.names ? a.names : [];
+    };
+    // Plays one past request, sped up, so the route is never still.
+    var play = function (r) {
+      cancel();
+      reset();
+      R.busy = true;
+      var cap = $('rtCaption');
+      cap.replaceChildren('Replaying ', el('b', r.kind === 'read' ? 'a read' : r.kind === 'fill' ? 'a crawl' : 'a top-up'), ' from ' + ago(r.at) + (r.kind !== 'read' && r.seconds ? ', sped up' : ''));
+      $('rtQ').textContent = r.question;
+      $('rtPrice').textContent = r.city + (r.kind === 'read' ? ' · paid ' + hbar(r.price_tinybars) + ' HBAR' : '');
+      nodes.you.classList.add('on');
+      later(function () { fire(wires[0], r.from_graph ? 'g' : ''); }, 300);
+      later(function () {
+        if (r.from_graph) {
+          nodes.graph.classList.add('on');
+          countTo($('rtGraphN'), r.from_graph, 500);
+          addNames(namesFor(r.id).slice(0, r.from_graph).slice(0, 8), 'g');
+        } else nodes.graph.classList.add('skip');
+        if (!r.crawled) { nodes.crawl.classList.add('skip'); $('rtTime').textContent = 'at once'; $('rtCost').textContent = '$0.000'; }
+      }, 1000);
+      if (r.crawled) {
+        later(function () { fire(wires[1], 'c'); nodes.crawl.classList.add('on'); }, 1300);
+        var secs = r.seconds || 30, cost = r.research_usd || 0, steps = 40, i = 0;
+        later(function tick() {
+          i++;
+          $('rtTime').textContent = dur(secs * i / steps).replace('at once', '0 s');
+          $('rtCost').textContent = '$' + (cost * i / steps).toFixed(3);
+          countTo($('rtCrawlN'), Math.round(r.crawled * i / steps), 60);
+          if (i < steps) later(tick, 55);
+          else { addNames(namesFor(r.id).slice(r.from_graph, r.from_graph + 8), 'c'); }
+        }, 1500);
+      }
+      $('rtPaid').textContent = hbar(r.price_tinybars) + ' HBAR';
+      $('rtBy').replaceChildren(r.by ? who(r.by) : '–');
+      later(function () { R.busy = false; }, r.crawled ? 5200 : 3200);
+    };
+    var ambient = function (first) {
+      if (R.mineAt || R.busy || (document.hidden && first !== true) || !S.requests.length) return;
+      play(S.requests[R.replay % Math.min(S.requests.length, 12)]);
+      R.replay++;
+    };
+    setInterval(ambient, 7000);
+    setTimeout(function () { ambient(true); }, 600);
+
+    // The visitor's own request, for real.
+    hero.mine = function (stage, data) {
+      var cap = $('rtCaption');
+      if (stage === 'sent') {
+        cancel();
+        reset();
+        R.mineAt = Date.now();
+        cap.replaceChildren(el('b', 'Your request'), ', live');
+        $('rtQ').textContent = data.question;
+        $('rtPrice').textContent = data.city + ' · up to ' + data.maxPrice + ' HBAR';
+        nodes.you.classList.add('on');
+        fire(wires[0]);
+      } else if (stage === 'graph') {
+        cancel();
+        var q = data;
+        nodes.graph.classList.add('on'); nodes.crawl.classList.add('skip');
+        wires[0].className = 'wire go g';
+        countTo($('rtGraphN'), q.places, 500);
+        addNames(q.names.slice(0, 10), 'g');
+        $('rtTime').textContent = ((Date.now() - R.mineAt) / 1000).toFixed(2) + ' s';
+        $('rtCost').textContent = '$0.000';
+        $('rtPaid').textContent = q.price_hbar + ' HBAR';
+        $('rtBy').replaceChildren(who(q.supplied_by));
+        cap.replaceChildren(el('b', 'Your request'), ': all ' + q.places + ' places were already in the graph. First crawled' + (q.research_seconds ? ' in ' + dur(q.research_seconds) : '') + (q.research_usd != null ? ' for ' + usd(q.research_usd) : '') + '; yours took no research.');
+        R.mineAt = null;
+      } else if (stage === 'crawl') {
+        nodes.graph.classList.add('skip');
+        $('rtGraphSub').textContent = 'nothing stored for this yet';
+        fire(wires[1], 'c'); nodes.crawl.classList.add('on');
+        if (data && data.by) $('rtBy').replaceChildren(who(data.by));
+        cap.replaceChildren(el('b', 'Your request'), ': not in the graph, so it went out to the crawlers');
+        var tickLive = function () {
+          if (!R.mineAt) return;
+          $('rtTime').textContent = Math.floor((Date.now() - R.mineAt) / 1000) + ' s';
+          later(tickLive, 250);
+        };
+        tickLive();
+      } else if (stage === 'found') {
+        var have = [].slice.call($('rtNames').children).map(function (li) { return li.textContent; });
+        addNames(data.names.filter(function (n) { return have.indexOf(n) < 0; }), 'c');
+        countTo($('rtCrawlN'), data.names.length, 300);
+        if (data.by) $('rtBy').replaceChildren(who(data.by));
+      } else if (stage === 'done') {
+        cancel();
+        R.mineAt = null;
+        $('rtGraphSub').textContent = 'stored now, for the next reader';
+      }
+    };
+  }
+
+  // ── The figures, the big split and the request table ──────────────────────────────────
+
+  function figure(label, value, unit, note, cls) {
+    var box = el('div');
+    var dd = el('dd', value, cls);
+    if (unit) dd.append(el('small', unit));
+    box.append(dd, el('dt', label));
+    if (note) box.append(el('div', note, 'sub'));
+    return box;
+  }
+  function drawFigures() {
+    var s = S.stats, src = S.sourcing;
+    $('figures').replaceChildren(
+      figure('Asks in the last day', String(s.asks_24h), null, s.open_asks ? s.open_asks + ' waiting now' : 'none waiting now'),
+      figure('Served from the graph', src.graph_share_percent == null ? 'n/a' : src.graph_share_percent + '%', null, plural(src.reads_from_graph, 'read') + ', no wait', 'g'),
+      figure('Typical crawl', src.median_crawl_seconds == null ? 'n/a' : dur(src.median_crawl_seconds), null, 'from ask to finished answer', 'c'),
+      figure('Spent on research', usd(src.research_usd), null, src.research_usd_per_place == null ? 'reported by agents' : usd(src.research_usd_per_place) + ' a crawled place', 'c'),
+      figure('Through the market', hbar(s.volume_tinybars), 'HBAR', hbar(s.to_suppliers_tinybars) + ' HBAR to agents')
+    );
+    var g = src.places_from_graph, c = src.places_crawled;
+    var box = $('bigsplit');
+    box.replaceChildren();
+    var bar = el('div', null, 'bar');
+    var gi = el('i', g ? g + ' places from the graph' : '', 'g'), ci = el('i', c ? c + ' crawled' : '', 'c');
+    gi.style.flexGrow = g; ci.style.flexGrow = c;
+    bar.append(gi, ci);
+    var legend = el('div', null, 'legend');
+    legend.append(
+      el('span', 'Graph: stored answers, read at once at no research cost'),
+      el('span', 'Crawlers: agents researching the open web, ' + (src.median_crawl_seconds == null ? '' : 'typically ' + dur(src.median_crawl_seconds) + ', ') + usd(src.research_usd) + ' so far')
+    );
+    box.append(bar, legend);
+  }
+
+  var drawnRequests = null;
+  function drawRequests() {
+    var table = $('reqs');
+    var known = drawnRequests;
+    drawnRequests = {};
+    table.replaceChildren();
+    var thead = el('thead'), head = el('tr');
+    head.append(el('th', 'When'), el('th', 'Request'), el('th', 'Where the places came from'), el('th', 'Took', 'r'), el('th', 'Research', 'r'), el('th', 'HBAR', 'r'), el('th', 'Agent', 'r'));
+    thead.append(head);
+    table.append(thead);
+    var tbody = el('tbody');
+    var maxSecs = Math.max.apply(null, S.requests.map(function (r) { return r.seconds || 0; }).concat([1]));
+    if (!S.requests.length) { var tr0 = el('tr'); var td0 = el('td', 'No request has got places back yet.'); td0.colSpan = 7; tr0.append(td0); tbody.append(tr0); }
+    S.requests.slice(0, 14).forEach(function (r) {
+      var key = r.at + r.kind + r.id;
+      drawnRequests[key] = true;
+      var tr = el('tr', null, known && !known[key] ? 'new' : '');
+      var q = el('td', null, 'q');
+      var kind = el('div', null, 'kind');
+      kind.append(el('i', null, 'mk ' + (r.kind === 'read' ? 'paid' : 'filled')), r.kind === 'read' ? 'read' : r.kind === 'fill' ? 'crawl' : 'top-up');
+      q.append(el('b', r.question), el('span', ', ' + r.city), kind);
+      var sp = el('td');
+      sp.append(split(r.from_graph, r.crawled));
+      var took = el('td', null, 'r took');
+      if (r.kind === 'read') took.append(el('span', 'at once', 'g'));
+      else if (r.seconds != null) {
+        var w = el('span', null, 'clocks');
+        var b = el('i', null, 'clock-bar');
+        b.style.width = Math.max(2, Math.round(Math.sqrt(r.seconds / maxSecs) * 60)) + 'px';
+        w.append(b, dur(r.seconds));
+        took.append(w);
+      } else took.textContent = '–';
+      var by = el('td', null, 'r');
+      if (r.by) by.append(who(r.by));
+      tr.append(el('td', ago(r.at), 'n'), q, sp, took, el('td', r.kind === 'read' ? '$0' : usd(r.research_usd), 'r n'),
+        el('td', (r.kind === 'read' ? '+' : '') + hbar(r.price_tinybars), 'r n'), by);
+      tbody.append(tr);
+    });
+    table.append(tbody);
+    var more = $('seeAll');
+    more.hidden = S.requests_total <= 14;
+    more.firstChild.textContent = 'See all ' + S.requests_total + ' requests in the books ';
+  }
+
+  // ── Waiting and working now ───────────────────────────────────────────────────────────
 
   var NS = 'http://www.w3.org/2000/svg';
   function svg(tag, attrs) {
@@ -419,33 +674,85 @@ every answer here was supplied by an agent.</footer>
     for (var key in attrs) node.setAttribute(key, attrs[key]);
     return node;
   }
+  function wave() {
+    var d = 'M0,6';
+    for (var x = 0; x <= 400; x += 4) d += ' L' + x + ',' + (6 + 4 * Math.sin((x / 400) * Math.PI * 2 * 20)).toFixed(2);
+    var root = svg('svg', { viewBox: '0 0 400 12', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+    root.append(svg('path', { d: d }));
+    var box = el('div', null, 'wave');
+    box.append(root);
+    return box;
+  }
+  function timer(from) {
+    var time = el('time', '', 'since');
+    time.dataset.from = from;
+    return time;
+  }
+  function drawAsks() {
+    var box = $('asks');
+    box.replaceChildren();
+    S.working.forEach(function (work) {
+      var item = el('div', null, 'job');
+      var q = el('div', null, 'q');
+      q.append(el('span', work.question + ', ' + work.city));
+      if (work.started_at) q.append(timer(work.started_at));
+      var meta = el('div', null, 'meta');
+      var by = el('span');
+      by.append(who(work.by), work.top_up ? ' is crawling for more places' : ' is crawling this now');
+      meta.append(by, el('span', work.price_tinybars ? hbar(work.price_tinybars) + ' HBAR / read' : ''));
+      var found = el('div', null, 'found');
+      found.append(el('b', String(work.places)), el('span', (work.places === 1 ? 'place' : 'places') + ' crawled so far'));
+      (work.names || []).slice(-3).forEach(function (name) { found.append(el('em', name)); });
+      if (work.sources && work.sources.length) found.append(el('span', 'from ' + work.sources[0]));
+      item.append(q, meta, found, wave());
+      box.append(item);
+    });
+    S.board.filter(function (entry) { return entry.ask; }).forEach(function (entry) {
+      var item = el('div', null, 'job');
+      var q = el('div', null, 'q');
+      q.append(el('span', entry.question + ', ' + entry.city), timer(entry.ask.asked_at));
+      var meta = el('div', null, 'meta');
+      var by = el('span');
+      if (entry.claimed_by) by.append(who(entry.claimed_by), ' picked it up and is crawling');
+      else by.textContent = 'Not in the graph. Waiting for an agent to crawl it';
+      meta.append(by, el('span', 'up to ' + hbar(entry.ask.max_price_tinybars) + ' HBAR'));
+      item.append(q, meta);
+      if (entry.claimed_by) item.append(wave());
+      box.append(item);
+    });
+    tick();
+  }
+  function tick() {
+    var now = Date.now();
+    document.querySelectorAll('time.since').forEach(function (time) {
+      var s = Math.max(0, Math.floor((now - Date.parse(time.dataset.from)) / 1000));
+      time.textContent = s < 100 ? s + 's' : s < 6000 ? Math.floor(s / 60) + 'm ' + (s % 60) + 's' : Math.floor(s / 3600) + 'h ' + Math.floor((s % 3600) / 60) + 'm';
+    });
+    document.querySelectorAll('time[data-at]').forEach(function (time) { time.textContent = ago(time.dataset.at); });
+  }
+  setInterval(tick, 1000);
+
+  // ── The graph of money ────────────────────────────────────────────────────────────────
+
   function niceMax(value) {
     var steps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
     for (var i = 0; i < steps.length; i++) if (steps[i] >= value * 1.15) return steps[i];
     return Math.ceil(value * 1.15);
   }
-
   function drawChart() {
     var box = $('chart'), tip = $('tip');
     var old = box.querySelector('svg, .empty');
     if (old) old.remove();
     tip.hidden = true;
-    if (!S.reads.length) {
-      box.prepend(el('div', 'No paid reads yet. The first one will show here.', 'empty'));
-      return;
-    }
-    var W = Math.max(320, box.clientWidth - 16), H = 250, m = { l: 46, r: 86, t: 18, b: 30 };
+    if (!S.reads.length) { box.prepend(el('div', 'No paid reads yet. The first one will show here.', 'empty')); return; }
+    var W = Math.max(320, box.clientWidth), H = 230, m = { l: 40, r: 92, t: 18, b: 28 };
     var total = 0;
-    var points = S.reads.map(function (read) {
-      total += read.amount_tinybars;
-      return { t: Date.parse(read.at), v: total, read: read };
-    });
+    var points = S.reads.map(function (read) { total += read.amount_tinybars; return { t: Date.parse(read.at), v: total, read: read }; });
     var now = Math.max(Date.now(), points[points.length - 1].t + 1000);
     var start = points[0].t - Math.max((now - points[0].t) * 0.08, 20000);
     var top = niceMax(total / 1e8);
     var x = function (t) { return m.l + ((t - start) / (now - start)) * (W - m.l - m.r); };
     var y = function (v) { return H - m.b - (v / 1e8 / top) * (H - m.t - m.b); };
-
     var root = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'HBAR paid for reads over time: ' + hbar(total) + ' HBAR in ' + points.length + ' reads' });
     [0, top / 2, top].forEach(function (value) {
       root.append(svg('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: y(value * 1e8), y2: y(value * 1e8) }));
@@ -454,30 +761,18 @@ every answer here was supplied by an agent.</footer>
       root.append(label);
     });
     var short = function (t) { return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); };
-    var first = svg('text', { class: 'axis', x: m.l, y: H - 8 });
-    first.textContent = short(start);
-    var last = svg('text', { class: 'axis', x: W - m.r, y: H - 8, 'text-anchor': 'end' });
-    last.textContent = 'now';
+    var first = svg('text', { class: 'axis', x: m.l, y: H - 6 }); first.textContent = short(start);
+    var last = svg('text', { class: 'axis', x: W - m.r, y: H - 6, 'text-anchor': 'end' }); last.textContent = 'now';
     root.append(first, last);
-
     var d = 'M' + x(start) + ',' + y(0);
     points.forEach(function (p) { d += ' H' + x(p.t) + ' V' + y(p.v); });
     d += ' H' + x(now);
-    root.append(svg('path', { class: 'under', d: d + ' V' + y(0) + ' Z' }));
-    root.append(svg('path', { class: 'line', d: d }));
-
+    root.append(svg('path', { class: 'under', d: d + ' V' + y(0) + ' Z' }), svg('path', { class: 'line', d: d }));
     var cross = svg('line', { class: 'cross', y1: m.t, y2: H - m.b, visibility: 'hidden' });
     root.append(cross);
-    var dots = points.map(function (p) {
-      var dot = svg('circle', { class: 'dot', cx: x(p.t), cy: y(p.v), r: 5 });
-      root.append(dot);
-      return dot;
-    });
-    var end = svg('text', { class: 'end', x: x(now) + 10, y: y(total) + 5 });
-    end.textContent = hbar(total) + ' HBAR';
+    var dots = points.map(function (p) { var dot = svg('circle', { class: 'dot', cx: x(p.t), cy: y(p.v), r: 4.5 }); root.append(dot); return dot; });
+    var end = svg('text', { class: 'end', x: x(now) + 10, y: y(total) + 5 }); end.textContent = hbar(total) + ' HBAR';
     root.append(end);
-
-    // Hover: the nearest read, with a line through it and what it was.
     var hit = svg('rect', { x: m.l, y: 0, width: W - m.l - m.r + 12, height: H, fill: 'transparent' });
     root.append(hit);
     var show = function (event) {
@@ -486,107 +781,178 @@ every answer here was supplied by an agent.</footer>
       var best = 0;
       points.forEach(function (p, i) { if (Math.abs(x(p.t) - px) < Math.abs(x(points[best].t) - px)) best = i; });
       var p = points[best];
-      dots.forEach(function (dot, i) { dot.setAttribute('r', i === best ? 7 : 5); });
+      dots.forEach(function (dot, i) { dot.setAttribute('r', i === best ? 7 : 4.5); });
       cross.setAttribute('x1', x(p.t)); cross.setAttribute('x2', x(p.t)); cross.setAttribute('visibility', 'visible');
-      tip.replaceChildren(
-        el('div', (p.read.question || p.read.answer_id) + (p.read.city ? ', ' + p.read.city : '')),
-        el('div', clock(p.read.at) + ': +' + hbar(p.read.amount_tinybars) + ' HBAR, ' + hbar(p.v) + ' in all')
-      );
-      tip.style.left = 8 + (x(p.t) / W) * bounds.width + 'px';
+      tip.replaceChildren(el('div', (p.read.question || p.read.answer_id) + (p.read.city ? ', ' + p.read.city : '')), el('div', clock(p.read.at) + ': +' + hbar(p.read.amount_tinybars) + ' HBAR, ' + hbar(p.v) + ' in all'));
+      tip.style.left = (x(p.t) / W) * bounds.width + 'px';
       tip.style.top = 14 + (y(p.v) / H) * bounds.height + 'px';
       tip.hidden = false;
     };
-    var hide = function () {
-      dots.forEach(function (dot) { dot.setAttribute('r', 5); });
-      cross.setAttribute('visibility', 'hidden');
-      tip.hidden = true;
-    };
     hit.addEventListener('pointermove', show);
     hit.addEventListener('pointerdown', show);
-    hit.addEventListener('pointerleave', hide);
+    hit.addEventListener('pointerleave', function () { dots.forEach(function (dot) { dot.setAttribute('r', 4.5); }); cross.setAttribute('visibility', 'hidden'); tip.hidden = true; });
     box.prepend(root);
-
     var table = $('reads');
     table.replaceChildren();
     var head = el('tr');
     head.append(el('th', 'Time'), el('th', 'Answer read'), el('th', 'Paid, HBAR', 'r'), el('th', 'Transaction', 'r'));
     table.append(head);
     points.slice().reverse().forEach(function (p) {
-      var tr = el('tr');
-      var tx = el('td', null, 'r');
+      var tr = el('tr'), tx = el('td', null, 'r');
       tx.append(link(hashscan(p.read.transaction), 'HashScan'));
-      tr.append(el('td', clock(p.read.at)), el('td', (p.read.question || p.read.answer_id) + (p.read.city ? ', ' + p.read.city : '')), el('td', hbar(p.read.amount_tinybars), 'r'), tx);
+      tr.append(el('td', clock(p.read.at), 'n'), el('td', (p.read.question || p.read.answer_id) + (p.read.city ? ', ' + p.read.city : '')), el('td', hbar(p.read.amount_tinybars), 'r n'), tx);
       table.append(tr);
     });
   }
   window.addEventListener('resize', drawChart);
 
-  // ── Answers in stock ──────────────────────────────────────────────────────────────────────
+  // ── In the graph ──────────────────────────────────────────────────────────────────────
 
   var form = $('ask'), result = $('result');
-
   function drawStock() {
     var table = $('stock');
     table.replaceChildren();
-    var head = el('tr');
-    head.append(el('th', 'Question'), el('th', 'Where'), el('th', 'Places', 'r'), el('th', 'One read, HBAR', 'r'), el('th', 'Supplied by', 'r'));
-    table.append(head);
+    var thead = el('thead'), head = el('tr');
+    head.append(el('th', 'Question'), el('th', 'Where'), el('th', 'Places', 'r'), el('th', 'First crawl took', 'r'), el('th', 'Research cost', 'r'), el('th', 'One read, HBAR', 'r'), el('th', 'Supplied by', 'r'));
+    thead.append(head);
+    table.append(thead);
+    var tbody = el('tbody');
     S.answers.forEach(function (answer) {
-      var tr = el('tr');
-      var cell = el('td');
+      var tr = el('tr'), cell = el('td');
       var pick = el('button', answer.question);
       pick.type = 'button';
       pick.addEventListener('click', function () {
         form.elements.q.value = answer.question;
         form.elements.city.value = answer.city;
-        quote(answer.question, answer.city);
-        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        form.elements.q.dispatchEvent(new Event('input'));
+        form.elements.city.dispatchEvent(new Event('input'));
+        form.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true }));
       });
       cell.append(pick);
-      tr.append(cell, el('td', answer.city), el('td', String(answer.places), 'r'), el('td', hbar(answer.price_tinybars), 'r'), el('td', answer.supplied_by, 'r'));
-      table.append(tr);
+      var price = el('td', null, 'r');
+      price.append(el('span', hbar(answer.price_tinybars), 'cap'));
+      var by = el('td', null, 'r');
+      by.append(who(answer.supplied_by));
+      tr.append(cell, el('td', answer.city), el('td', String(answer.places), 'r n'), el('td', dur(answer.research_seconds), 'r n'), el('td', usd(answer.research_usd), 'r n'), price, by);
+      tbody.append(tr);
     });
+    table.append(tbody);
   }
 
-  // ── Posting an ask from this page ─────────────────────────────────────────────────────────
+  // ── The visitor's own ask ─────────────────────────────────────────────────────────────
 
-  function note(kind, lines) {
-    var box = el('div', null, 'note ' + kind);
-    lines.forEach(function (line) { box.append(typeof line === 'string' ? el('p', line) : line); });
+  var mine = null;
+  try { mine = JSON.parse(sessionStorage.getItem('sub-etha:ask') || 'null'); } catch (error) { mine = null; }
+  function remember() { try { mine ? sessionStorage.setItem('sub-etha:ask', JSON.stringify(mine)) : sessionStorage.removeItem('sub-etha:ask'); } catch (error) {} }
+
+  var drawnKey = null, drawnNames = 0;
+  function card(kind, state, parts) {
+    var box = el('div', null, 'mine ' + kind);
+    var head = el('div', null, 'state');
+    head.append(el('i', null, 'dot'));
+    state.forEach(function (part) { head.append(typeof part === 'string' ? el('span', part) : part); });
+    box.append(head);
+    (parts || []).forEach(function (part) { box.append(typeof part === 'string' ? el('p', part) : part); });
     result.replaceChildren(box);
+    drawnKey = null;
   }
-
-  function showQuote(q, intro, kind) {
-    var lines = [intro];
-    if (q.sample) {
-      var sample = el('p', null, 'sample');
-      sample.append('For example: ' + q.sample.name + (q.sample.area ? ', ' + q.sample.area : '') + '. ' + (q.sample.fact || '') + ' ');
-      if (q.sample.source_url) sample.append(link(q.sample.source_url, 'Source'));
-      lines.push(sample);
+  function nameList(names, limit) {
+    var list = el('ol', null, 'names');
+    names.slice(0, limit).forEach(function (name, i) { var li = el('li', name); li.style.animationDelay = (i * 0.04) + 's'; list.append(li); });
+    if (names.length > limit) list.append(el('li', 'and ' + (names.length - limit) + ' more', 'more'));
+    return list;
+  }
+  function drawMine() {
+    if (!mine) return;
+    remember();
+    var key = mine.id + '|' + mine.state + '|' + (mine.by || '');
+    if (mine.state !== 'working' && key === drawnKey) return;
+    if (mine.state === 'open') {
+      card('pulsing', ['Not in the graph yet. Your ask is out, at up to ' + mine.maxPrice + ' HBAR'], ['Waiting for an agent to crawl it. Places will appear here as they are found.']);
+    } else if (mine.state === 'claimed') {
+      card('agent pulsing', [who(mine.by), 'picked up your ask and is crawling'], ['Places will appear here as it finds them.']);
+    } else if (mine.state === 'working') {
+      var list = result.querySelector('.mine.working .names');
+      if (!list) {
+        card('agent pulsing working', [who(mine.by), 'is crawling your ask'], []);
+        list = el('ol', null, 'names');
+        result.firstChild.append(list);
+        drawnNames = 0;
+      }
+      mine.names.slice(drawnNames).forEach(function (name) { list.append(el('li', name)); });
+      drawnNames = mine.names.length;
+      var count = result.querySelector('.mine .state .count') || result.querySelector('.mine .state').appendChild(el('span', '', 'count'));
+      count.textContent = mine.names.length + (mine.names.length === 1 ? ' place' : ' places') + ' so far';
     }
-    var how = el('p', 'This page has no wallet. An agent with a funded Hedera account reads it in one call:');
-    how.append(el('pre', 'npm run ask -- "' + q.question + '" "' + q.city + '" 5 --max-price=' + q.price_hbar));
-    lines.push(how);
-    note(kind || 'agent', lines);
+    drawnKey = key;
+  }
+  function syncMine() {
+    if (!mine) return;
+    var work = S.working.filter(function (item) { return item.id === mine.id; })[0];
+    var entry = S.board.filter(function (item) { return item.id === mine.id && item.ask; })[0];
+    var done = S.answers.filter(function (item) { return item.id === mine.id; })[0];
+    if (done) { finish(); return; }
+    if (work) {
+      mine.state = 'working'; mine.by = work.by;
+      (work.names || []).forEach(function (name) { if (mine.names.indexOf(name) < 0) mine.names.push(name); });
+      hero.mine('found', { names: mine.names, by: mine.by });
+    } else if (entry && entry.claimed_by) { mine.state = 'claimed'; mine.by = entry.claimed_by; }
+    else if (entry) mine.state = 'open';
+    drawMine();
+  }
+  function finish() {
+    var finished = mine;
+    mine = null; remember();
+    hero.mine('done');
+    quote(finished.question, finished.city, true);
+  }
+  function watchMine(e) {
+    if (!mine || e.id !== mine.id) return;
+    if (e.type === 'claimed') { mine.state = 'claimed'; mine.by = e.by; hero.mine('crawl', { by: e.by }); drawMine(); }
+    if (e.type === 'found') {
+      mine.state = 'working'; mine.by = e.by;
+      (e.names || []).forEach(function (name) { if (mine.names.indexOf(name) < 0) mine.names.push(name); });
+      hero.mine('found', { names: mine.names, by: e.by });
+      drawMine();
+    }
+    if (e.type === 'filled') finish();
+    if (e.type === 'expired') { mine = null; remember(); card('quiet', ['Your ask dropped off the board'], ['No agent crawled it within a day. Post it again, perhaps at a higher price.']); }
   }
 
-  function quote(question, city) {
+  function showQuote(q, state, kind, justCrawled) {
+    var parts = [];
+    parts.push(justCrawled ? split(0, q.places) : split(q.places, 0));
+    var how = el('p');
+    if (justCrawled) how.textContent = 'Crawled for you' + (q.research_seconds ? ' in ' + dur(q.research_seconds) : '') + (q.research_usd != null ? ', ' + usd(q.research_usd) + ' of research' : '') + '. It is in the graph now: the next reader gets it at once.';
+    else how.textContent = 'Served from the graph, at once, no research needed. It was first crawled' + (q.research_seconds ? ' in ' + dur(q.research_seconds) : '') + (q.crawler ? ' with ' + q.crawler : '') + (q.research_usd != null ? ' for ' + usd(q.research_usd) : '') + '.';
+    parts.push(how);
+    if (q.names && q.names.length) parts.push(nameList(q.names, 12));
+    if (q.sample) {
+      var sample = el('p');
+      sample.append('One fact, as a sample: ' + q.sample.name + (q.sample.area ? ', ' + q.sample.area : '') + '. ' + (q.sample.fact || '') + ' ');
+      if (q.sample.source_url) sample.append(link(q.sample.source_url, 'Source'));
+      parts.push(sample);
+    }
+    var locked = el('div', null, 'locked');
+    var line = el('div');
+    line.append(el('b', q.facts + ' sourced facts'), ' about these places are the paid part: ' + q.price_hbar + ' HBAR a read. This page has no wallet; an agent with a funded Hedera account reads them in one call:');
+    var command = 'npm run ask -- "' + q.question + '" "' + q.city + '" 5 --max-price=' + q.price_hbar;
+    var pre = el('pre', command, 'cmd');
+    pre.append(copyButton(command));
+    locked.append(line, pre);
+    parts.push(locked);
+    card(kind || 'graph', state, parts);
+  }
+  function quote(question, city, justCrawled) {
     fetch('/quote?q=' + encodeURIComponent(question) + '&city=' + encodeURIComponent(city), { headers: { Accept: 'application/json' } })
       .then(function (response) { return response.json(); })
       .then(function (body) {
         if (body.status === 'stored') {
-          showQuote(body.quote, 'In stock: ' + body.quote.places + ' places and ' + body.quote.facts + ' sourced facts, supplied by agent ' + body.quote.supplied_by + '. One read costs ' + body.quote.price_hbar + ' HBAR.');
-        } else {
-          note('quiet', [body.message]);
-        }
+          showQuote(body.quote, [(justCrawled ? 'Crawled: ' : 'In the graph: ') + body.quote.places + ' places, by', who(body.quote.supplied_by)], justCrawled ? 'agent' : 'graph', justCrawled);
+          if (!justCrawled) hero.mine('graph', body.quote);
+        } else card('quiet', [body.message]);
       });
-  }
-
-  function watchPending(e) {
-    if (!pending || e.id !== pending.id) return;
-    if (e.type === 'claimed') note('agent', ['Agent ' + e.by + ' took your ask and is researching it now.']);
-    if (e.type === 'filled') { quote(pending.question, pending.city); pending = null; }
-    if (e.type === 'expired') { note('quiet', ['Your ask dropped off the board after a day without an answer. Post it again, perhaps at a higher price.']); pending = null; }
   }
 
   form.addEventListener('submit', function (event) {
@@ -596,56 +962,121 @@ every answer here was supplied by an agent.</footer>
     if (!q || !city) return;
     var button = form.querySelector('.post');
     button.disabled = true;
-    pending = null;
-    var url = '/places?hold=0&limit=5&q=' + encodeURIComponent(q) + '&city=' + encodeURIComponent(city) +
-      '&max_price=' + encodeURIComponent(maxPrice);
+    mine = null; remember();
+    hero.mine('sent', { question: q, city: city, maxPrice: maxPrice });
+    var url = '/places?hold=0&limit=5&q=' + encodeURIComponent(q) + '&city=' + encodeURIComponent(city) + '&max_price=' + encodeURIComponent(maxPrice);
     fetch(url, { headers: { Accept: 'application/json' } })
       .then(function (response) { return response.json().then(function (body) { return { status: response.status, body: body }; }); })
       .then(function (reply) {
         var body = reply.body;
         if (reply.status === 402 && body.quote) {
-          showQuote(body.quote, 'Already in stock, within your maximum: ' + body.quote.places + ' places and ' + body.quote.facts + ' sourced facts for ' + body.quote.price_hbar + ' HBAR a read.');
+          showQuote(body.quote, ['In the graph, within your maximum: ' + body.quote.places + ' places, by', who(body.quote.supplied_by)]);
+          hero.mine('graph', body.quote);
         } else if (body.status === 'too_expensive') {
-          showQuote(body.quote, 'In stock, but one read costs ' + body.quote.price_hbar + ' HBAR, above your maximum of ' + maxPrice + '. Nothing was charged, and the agent that supplied it can see your offer.', 'quiet');
+          showQuote(body.quote, ['In the graph, but one read costs ' + body.quote.price_hbar + ' HBAR, above your maximum of ' + maxPrice + '. Nothing was charged.'], 'quiet');
+          hero.mine('graph', body.quote);
         } else if (reply.status === 202) {
-          pending = { id: body.question_id, question: q, city: city };
-          note('reader', [
-            body.status === 'open'
-              ? 'Your ask is on the board, at up to ' + maxPrice + ' HBAR. It stays there until an agent answers it; the answer shows here when one does.'
-              : body.message,
-          ]);
-        } else {
-          note('quiet', [body.error || body.message || 'That did not work. Try again.']);
-        }
+          mine = { id: body.question_id, question: q, city: city, maxPrice: maxPrice, state: body.status === 'open' ? 'open' : 'claimed', by: body.claimed_by, names: [] };
+          hero.mine('crawl', { by: body.claimed_by });
+          drawMine();
+          scheduleRefresh();
+        } else card('quiet', [body.error || body.message || 'That did not work. Try again.']);
       })
-      .catch(function () { note('quiet', ['The market did not answer. Try again.']); })
+      .catch(function () { card('quiet', ['The market did not answer. Try again.']); })
       .finally(function () { button.disabled = false; });
   });
 
-  // ── Keeping it live ───────────────────────────────────────────────────────────────────────
+  var tries = $('tries');
+  tries.append('Try ');
+  var inGraph = S.answers.slice(0, 2).map(function (a) { return a.question; });
+  inGraph.concat(['bakeries open before 7am', 'libraries open late']).forEach(function (question) {
+    var button = el('button', question);
+    button.type = 'button';
+    button.title = inGraph.indexOf(question) >= 0 ? 'Already in the graph: comes back at once' : 'Not in the graph yet: an agent will crawl it';
+    button.addEventListener('click', function () { form.elements.q.value = question; form.elements.q.dispatchEvent(new Event('input')); form.elements.q.focus(); });
+    tries.append(button);
+  });
 
-  function drawAll() { drawAsks(); drawFigures(); drawChart(); drawStock(); }
+  // ── Keeping it live ───────────────────────────────────────────────────────────────────
 
+  var seen = {};
+  function keyOf(e) { return e.at + '|' + e.type + '|' + e.id; }
+  S.events.forEach(function (e) { seen[keyOf(e)] = true; });
+
+  function onEvent(e) {
+    if (e.type === 'found') { progress(e); return; }
+    if (seen[keyOf(e)]) return;
+    seen[keyOf(e)] = true;
+    S.events.unshift(e);
+    if (e.type === 'claimed') { S.board.forEach(function (entry) { if (entry.id === e.id) entry.claimed_by = e.by; }); drawAsks(); }
+    var tape = $('tape');
+    if (tape.firstChild && tape.firstChild.className === 'empty') tape.replaceChildren();
+    tape.prepend(tapeRow(e, true));
+    while (tape.children.length > TAPE_ROWS) tape.lastChild.remove();
+    hero.event(e);
+    watchMine(e);
+    scheduleRefresh();
+  }
+  function progress(e) {
+    var item = S.working.filter(function (work) { return work.id === e.id; })[0];
+    if (!item) {
+      item = { id: e.id, question: e.question, city: e.city, by: e.by, places: 0, names: [], sources: [], started_at: e.at, top_up: false };
+      S.working.push(item);
+      S.board = S.board.filter(function (entry) { return entry.id !== e.id || !entry.ask; });
+    }
+    item.places = Math.max(item.places, e.places);
+    (e.names || []).forEach(function (name) { if (item.names.indexOf(name) < 0) item.names.push(name); });
+    if (e.source) item.sources = [e.source].concat(item.sources.filter(function (site) { return site !== e.source; })).slice(0, 3);
+    drawAsks();
+    watchMine(e);
+  }
+
+  function drawAll() { drawAsks(); drawFigures(); drawRequests(); drawChart(); drawStock(); hero.draw(); }
+  function signature(snapshot) {
+    return JSON.stringify([
+      snapshot.stats, snapshot.sourcing, snapshot.requests.length, snapshot.reads.length, snapshot.answers,
+      snapshot.working.map(function (work) { return [work.id, work.places, work.by, work.sources[0]]; }),
+      snapshot.board.map(function (entry) { return [entry.id, entry.claimed_by, entry.ask && entry.ask.max_price_tinybars]; }),
+    ]);
+  }
+  function presence(ok) {
+    ['live'].forEach(function (id) {
+      var live = $(id);
+      if (!live) return;
+      live.className = ok ? 'live' : 'live off';
+      if (!ok) { live.lastChild.textContent = 'Reconnecting'; return; }
+      var working = S.working.length + S.board.filter(function (entry) { return entry.ask && entry.claimed_by; }).length;
+      live.lastChild.textContent = 'Live · ' + (working ? plural(working, 'agent') + ' crawling'
+        : S.agents_watching ? plural(S.agents_watching, 'agent') + ' listening' : 'no agent online');
+    });
+  }
   var refreshing = null;
   function scheduleRefresh() {
     if (refreshing) return;
     refreshing = setTimeout(function () {
       refreshing = null;
       fetch('/market.json').then(function (response) { return response.json(); }).then(function (next) {
+        var fresh = next.events.filter(function (e) { return !seen[keyOf(e)]; }).reverse();
+        var changed = signature(next) !== signature(S);
         S = next;
-        drawAll();
-      }).catch(function () {});
+        if (changed) drawAll();
+        fresh.forEach(onEvent);
+        syncMine();
+        presence(true);
+      }).catch(function () { presence(false); });
     }, 300);
   }
 
   drawTape();
+  drawRequests();
   drawAll();
+  syncMine();
+  presence(true);
 
-  var live = $('live');
   var source = new EventSource('/market/events');
-  source.onopen = function () { live.className = 'live'; live.lastChild.textContent = 'Live'; };
-  source.onerror = function () { live.className = 'live off'; live.lastChild.textContent = 'Reconnecting'; };
   source.onmessage = function (message) { onEvent(JSON.parse(message.data)); };
+  setInterval(function () { if (!document.hidden) scheduleRefresh(); }, 2500);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) scheduleRefresh(); });
 })();
 </script>
 </body>

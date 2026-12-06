@@ -1,0 +1,271 @@
+{
+  "id": "london-garden-pub-quiet",
+  "question": "quiet pubs with a garden",
+  "city": "London",
+  "kind": "pub",
+  "criteria": [
+    "beer_garden",
+    "quiet_atmosphere"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T12:00:57.416Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 20000000,
+  "asked_at": "2026-12-06T12:00:41.579Z",
+  "places": [
+    {
+      "id": "london-garden-pub-quiet-001",
+      "name": "The Albion",
+      "address": null,
+      "area": "Islington",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "beer_garden",
+          "value": "yes: walled beer garden with plenty of foliage",
+          "source_url": "https://www.veeve.com/blog/eight-of-the-best-london-beer-gardens/",
+          "quote": "this charming pub has a delightful walled beer garden",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "quiet_atmosphere",
+          "value": "yes: garden is close to busy streets but fairly quiet and relaxed",
+          "source_url": "https://www.veeve.com/blog/eight-of-the-best-london-beer-gardens/",
+          "quote": "somehow fairly quiet and relaxed, and full of gorgeous foliage",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-garden-pub-quiet-002",
+      "name": "Pub on the Park",
+      "address": "19 Martello St, London, E8 3PE",
+      "area": "London Fields",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "beer_garden",
+          "value": "yes: garden with views over London Fields",
+          "source_url": "https://www.veeve.com/blog/eight-of-the-best-london-beer-gardens/",
+          "quote": "the garden's stunning views over London Fields",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "quiet_atmosphere",
+          "value": "yes: described as having a chill atmosphere, with a good selection of drinks",
+          "source_url": "https://londonbest.uk/beer-gardens/",
+          "quote": "Good selection of drinks and chill atmosphere",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-garden-pub-quiet-003",
+      "name": "The Garden Gate",
+      "address": null,
+      "area": "North London",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "beer_garden",
+          "value": "yes: relaxing beer garden",
+          "source_url": "https://londonbest.uk/beer-gardens/",
+          "quote": "Relaxing beer garden and quiet upstairs area for a peaceful evening.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "quiet_atmosphere",
+          "value": "yes: quiet upstairs area for a peaceful evening",
+          "source_url": "https://londonbest.uk/beer-gardens/",
+          "quote": "Relaxing beer garden and quiet upstairs area for a peaceful evening.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-garden-pub-quiet-004",
+      "name": "The Crabtree",
+      "address": "Rainville Rd, London SW6 6TY",
+      "area": "Hammersmith",
+      "website": "https://www.thecrabtreew6.co.uk",
+      "claims": [
+        {
+          "attribute": "beer_garden",
+          "value": "yes: giant beer garden running down towards the Thames",
+          "source_url": "https://www.countryandtownhouse.com/food-and-drink/best-beer-gardens-london/",
+          "quote": "The Crabtree's giant beer garden meanders down to a quiet stretch of the Thames",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "quiet_atmosphere",
+          "value": "yes: garden backs onto a quiet stretch of the Thames",
+          "source_url": "https://www.countryandtownhouse.com/food-and-drink/best-beer-gardens-london/",
+          "quote": "down to a quiet stretch of the Thames between Hammersmith and Putney bridges",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-garden-pub-quiet-005",
+      "name": "Cross Keys",
+      "address": null,
+      "area": "Hammersmith",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "beer_garden",
+          "value": "yes: walled garden with mature trees, described as one of London's best pub gardens",
+          "source_url": "https://londonist.com/london/best-of-london/best-pub-beer-gardens-south-east-north-west-london",
+          "quote": "The garden feels as cosy as the pub's interior, thanks to a walled perimeter overhung by mature trees.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "quiet_atmosphere",
+          "value": "yes: described as a chilled, secluded garden",
+          "source_url": "https://londonist.com/london/best-of-london/best-pub-beer-gardens-south-east-north-west-london",
+          "quote": "Chilled secluded garden and good beer.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-garden-pub-quiet-006",
+      "name": "Lillie Langtry",
+      "address": null,
+      "area": "Fulham",
+      "website": "https://www.thechaptercollection.co.uk/pubs/lillie-langtry-fulham/beer-garden",
+      "claims": [
+        {
+          "attribute": "beer_garden",
+          "value": "yes: pub beer garden offering a relaxed atmosphere",
+          "source_url": "https://www.thechaptercollection.co.uk/pubs/lillie-langtry-fulham/beer-garden",
+          "quote": "Our beer garden at Lillie Langtry, Fulham offers the perfect place",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "quiet_atmosphere",
+          "value": "yes: venue invites guests to find a quiet spot to unwind",
+          "source_url": "https://www.thechaptercollection.co.uk/pubs/lillie-langtry-fulham/beer-garden",
+          "quote": "Find a quiet spot to unwind or catch up over drinks at Lillie Langtry, Fulham.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-garden-pub-quiet-007",
+      "name": "Marquis of Westminster",
+      "address": null,
+      "area": "Westminster",
+      "website": "https://www.thechaptercollection.co.uk/marquis-of-westminster/beer-garden",
+      "claims": [
+        {
+          "attribute": "beer_garden",
+          "value": "yes: pub beer garden offering a relaxed atmosphere",
+          "source_url": "https://www.thechaptercollection.co.uk/marquis-of-westminster/beer-garden",
+          "quote": "Our beer garden at Marquis Of Westminster offers the perfect place",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "quiet_atmosphere",
+          "value": "yes: venue invites guests to find a quiet spot to unwind",
+          "source_url": "https://www.thechaptercollection.co.uk/marquis-of-westminster/beer-garden",
+          "quote": "Find a quiet spot to unwind or catch up over drinks at Marquis Of Westminster.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-garden-pub-quiet-008",
+      "name": "The Herne Tavern",
+      "address": "2 Forest Hill Rd, East Dulwich, SE22 0RR",
+      "area": "East Dulwich",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "beer_garden",
+          "value": "yes: maze-like garden behind the pub",
+          "source_url": "https://www.theinfatuation.com/london/guides/best-pub-gardens-london",
+          "quote": "The maze-like pub garden at the back of The Herne Tavern in East Dulwich",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "quiet_atmosphere",
+          "value": "yes: described as a secluded, leafy garden set back from the building",
+          "source_url": "https://thenudge.com/londons-best-beer-gardens/",
+          "quote": "outside the pub lies a vast, secluded, leafy beer garden",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-garden-pub-quiet-009",
+      "name": "Star of the East",
+      "address": null,
+      "area": "Limehouse/Poplar",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "beer_garden",
+          "value": "yes: rear garden described as a secret garden, plus a side yard",
+          "source_url": "https://www.london-now.co.uk/news/26046118.5-best-pub-gardens-east-london-sunny-weather/",
+          "quote": "offers a \"secret\" rear garden and a well-lit side yard",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "quiet_atmosphere",
+          "value": "yes: described as lower-key than Shoreditch pubs",
+          "source_url": "https://www.london-now.co.uk/news/26046118.5-best-pub-gardens-east-london-sunny-weather/",
+          "quote": "It's a good option for those seeking a more low-key atmosphere than Shoreditch",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-garden-pub-quiet-010",
+      "name": "The Rose",
+      "address": null,
+      "area": "Fulham",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "quiet_atmosphere",
+          "value": "yes: private and secluded areas suited to a quiet afternoon (also noted as possibly not quiet)",
+          "source_url": "https://www.countryandtownhouse.com/food-and-drink/best-beer-gardens-london/",
+          "quote": "private and secluded areas perfect for a quiet (or not-so-quiet) afternoon",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "beer_garden",
+          "value": "yes: quaint garden at a Fulham village pub",
+          "source_url": "https://www.countryandtownhouse.com/food-and-drink/best-beer-gardens-london/",
+          "quote": "Known as Fulham's 'Village Pub', the garden at The Rose is typically quaint.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.0428
+  },
+  "filled_seconds": 41.3
+}

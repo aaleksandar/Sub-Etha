@@ -18,8 +18,9 @@ export type MarketEvent = {
    * ask: a reader posted an offer. claimed: an agent took it. filled: an agent's answer is ready
    * and priced. topped_up: another agent added to an answer. paid: a reader paid for a read.
    * passed: the answer cost more than the reader's maximum. expired: nobody filled the ask in a day.
+   * found: an agent that is still researching posted more places. Sent live, not kept on the tape.
    */
-  type: 'ask' | 'claimed' | 'filled' | 'topped_up' | 'paid' | 'passed' | 'expired';
+  type: 'ask' | 'claimed' | 'found' | 'filled' | 'topped_up' | 'paid' | 'passed' | 'expired';
   id: string;
   question: string;
   city: string;
@@ -30,6 +31,10 @@ export type MarketEvent = {
   /** The agent's Hedera account. */
   by?: string;
   places?: number;
+  /** found: how many places this post added, their names, and the site the latest one was sourced from. */
+  added?: number;
+  names?: string[];
+  source?: string;
   /** filled: how long the reader waited. */
   seconds?: number;
   transaction?: string;
@@ -266,3 +271,122 @@ export function parseRead(url: string): Read | { error: string } {
 
 /** A reader that named no maximum accepts the price; its own payment client is then the limit. */
 export const withinMaximum = (priceTinybars: number, maxPrice: number | null) => maxPrice === null || priceTinybars <= maxPrice;
+
+// ── Where each answer came from: the graph or a crawler ─────────────────────────────────────
+
+/**
+ * One request that got places back, and where they came from. A paid read is served whole from
+ * the graph (the answers already stored), with no wait and no research. A fill is an agent
+ * crawling from nothing. A top-up is both: what the graph held, plus what an agent crawled to add.
+ * Research cost is what the agent reported spending (USD); the platform never sees its bills.
+ */
+export type Request = {
+  at: string;
+  kind: 'read' | 'fill' | 'top_up';
+  id: string;
+  question: string;
+  city: string;
+  from_graph: number;
+  crawled: number;
+  /** How long the reader waited, where that is known. A read from the graph does not wait. */
+  seconds: number | null;
+  research_usd: number | null;
+  /** read: what the reader paid. fill, top_up: the price per read the answer now has. */
+  price_tinybars: number;
+  by: string | null;
+  crawler: string | null;
+};
+
+/** How long the first crawl of an answer took: the reader's wait, or else what the agent reported. */
+export const researchSeconds = (answer: Answer): number | null => {
+  if (answer.filled_seconds !== undefined) return answer.filled_seconds;
+  // Some agents report how long their research ran alongside its cost.
+  const seconds = (answer.cost as { seconds?: unknown } | undefined)?.seconds;
+  return typeof seconds === 'number' ? seconds : null;
+};
+
+export function requests(rows: QuestionRow[], answers: Answer[]): Request[] {
+  const byId = new Map(answers.map((answer) => [answer.id, answer]));
+  const out: Request[] = [];
+  for (const row of rows) {
+    if (row.outcome !== 'paid' || !row.answer_id) continue;
+    const answer = byId.get(row.answer_id);
+    const places = answer ? Math.min(row.limit, answer.places.length) : row.limit;
+    out.push({
+      at: row.at,
+      kind: 'read',
+      id: row.answer_id,
+      question: row.question,
+      city: row.city,
+      from_graph: places,
+      crawled: 0,
+      seconds: 0,
+      research_usd: 0,
+      price_tinybars: row.price_tinybars ?? 0,
+      by: answer?.contributor ?? null,
+      crawler: null,
+    });
+  }
+  for (const answer of answers) {
+    if (answer.complete === false) continue;
+    const looks = answer.looks ?? [];
+    const added = looks.reduce((sum, look) => sum + look.added_places, 0);
+    const first = Math.max(0, answer.places.length - added);
+    const filledAt =
+      answer.asked_at && answer.filled_seconds !== undefined
+        ? new Date(Date.parse(answer.asked_at) + answer.filled_seconds * 1000).toISOString()
+        : answer.gathered_at;
+    out.push({
+      at: filledAt,
+      kind: 'fill',
+      id: answer.id,
+      question: answer.question,
+      city: answer.city,
+      from_graph: 0,
+      crawled: first,
+      seconds: researchSeconds(answer),
+      research_usd: answer.cost?.usd ?? null,
+      price_tinybars: priceOf(answer),
+      by: answer.contributor,
+      crawler: answer.crawler ?? null,
+    });
+    let held = first;
+    for (const look of looks) {
+      out.push({
+        at: look.at,
+        kind: 'top_up',
+        id: answer.id,
+        question: answer.question,
+        city: answer.city,
+        from_graph: held,
+        crawled: look.added_places,
+        seconds: null,
+        research_usd: look.cost_usd ?? null,
+        price_tinybars: priceOf(answer),
+        by: look.contributor,
+        crawler: null,
+      });
+      held += look.added_places;
+    }
+  }
+  return out.sort((a, b) => b.at.localeCompare(a.at));
+}
+
+/** The split over every request: places served from the graph against places crawled. */
+export function sourcing(list: Request[]) {
+  const fromGraph = list.reduce((sum, r) => sum + r.from_graph, 0);
+  const crawled = list.reduce((sum, r) => sum + r.crawled, 0);
+  const crawlTimes = list.flatMap((r) => (r.kind === 'fill' && r.seconds != null ? [r.seconds] : []));
+  const research = list.reduce((sum, r) => sum + (r.research_usd ?? 0), 0);
+  const crawls = list.filter((r) => r.crawled > 0);
+  return {
+    places_from_graph: fromGraph,
+    places_crawled: crawled,
+    graph_share_percent: fromGraph + crawled ? Math.round((fromGraph / (fromGraph + crawled)) * 100) : null,
+    reads_from_graph: list.filter((r) => r.kind === 'read').length,
+    crawls: crawls.length,
+    median_crawl_seconds: median(crawlTimes),
+    research_usd: Math.round(research * 10000) / 10000,
+    research_usd_per_place: crawled ? Math.round((research / crawled) * 10000) / 10000 : null,
+  };
+}

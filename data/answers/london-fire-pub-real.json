@@ -1,0 +1,215 @@
+{
+  "id": "london-fire-pub-real",
+  "question": "pubs with a real fire",
+  "city": "London",
+  "kind": "pub",
+  "criteria": [
+    "real_fire"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T11:52:38.872Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 15000000,
+  "asked_at": "2026-12-06T11:32:56.285Z",
+  "places": [
+    {
+      "id": "london-fire-pub-real-001",
+      "name": "The Holly Bush",
+      "address": "22 Holly Mount, Hampstead, NW3 6SG",
+      "area": "Hampstead",
+      "website": "https://hollybushhampstead.co.uk",
+      "claims": [
+        {
+          "attribute": "real_fire",
+          "value": "yes: real fireplaces",
+          "source_url": "https://www.essentialliving.co.uk/blogs-insights/pubs-with-fireplaces-in-london",
+          "quote": "all have real fireplaces",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-fire-pub-real-002",
+      "name": "Angel in the Fields",
+      "address": null,
+      "area": "Marylebone",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "real_fire",
+          "value": "yes: states it has a real fire",
+          "source_url": "https://mysova.co.uk/blog/pubs-with-open-fires-london",
+          "quote": "There is a real fire",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-fire-pub-real-003",
+      "name": "Inn 1888",
+      "address": null,
+      "area": "London (area not stated in source)",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "real_fire",
+          "value": "yes: has a real fire",
+          "source_url": "https://mysova.co.uk/blog/pubs-with-open-fires-london",
+          "quote": "The pub has a real fire and a function room",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-fire-pub-real-004",
+      "name": "Old Red Lion",
+      "address": null,
+      "area": "Kennington",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "real_fire",
+          "value": "yes: cosy fire described in a fire-pubs guide",
+          "source_url": "https://londonist.com/london/pubs/cosy-pubs-with-an-open-fireplace-london",
+          "quote": "Kennington's Old Red Lion has some cosy fire action going on",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-fire-pub-real-005",
+      "name": "Skehans",
+      "address": null,
+      "area": "Nunhead",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "real_fire",
+          "value": "yes: wood-burning stove",
+          "source_url": "https://pubclubapp.co.uk/blog/london-pubs-with-fireplaces",
+          "quote": "where a wood-burning stove meets folk and trad sessions",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-fire-pub-real-006",
+      "name": "The Gun",
+      "address": null,
+      "area": "Isle of Dogs",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "real_fire",
+          "value": "yes: listed among London pubs with an open fire",
+          "source_url": "https://thenudge.com/best-london-pubs-open-fires/",
+          "quote": "one of the best London pubs with an open fire",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-fire-pub-real-007",
+      "name": "The Albion",
+      "address": "10 Thornhill Road, Islington, N1 1HW",
+      "area": "Islington",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "real_fire",
+          "value": "yes: log fires for the colder months",
+          "source_url": "https://thenudge.com/best-london-pubs-open-fires/",
+          "quote": "log fires for the frostier months",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "real_fire",
+          "value": "yes: open log fires",
+          "source_url": "https://www.essentialliving.co.uk/blogs-insights/pubs-with-fireplaces-in-london",
+          "quote": "open log fires",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-fire-pub-real-008",
+      "name": "The Dove",
+      "address": null,
+      "area": "Hammersmith",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "real_fire",
+          "value": "yes: an open fire",
+          "source_url": "https://www.inkl.com/news/11-cosy-london-pubs-with-open-fires",
+          "quote": "There's also an open fire, which adds to the relaxing atmosphere.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-fire-pub-real-009",
+      "name": "The Spaniard's Inn",
+      "address": "Spaniards Road, Hampstead, NW3 7JJ",
+      "area": "Hampstead",
+      "website": "https://www.thespaniardshampstead.co.uk",
+      "claims": [
+        {
+          "attribute": "real_fire",
+          "value": "yes: open fire",
+          "source_url": "https://www.thespaniardshampstead.co.uk/about-us",
+          "quote": "Boasting an open fire",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-fire-pub-real-010",
+      "name": "No 32 The Old Town",
+      "address": null,
+      "area": "Clapham",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "real_fire",
+          "value": "yes: roaring fire in the upstairs bar",
+          "source_url": "https://www.squaremeal.co.uk/restaurants/best-for/cosy-pubs-restaurants-real-open-fires-london_10286",
+          "quote": "comes with a roaring fire in the upstairs bar",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-fire-pub-real-011",
+      "name": "Earl of Derby",
+      "address": null,
+      "area": "Peckham",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "real_fire",
+          "value": "yes: open fires",
+          "source_url": "https://www.designmynight.com/london/pubs-peckham",
+          "quote": "Restored Victorian pub Earl of Derby is a charming joint of open fires",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.0942
+  },
+  "filled_seconds": 1212.4
+}

@@ -17,18 +17,22 @@ Code) produced `docs/plan.md`; the brief that started it is `docs/original-brief
 | `src/withdraw.test.ts` | Claude | Tests for the withdrawal limits. |
 | `scripts/withdraw.ts` | Claude | A contributor's command to take out its balance. |
 | `src/store.ts` | Claude, reviewed by the author | The log of asks and reads and the ledger, and their row types. |
-| `src/ledger-page.ts` | Claude | The books as a page and as JSON. |
+| `src/ledger-page.ts` | Claude, to the author's brief (look like the landing page; reached from "See all") | The books as a page and as JSON: every request and where its places came from, then the money, the contributors and the transactions. |
 | `src/answers.ts` | Claude, to the author's rules (agents answer; every fact needs its source; the supplier sets the price), reviewed by the author | Stored answers and their prices, which questions are the same, the checks on a submission, top-ups. |
 | `src/answers.test.ts` | Claude | Tests for question matching and the submission checks. |
 | `src/guide.ts` | Claude | The research method, answer format and pricing rules served at `/guide`. The method text is the prompt agents give their own model. |
 | `agents/researcher.ts` | Claude | Reference supplier agent, separate from the platform: watches the board, leaves asks below its minimum price, researches in rounds with Claude and web search, posts each place as it finds it. |
 | `agents/.env.example` | Claude | The agent's own settings. |
 | `scripts/accounts.ts` | Claude | Creates the contributor, buyer and treasury testnet accounts. |
-| `src/home-page.ts` | Claude, to the author's brief (one page, live, a graph of the money) | The live market page: asks, the tape, the figures, the graph, a form to post an ask, the calls for agents. The JSON index stays at `/index.json`. |
+| `src/home-page.ts` | Claude, to the author's brief (one page, live, a graph of the money; later "more modern", agents clickable, answers seen arriving; then three hero directions after the author's Juice design, of which the author chose the Router) | The front page: the Router hero (an ask travelling to the graph and, if needed, the crawlers, with a live clock and cost; recent real requests replayed when idle, labelled as replays), every request split by graph and crawler with its time and cost, the live board and tape, the graph of the money, the answers in stock, the calls for agents. "See all" leads to the books. Built to `docs/brand.md`. The JSON index stays at `/index.json`. |
+| `src/paper.ts` | Claude, after the author's Juice design | The look the front page and the books share: colours, type, the header, figures, tables and the graph/crawler split. |
+| `docs/brand.md` | Claude, to the author's direction (the Sub-Etha name and feel, and the Juice design the paper look follows, are the author's) | The look and voice of the front page and the books: the idea, colours, type, shape, motion, wording. Rewritten when the dark look was replaced by the paper one. |
 | `docs/prompts.md` | Claude, summarising the author's prompts from the session; reviewed by the author | What the author asked for and what each request led to. Summaries, not transcripts. |
 | `docs/plan-withdrawals.md`, `docs/plan-streaming.md`, `docs/plan-market.md` | Claude, reviewed and approved by the author | The second, third and fourth plans, as approved. |
 | `README.md` | Claude, from the author's concept and the measured results; reviewed by the author | What it is, how to try it, the economics, the security notes, what is missing. |
-| `src/market.ts`, `src/market.test.ts` | Claude, to the author's rules | Asks, the tape and the market numbers, worked out from the stored logs; tests for prices, the split of a read, and asks on the board. |
+| `src/market.ts`, `src/market.test.ts` | Claude, to the author's rules | Asks, the tape and the market numbers, worked out from the stored logs, including where each request's places came from (graph or crawler) and what that took and cost; tests for prices, the split of a read, and asks on the board. |
+
+Removed when the author chose the Router hero: the Ledger and Broadsheet heroes and the switcher between them (all Claude). Replaced by the paper look: the dark, three-colour signal design of the first `brand.md` (Claude).
 
 Removed when reads became paid: the `/demand` route, the stream to the reader and the agent's `ask`
 command (all Claude). Removed when research moved out of the platform: `src/gather.ts`, `src/match.ts` and

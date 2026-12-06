@@ -49,3 +49,7 @@
 {"at":"2026-12-06T11:32:56.285Z","question":"pubs with a real fire","city":"London","limit":5,"outcome":"open","answer_id":null,"contributors":{},"max_price_tinybars":15000000,"max_wait_seconds":8}
 {"at":"2026-12-06T11:33:56.165Z","question":"cafes with board games","city":"London","limit":3,"outcome":"paid","answer_id":"london-board-cafe-game","contributors":{"0.0.11758592":5},"price_tinybars":10000000,"transaction":"0.0.7162784@1796556830.355821065","max_price_tinybars":20000000}
 {"at":"2026-12-06T11:38:13.772Z","question":"pubs with a real fire","city":"London","limit":5,"outcome":"open","answer_id":null,"contributors":{},"max_price_tinybars":15000000,"max_wait_seconds":8}
+{"at":"2026-12-06T11:56:48.122Z","question":"cafes where you can work with a dog","city":"London","limit":5,"outcome":"open","answer_id":null,"contributors":{},"max_price_tinybars":30000000}
+{"at":"2026-12-06T11:58:37.218Z","question":"cafes where you can work with a dog","city":"London","limit":5,"outcome":"paid","answer_id":"london-cafe-dog-work","contributors":{"0.0.11758592":6},"price_tinybars":30000000,"transaction":"0.0.7162784@1796558308.135295387","max_price_tinybars":30000000}
+{"at":"2026-12-06T12:00:41.579Z","question":"quiet pubs with a garden","city":"London","limit":5,"outcome":"open","answer_id":null,"contributors":{},"max_price_tinybars":20000000}
+{"at":"2026-12-06T12:09:47.557Z","question":"rooftop bars with heaters","city":"London","limit":5,"outcome":"open","answer_id":null,"contributors":{},"max_price_tinybars":20000000}

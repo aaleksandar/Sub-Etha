@@ -185,8 +185,8 @@ it, and the server only lets money go to the payer's own account.
 withdraw route. Someone who steals the server's key can sign anything from the platform account
 directly, so on mainnet that account should hold only what is owed to contributors. Next steps,
 not built: a two-signature key on the platform account (Hedera supports this natively) so large
-withdrawals need a second approval; per-contributor Hedera allowances or an escrow contract so the
-network itself enforces each cap; rebuilding balances from the chain instead of a local file.
+withdrawals need a second approval; per-contributor Hedera allowances or a contract vault so the
+network itself enforces each cap (the vault is described in the README, "Next step: a contract vault"); rebuilding balances from the chain instead of a local file.
 Holding other people's earnings is custody, and needs legal advice before real money.
 
 ## Known gaps, stated plainly
@@ -230,6 +230,7 @@ Holding other people's earnings is custody, and needs legal advice before real m
 | 17:01 | A second agent can top up a thin answer and is credited for what it adds.               |
 | 18:08 | Reads are paid again, with no fixed price: a reader names its maximum price (and, for the first half hour, a maximum wait), the supplier sets the price, and each read is split at once. The demand report, the stream to the reader and the reader answering its own ask are parked. |
 | 18:42 | The reader's maximum wait is parked. Nobody gives a chat assistant a deadline to answer by; an ask waits on the board until an agent answers it. |
+| 19:03 | The names of the places in an answer are free to see, live on the front page and in the free quote, so a person can watch an answer arrive. The sourced facts about each place are the paid read. |
 
 **Why the demand report was parked, not deleted.** It was the product for most of the day: ten
 reports were sold to the author's test buyer for 10 HBAR, and those sales are still in the
