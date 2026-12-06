@@ -4,7 +4,8 @@
   "city": "London",
   "kind": "bookshop",
   "criteria": [
-    "cafe"
+    "cafe",
+    "on_site_cafe"
   ],
   "contributor": "0.0.11758592",
   "gathered_at": "2026-12-06T08:49:24.061Z",
@@ -41,6 +42,14 @@
           "quote": "simply relax with a coffee in our Café W which boasts a wonderful view of the famous square.",
           "retrieved": "2026-12-06",
           "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "on_site_cafe",
+          "value": "yes: Café W on the first floor",
+          "source_url": "https://www.waterstones.com/bookshops/trafalgar-square",
+          "quote": "relax with a coffee in our Café W which boasts a wonderful view of the famous square",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
         }
       ]
     },
@@ -66,6 +75,14 @@
           "quote": "Downstairs in the basement is Emberton's Cafe open until 7pm every evening it has comfy chairs and tables.",
           "retrieved": "2026-12-06",
           "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "on_site_cafe",
+          "value": "yes: Café W inside the Piccadilly bookshop",
+          "source_url": "https://travel-gourmet.com/2018/01/16/cafe-w-waterstones-piccadilly/",
+          "quote": "I decided to go back to Waterstones and their Café W",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
         }
       ]
     },
@@ -81,6 +98,14 @@
           "value": "yes: queer bookshop café, bar and community hub",
           "source_url": "https://www.commonpress.co.uk/",
           "quote": "London's intersectional queer bookshop cafe, bar and community hub.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "on_site_cafe",
+          "value": "yes: bookshop and bookish café, part of Glass House London",
+          "source_url": "https://booksandbao.com/bookish-cafes-bars-london/",
+          "quote": "one of the most exciting bookish cafes in London",
           "retrieved": "2026-12-06",
           "contributor": "0.0.11758592"
         }
@@ -125,6 +150,14 @@
           "quote": "a stop-off at Lala Books, a bookshop-meets-cafe tucked away in Camberwell.",
           "retrieved": "2026-12-06",
           "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "on_site_cafe",
+          "value": "yes: bookshop-meets-cafe",
+          "source_url": "https://www.theinfatuation.com/london/guides/best-bookshop-cafes-london",
+          "quote": "a bookshop-meets-cafe tucked away in Camberwell",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
         }
       ]
     },
@@ -140,6 +173,14 @@
           "value": "yes: second-hand books with cakes and coffee",
           "source_url": "https://booksandbao.com/bookish-cafes-bars-london/",
           "quote": "Paper and Cup sells second-hand novels, local artists' works, wonderful cakes, and mountainous mugs of coffee",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "on_site_cafe",
+          "value": "yes: sells second-hand novels, cakes and coffee in one space",
+          "source_url": "https://booksandbao.com/bookish-cafes-bars-london/",
+          "quote": "sells second-hand novels, local artists' works, wonderful cakes, and mountainous mugs of coffee",
           "retrieved": "2026-12-06",
           "contributor": "0.0.11758592"
         }
@@ -191,6 +232,14 @@
           "value": "yes: books, booze and coffee (Allpress espresso)",
           "source_url": "https://theculturetrip.com/europe/united-kingdom/england/london/articles/top-10-bookshop-cafes-in-london",
           "quote": "Phlox Books is an independent bookshop specialising in books, booze and coffee.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "on_site_cafe",
+          "value": "yes: independent bookshop serving books, booze and coffee, open late",
+          "source_url": "https://londoncheapo.com/entertainment/bookshop-cafes-in-london/",
+          "quote": "Phlox Books is a neighbourhood bookshop café in Leyton.",
           "retrieved": "2026-12-06",
           "contributor": "0.0.11758592"
         }
@@ -373,9 +422,135 @@
           "contributor": "0.0.11758592"
         }
       ]
+    },
+    {
+      "id": "london-bookshop-cafe-021",
+      "name": "Stanfords Coffee House",
+      "address": "7 Mercer Walk, Covent Garden, London WC2H 9FA",
+      "area": "Covent Garden",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "on_site_cafe",
+          "value": "yes: Stanfords Coffee House, a cafe serving coffee, tea, pastries, cakes and sandwiches",
+          "source_url": "https://londonist.com/london/food-and-drink/book-shop-cafes-london",
+          "quote": "Stanfords Coffee House serves coffee, tea, smoothies, milkshakes, soft drinks, pastries, cakes and sandwiches.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-022",
+      "name": "Vanilla Black Coffee and Books",
+      "address": "308 Kennington Rd, Oval, London SE11 4LD",
+      "area": "Oval (Kennington)",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "on_site_cafe",
+          "value": "yes: listed as a bookshop cafe with coffee and books in one venue",
+          "source_url": "https://theworkingline.com/best-bookshop-cafes-to-work-in-london-coffee/",
+          "quote": "Best Bookshop Cafes To Work in London: Vanilla Black Coffee and Books",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-023",
+      "name": "Quaker Centre Bookshop and Seed Cafe",
+      "address": null,
+      "area": "North London (per source heading)",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "on_site_cafe",
+          "value": "yes: listed as a bookshop with an attached Seed Cafe",
+          "source_url": "https://theworkingline.com/best-bookshop-cafes-to-work-in-london-coffee/",
+          "quote": "Best Bookshop Cafes To Work in London: Quaker Centre Bookshop and Seed Cafe",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-024",
+      "name": "The London Review Bookshop & Cake Shop",
+      "address": "14-16 Bury Place, London WC1A 2JL",
+      "area": "Bloomsbury, Holborn",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "on_site_cafe",
+          "value": "yes: cake café attached to the bookshop",
+          "source_url": "https://booksandbao.com/bookish-cafes-bars-london/",
+          "quote": "the cake café is the perfect place to break up your browsing",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "on_site_cafe",
+          "value": "yes: serves excellent coffee and cake",
+          "source_url": "https://www.corner.inc/guides/london/london/read-wander-best-independent-bookshops-in-london",
+          "quote": "The cafe serves excellent coffee and cake, making it easy to stay for hours.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-025",
+      "name": "Dillons Cafe at Waterstones Gower Street",
+      "address": "82 Gower Street, London WC1E 6EQ",
+      "area": "Bloomsbury",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "on_site_cafe",
+          "value": "yes: ground-floor coffee shop named after the former Dillons bookshop",
+          "source_url": "https://londonist.com/london/food-and-drink/book-shop-cafes-london",
+          "quote": "It features Union Coffee, freshly-made cakes, and light meals such as soups.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-026",
+      "name": "Cafe at Foyles",
+      "address": "107 Charing Cross Road, London WC2H 0DT",
+      "area": "Soho",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "on_site_cafe",
+          "value": "yes: café on the fifth floor of the Foyles flagship",
+          "source_url": "https://theculturetrip.com/europe/united-kingdom/england/london/articles/top-10-bookshop-cafes-in-london",
+          "quote": "On the fifth floor is the Foyles café, serving quality food and coffee",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
     }
   ],
   "cost": {
     "usd": 0.7821
-  }
+  },
+  "looks": [
+    {
+      "contributor": "0.0.11760540",
+      "at": "2026-12-06T10:07:43.758Z",
+      "added_places": 3,
+      "added_facts": 3,
+      "cost_usd": 0.0791
+    },
+    {
+      "contributor": "0.0.11758592",
+      "at": "2026-12-06T10:08:24.423Z",
+      "added_places": 3,
+      "added_facts": 10,
+      "cost_usd": 0.0709
+    }
+  ]
 }

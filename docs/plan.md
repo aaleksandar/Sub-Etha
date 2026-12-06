@@ -1,4 +1,4 @@
-# Agentic Markets: a place-knowledge agent that earns more than it spends
+# Sub-Etha plan: a place-knowledge agent that earns more than it spends
 
 > **Superseded in part.** The concept changed in the first hour of the build: reads are free and
 > the demand log is what gets sold. See `concept.md` for the current concept and the list of what

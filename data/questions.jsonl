@@ -35,3 +35,10 @@
 {"at":"2026-12-06T09:50:51.955Z","question":"bookshops with a cafe","city":"London","limit":5,"outcome":"answered","answer_id":"london-bookshop-cafe","contributors":{"0.0.11758592":7}}
 {"at":"2026-12-06T09:51:47.721Z","question":"bookshops with a cafe","city":"London","limit":5,"outcome":"answered","answer_id":"london-bookshop-cafe","contributors":{"0.0.11758592":7}}
 {"at":"2026-12-06T09:53:58.218Z","question":"bookshops with a cafe","city":"London","limit":5,"outcome":"answered","answer_id":"london-bookshop-cafe","contributors":{"0.0.11758592":7}}
+{"at":"2026-12-06T09:56:44.967Z","question":"restaurants with a kids menu","city":"London","limit":5,"outcome":"answered","answer_id":"london-kid-menu-restaurant","contributors":{"0.0.11758592":7}}
+{"at":"2026-12-06T09:56:51.527Z","question":"restaurants with vegan food","city":"London","limit":5,"outcome":"answered","answer_id":"london-food-restaurant-vegan","contributors":{"0.0.11758592":10}}
+{"at":"2026-12-06T09:56:54.726Z","question":"where can I eat pastel de nata","city":"London","limit":5,"outcome":"answered","answer_id":"where-can-i-eat-pastel-de-nata-london","contributors":{"0.0.11758592":8}}
+{"at":"2026-12-06T09:57:28.753Z","question":"cafes with board games","city":"London","limit":50,"outcome":"open","answer_id":null,"contributors":{}}
+{"at":"2026-12-06T09:58:05.691Z","question":"cafes with board games","city":"London","limit":50,"outcome":"answered","answer_id":"london-board-cafe-game","contributors":{"0.0.11758592":21}}
+{"at":"2026-12-06T10:06:56.616Z","question":"cafes with board games","city":"London","limit":50,"outcome":"answered","answer_id":"london-board-cafe-game","contributors":{"0.0.11758592":21}}
+{"at":"2026-12-06T10:07:56.423Z","question":"bookshops with a cafe","city":"London","limit":30,"outcome":"answered","answer_id":"london-bookshop-cafe","contributors":{"0.0.11758592":23,"0.0.11760540":3}}

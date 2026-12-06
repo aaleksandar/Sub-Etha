@@ -1,0 +1,313 @@
+{
+  "id": "london-board-cafe-game",
+  "question": "cafes with board games",
+  "city": "London",
+  "kind": "cafe",
+  "criteria": [
+    "board_games_available",
+    "board_game_library",
+    "game_nights"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T09:57:43.341Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "places": [
+    {
+      "id": "london-board-cafe-game-001",
+      "name": "Draughts (Waterloo)",
+      "address": "Arch 16, Leake Street, London SE1 7NN",
+      "area": "Waterloo",
+      "website": "https://draughtslondon.com",
+      "claims": [
+        {
+          "attribute": "board_games_available",
+          "value": "yes: shelves stocked with more than 1,000 games",
+          "source_url": "https://www.visitlondon.com/blog/board-game-cafes-london",
+          "quote": "featuring shelves stocked with more than 1,000 games at each venue",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-board-cafe-game-002",
+      "name": "Draughts (Stratford)",
+      "address": "5 Aquatic Walk, London E20 2AS",
+      "area": "Stratford",
+      "website": "https://draughtslondon.com",
+      "claims": [
+        {
+          "attribute": "board_games_available",
+          "value": "yes: same 1,000+ game library as the Waterloo branch",
+          "source_url": "https://papaeya.com/blogs/news/the-best-board-game-cafes-in-london-in-2026",
+          "quote": "The same 1,000+ game library, food menu, and craft drinks are available as at Waterloo",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "board_games_available",
+          "value": "opened 2025",
+          "source_url": "https://en.wikipedia.org/wiki/Draughts_(board_game_caf%C3%A9)",
+          "quote": "In 2025, Draughts Stratford opened at 5 Aquatic Walk, London, E20 2AS.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-board-cafe-game-003",
+      "name": "Bad Moon Cafe (Borough)",
+      "address": "159a Great Dover Street, London SE1 4GZ",
+      "area": "Borough",
+      "website": "https://badmooncafe.co.uk",
+      "claims": [
+        {
+          "attribute": "board_games_available",
+          "value": "yes: 500+ games (another guide says over 1,000 games at this branch)",
+          "source_url": "https://boardgamecafes.co.uk/cafe/bad-moon-cafe-london",
+          "quote": "500+ games, stone-baked pizza & craft beer",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "board_game_library",
+          "value": "yes: library of over 1,000 games (conflicts with 500+ figure above)",
+          "source_url": "https://thehobbywarehouse.co.uk/london/board-game-cafes/",
+          "quote": "with a library of over 1,000 games",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-board-cafe-game-004",
+      "name": "Rogues Quarter",
+      "address": "155-157 Queens Crescent, London NW5 4EA",
+      "area": "Kentish Town",
+      "website": "https://www.roguesquarter.com/",
+      "claims": [
+        {
+          "attribute": "board_games_available",
+          "value": "yes: hundreds of board games, including Kickstarter exclusives",
+          "source_url": "https://www.roguesquarter.com/",
+          "quote": "hundreds board games including kickstarter exclusives",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-board-cafe-game-005",
+      "name": "Library Pot",
+      "address": "86 Kew Road, Richmond TW9 2PQ",
+      "area": "Richmond",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "board_games_available",
+          "value": "yes: more than 700 games",
+          "source_url": "https://www.visitlondon.com/blog/board-game-cafes-london",
+          "quote": "offering more than 700 games from frantic fun like Kitchen Rush",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-board-cafe-game-006",
+      "name": "The Ludoquist",
+      "address": "63-67 High Street, Croydon CR0 1QE",
+      "area": "Croydon",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "board_games_available",
+          "value": "yes: nearly 1,500 games (another guide says 1000+)",
+          "source_url": "https://codeculture.store/blogs/developer-culture/best-board-game-cafes-london",
+          "quote": "with nearly 1,500 games, from family favourites to puzzle games",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-board-cafe-game-007",
+      "name": "Otter Chaos",
+      "address": "Arch 22, Atlantic Road, Brixton SW9 8JL",
+      "area": "Brixton",
+      "website": "https://otterchaos.co.uk",
+      "claims": [
+        {
+          "attribute": "board_games_available",
+          "value": "yes: more than 500 games",
+          "source_url": "https://codeculture.store/blogs/developer-culture/best-board-game-cafes-london",
+          "quote": "with more than 500 games",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-board-cafe-game-008",
+      "name": "Arcadia Games",
+      "address": "46 Essex Street, London WC2R 3JF",
+      "area": "Strand",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "board_games_available",
+          "value": "listed as a board game cafe serving London's tabletop community",
+          "source_url": "https://boardgamecafes.co.uk/cafe/arcadia-games",
+          "quote": "Arcadia Games board game cafe",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-board-cafe-game-009",
+      "name": "Loading Bar (Stoke Newington)",
+      "address": "129 Stoke Newington High Street, London N16 0PH",
+      "area": "Stoke Newington",
+      "website": "https://loading.bar/",
+      "claims": [
+        {
+          "attribute": "board_games_available",
+          "value": "yes: dozens of board games alongside retro consoles and arcade machines",
+          "source_url": "https://boardgamecafes.co.uk/cafe/loading-bar-london",
+          "quote": "Their games library spans dozens of board games, retro consoles, and arcade machines",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "board_games_available",
+          "value": "yes: over 100 games (a different source gives a smaller figure than the dozens above)",
+          "source_url": "https://www.culturecalling.com/london/bars/loading-bar",
+          "quote": "With a treasure trove of over 100 games",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-board-cafe-game-010",
+      "name": "Badger Badger (Deptford)",
+      "address": "139-145 Deptford High Street, London SE8 3NU",
+      "area": "Deptford",
+      "website": "https://badgerbadger.org/",
+      "claims": [
+        {
+          "attribute": "board_games_available",
+          "value": "yes: library of over 600 board and card games",
+          "source_url": "https://www.ukgamesexpo.co.uk/community/uk-games-community/165/",
+          "quote": "We have a library of over 600 board and card games",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "game_nights",
+          "value": "yes: tabletop gaming events six days a week",
+          "source_url": "https://www.ukgamesexpo.co.uk/community/uk-games-community/165/",
+          "quote": "We run tabletop gaming events 6 days a week",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-board-cafe-game-011",
+      "name": "The Arcanist's Tavern",
+      "address": "87-91 Hackney Road, London E2 8FE",
+      "area": "Hoxton",
+      "website": "https://www.arcaniststavern.uk",
+      "claims": [
+        {
+          "attribute": "board_games_available",
+          "value": "yes: library of more than 300 board games",
+          "source_url": "https://app.karpo.ai/scenarios/london-board-game-cafe-the-arcanists-tavern-hackney-road",
+          "quote": "a library of more than 300 board games",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-board-cafe-game-012",
+      "name": "Zombie Games Cafe",
+      "address": "15 Cricklewood Broadway, London NW2 3JX",
+      "area": "Cricklewood",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "board_games_available",
+          "value": "yes: classic board games to challenge friends to, alongside retro video games and trading card games",
+          "source_url": "https://www.designmynight.com/london/bars/cricklewood/zombie-games-cafe",
+          "quote": "challenge your friends to classic board games",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "board_games_available",
+          "value": "yes: listed with board games among its offerings",
+          "source_url": "https://thehobbywarehouse.co.uk/london/board-game-cafes/",
+          "quote": "Games cafe and bar in Cricklewood with coffee, food, retro video games, board games and trading card games.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-board-cafe-game-013",
+      "name": "Escape Bar (Stratford)",
+      "address": "25 West Ham Lane, London E15 4PH",
+      "area": "Stratford",
+      "website": "https://www.escapebars.uk/",
+      "claims": [
+        {
+          "attribute": "board_games_available",
+          "value": "yes: board games offered alongside video games and pub quiz (a bar rather than a cafe)",
+          "source_url": "https://www.escapebars.uk/",
+          "quote": "Board Games, Video Games, Pub Quiz and more.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "board_games_available",
+          "value": "yes: unlimited board games with drinks (per a guide)",
+          "source_url": "https://nonchalantmagazine.com/pubs-play-board-games-london/",
+          "quote": "Visitors can enjoy unlimited board games and beers",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-board-cafe-game-014",
+      "name": "Bad Moon Cafe (Holloway Road)",
+      "address": "Arch 5, 303 Holloway Road, London N7 8HS",
+      "area": "Holloway",
+      "website": "https://badmooncafe.co.uk",
+      "claims": [
+        {
+          "attribute": "board_games_available",
+          "value": "yes: tables for board games, card games and wargames",
+          "source_url": "https://thehobbywarehouse.co.uk/venues/bad-moon-cafe-holloway-road-london/",
+          "quote": "tables for board games, card games and wargames",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "board_game_library",
+          "value": "yes: board game library with 150+ titles, bookable for up to 4 hours at £7 per person (per a listings guide)",
+          "source_url": "https://exploralista.io/lists/london-board-games",
+          "quote": "Board game library with 150+ titles, bookable for up to 4 hours at £7 per person.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.109
+  }
+}

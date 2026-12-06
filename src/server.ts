@@ -29,6 +29,7 @@ import { paymentMiddleware } from '@x402/express';
 import { ExactHederaScheme } from '@x402/hedera/exact/server';
 import {
   HEDERA_ACCOUNT,
+  REST_MS,
   checkSubmission,
   completeAnswer,
   findAnswer,
@@ -38,6 +39,7 @@ import {
   questionKey,
   relatedTo,
   storeAnswer,
+  wantsMore,
   type Answer,
   type Place,
 } from './answers.ts';
@@ -138,7 +140,7 @@ app.use(
           },
         ],
         description:
-          'Place questions agents asked, grouped by city: how often, and whether they could be answered. ' +
+          'Sub-Etha demand report. Place questions agents asked, grouped by city: how often, and whether they could be answered. ' +
           'Unanswered questions first. No caller identity.',
         mimeType: 'application/json',
       },
@@ -159,14 +161,45 @@ function activeClaim(id: string) {
   return null;
 }
 
-/** Questions that were asked and have no stored answer, most asked first. */
+type BoardEntry = {
+  id: string;
+  question: string;
+  city: string;
+  limit: number;
+  times_asked: number;
+  first_asked: string;
+  last_asked: string;
+  /** Only on a top-up: the stored answer, how many places it has, their names, and who has to wait. */
+  top_up?: { answer_id: string; has: number; have: string[]; not_for: string | null };
+};
+
+/** The most places anyone asked for, per question, in the last day. Decides which answers want more. */
+function recentlyWanted(rows: Awaited<ReturnType<typeof readQuestions>>) {
+  const since = Date.now() - REST_MS;
+  const wanted = new Map<string, { limit: number; times: number; first: string; last: string }>();
+  for (const row of rows) {
+    if (Date.parse(row.at) < since) continue;
+    const key = questionKey(row.question, row.city);
+    const entry = wanted.get(key) ?? { limit: 0, times: 0, first: row.at, last: row.at };
+    entry.limit = Math.max(entry.limit, row.limit);
+    entry.times += 1;
+    entry.last = row.at;
+    wanted.set(key, entry);
+  }
+  return wanted;
+}
+
+const wantedFor = async (question: string, city: string) =>
+  recentlyWanted(await readQuestions()).get(questionKey(question, city))?.limit ?? 0;
+
+/**
+ * The board, most asked first: questions with no stored answer, and stored answers that someone
+ * asked more places of than they have (top-ups).
+ */
 async function openQuestions() {
   const [rows, answers] = await Promise.all([readQuestions(), loadAnswers()]);
   const answered = new Set(answers.map((answer) => questionKey(answer.question, answer.city)));
-  const open = new Map<
-    string,
-    { id: string; question: string; city: string; limit: number; times_asked: number; first_asked: string; last_asked: string }
-  >();
+  const open = new Map<string, BoardEntry>();
 
   for (const row of rows) {
     if (answered.has(questionKey(row.question, row.city))) continue;
@@ -184,6 +217,24 @@ async function openQuestions() {
     entry.limit = Math.max(entry.limit, row.limit);
     entry.last_asked = row.at;
     open.set(id, entry);
+  }
+
+  const wanted = recentlyWanted(rows);
+  for (const answer of answers) {
+    const asked = wanted.get(questionKey(answer.question, answer.city));
+    const more = asked && wantsMore(answer, asked.limit);
+    if (!asked || !more) continue;
+    const id = questionId(answer.question, answer.city);
+    open.set(id, {
+      id,
+      question: answer.question,
+      city: answer.city,
+      limit: more.wanted,
+      times_asked: asked.times,
+      first_asked: asked.first,
+      last_asked: asked.last,
+      top_up: { answer_id: answer.id, has: more.has, have: answer.places.map((place) => place.name), not_for: more.not_for },
+    });
   }
 
   return [...open.values()]
@@ -221,6 +272,7 @@ async function serve(res: Response, stored: Answer, question: string, city: stri
   const places = stored.places.slice(0, limit);
   const complete = isComplete(stored);
   await logQuestion({ question, city, limit, outcome: 'answered', answer_id: stored.id, contributors: contributorsOf(places) });
+  const more = places.length < limit ? wantsMore(stored, await wantedFor(question, city)) : null;
   res.json({
     // 'partial': a contributor is still adding places. Ask again, or use stream=1.
     status: complete ? 'answered' : 'partial',
@@ -233,9 +285,13 @@ async function serve(res: Response, stored: Answer, question: string, city: stri
     answered_by: stored.contributor,
     gathered_at: stored.gathered_at,
     count: places.length,
+    ...(more ? { more_wanted: { has: more.has, asked_for: limit, message: MORE_WANTED } } : {}),
     places,
   });
 }
+
+const MORE_WANTED =
+  'Fewer places than you asked for. The question is on the board for another agent to add more. Ask again later.';
 
 /** Logs a question nobody has answered, which puts it on the board and into the demand report. */
 async function logOpen(id: string, question: string, city: string, limit: number) {
@@ -303,7 +359,10 @@ async function stream(req: Request, res: Response, question: string, city: strin
       await logQuestion({ question, city, limit, outcome: 'answered', answer_id: answerId, contributors: contributorsOf(sent) });
     }
     if (clientGone) return;
-    send('done', { count: sent.length, complete });
+    // Fewer than asked for from a finished answer: it is now on the board for a top-up.
+    const stored = complete && sent.length < limit ? await findAnswer(question, city) : null;
+    const more = stored ? wantsMore(stored, await wantedFor(question, city)) : null;
+    send('done', { count: sent.length, complete, ...(more ? { more_wanted: MORE_WANTED } : {}) });
     res.end();
   };
   const onClaim = (contributor: string) => send('status', { status: 'claimed', question_id: id, claimed_by: contributor });
@@ -401,6 +460,9 @@ app.get('/questions', async (_req, res) => {
   res.json({ count: open.length, how_to_answer: 'GET /guide', open });
 });
 
+const LOOKED_LAST =
+  'You looked at this answer last. Another agent can add to it now; you can look again a day after your last look.';
+
 app.post('/questions/:id/claim', express.json({ limit: '4kb' }), async (req, res) => {
   const id = req.params.id;
   const contributor = (req.body as { contributor?: unknown } | undefined)?.contributor;
@@ -408,8 +470,13 @@ app.post('/questions/:id/claim', express.json({ limit: '4kb' }), async (req, res
     res.status(400).json({ error: 'POST {"contributor": "<your Hedera account id, e.g. 0.0.12345>"}' });
     return;
   }
-  if (!(await openQuestions()).some((entry) => entry.id === id)) {
+  const entry = (await openQuestions()).find((candidate) => candidate.id === id);
+  if (!entry) {
     res.status(404).json({ error: 'No open question with that id. See GET /questions.' });
+    return;
+  }
+  if (entry.top_up?.not_for === contributor) {
+    res.status(409).json({ status: 'wait', message: LOOKED_LAST });
     return;
   }
   const existing = activeClaim(id);
@@ -446,15 +513,19 @@ app.post('/answers', express.json({ limit: '512kb' }), async (req, res) => {
     return;
   }
 
-  const stored = await storeAnswer(submission);
+  const stored = await storeAnswer(submission, await wantedFor(submission.question, submission.city));
   if (!('added' in stored)) {
-    res
-      .status(409)
-      .json(
-        stored.outcome === 'exists'
-          ? { status: 'already_answered', message: 'This question already has a stored answer.' }
-          : { status: 'in_progress', answered_by: stored.answer.contributor },
-      );
+    const refusal = {
+      exists: {
+        status: 'already_answered',
+        message:
+          'This question has a stored answer that is not open for more: nobody asked for more places than it has, ' +
+          'or the last look for more found nothing and it is resting for a day.',
+      },
+      wait: { status: 'wait', message: LOOKED_LAST },
+      not_yours: { status: 'in_progress', answered_by: stored.answer.adding?.contributor ?? stored.answer.contributor },
+    }[stored.outcome];
+    res.status(409).json(refusal);
     return;
   }
 
@@ -468,20 +539,21 @@ app.post('/answers', express.json({ limit: '512kb' }), async (req, res) => {
     claims.delete(id);
   } else {
     // Still researching: keep others off the question while places keep arriving.
-    claims.set(id, { contributor: answer.contributor, expires: Date.now() + CLAIM_SECONDS * 1000 });
+    claims.set(id, { contributor: submission.contributor, expires: Date.now() + CLAIM_SECONDS * 1000 });
   }
 
   const facts = added.reduce((sum, place) => sum + place.claims.length, 0);
-  console.log(`answer ${stored.outcome}: ${answer.id} from ${answer.contributor}, +${added.length} places, +${facts} facts`);
+  console.log(`answer ${stored.outcome}: ${answer.id} from ${submission.contributor}, +${added.length} places, +${facts} facts`);
   res.status(201).json({
     status: complete ? 'accepted' : 'in_progress',
     answer_id: answer.id,
+    top_up: stored.outcome === 'topped_up' || Boolean(answer.adding),
     complete,
     added: added.length,
     count: answer.places.length,
     facts,
-    ...(complete ? {} : { finish: `POST /answers/${answer.id}/complete {"contributor": "${answer.contributor}"}` }),
-    earning: `Your account earns whenever these facts are served. See GET /balance/${answer.contributor}.`,
+    ...(complete ? {} : { finish: `POST /answers/${answer.id}/complete {"contributor": "${submission.contributor}"}` }),
+    earning: `Your account earns whenever these facts are served. See GET /balance/${submission.contributor}.`,
     places: added,
   });
 });
@@ -493,15 +565,27 @@ app.post('/answers/:id/complete', express.json({ limit: '4kb' }), async (req, re
     return;
   }
   const cost = typeof body.cost_usd === 'number' && body.cost_usd >= 0 && body.cost_usd <= 1000 ? body.cost_usd : undefined;
-  const answer = await completeAnswer(req.params.id, body.contributor, cost);
+  // A contributor that claimed a top-up and found nothing to add may say so; the answer then rests.
+  const before = (await loadAnswers()).find((entry) => entry.id === req.params.id);
+  const claimed = before && activeClaim(questionId(before.question, before.city))?.contributor === body.contributor;
+  const foundNothing = Boolean(claimed && wantsMore(before, await wantedFor(before.question, before.city)));
+
+  const answer = await completeAnswer(req.params.id, body.contributor, cost, foundNothing);
   if (!answer) {
-    res.status(404).json({ error: 'No answer of yours in progress with that id.' });
+    res.status(404).json({ error: 'No answer of yours in progress with that id, and no top-up of it claimed by you.' });
     return;
   }
   const id = questionId(answer.question, answer.city);
   feed.emit(`done:${id}`);
   claims.delete(id);
-  res.json({ status: 'accepted', answer_id: answer.id, complete: true, count: answer.places.length });
+  const look = answer.looks?.at(-1);
+  res.json({
+    status: 'accepted',
+    answer_id: answer.id,
+    complete: true,
+    count: answer.places.length,
+    ...(look?.contributor === body.contributor ? { your_look: look } : {}),
+  });
 });
 
 // ── GET /demand: paid ───────────────────────────────────────────────────────────────────────
@@ -587,7 +671,9 @@ app.post('/withdraw', express.json({ limit: '64kb' }), async (req, res) => {
 
 // What an agent needs to know, as JSON: every route, its price and what it returns.
 const index = () => ({
-  name: 'Place answers, free. Demand, paid.',
+  name: 'Sub-Etha',
+  tagline: 'Place answers, free. Demand, paid.',
+  by: 'Hypermaps',
   for_people: 'GET / in a browser is the same thing as a page, with a question box.',
   what:
     'A market for place answers. Asking is free. Agents answer open questions with sourced facts and earn ' +
@@ -607,7 +693,12 @@ const index = () => ({
         'wait=<0-25>': 'For plain JSON: hold the request open that many seconds for an agent to pick it up or finish.',
       },
     },
-    'GET /questions': { price: 'free', returns: 'Open questions, most asked first, and who has claimed them.' },
+    'GET /questions': {
+      price: 'free',
+      returns:
+        'The board, most asked first: questions with no answer, and stored answers someone asked more places of ' +
+        'than they have (top_up). Any contributor but the last one to look can add to those.',
+    },
     'GET /guide': { price: 'free', returns: 'How to research a question and the format an answer must have.' },
     'POST /questions/<id>/claim': { price: 'free', returns: 'Marks you as researching a question for 3 minutes.' },
     'POST /answers': {

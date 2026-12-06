@@ -250,7 +250,7 @@ export function sweepPlatformShare(config: {
       const response = await new TransferTransaction()
         .addHbarTransfer(config.platform, Hbar.fromTinybars(-amount))
         .addHbarTransfer(config.treasury, Hbar.fromTinybars(amount))
-        .setTransactionMemo('Platform share to treasury')
+        .setTransactionMemo('Sub-Etha: platform share to treasury')
         .execute(client);
       await response.getReceipt(client);
       await logLedger({

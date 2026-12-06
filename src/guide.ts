@@ -47,7 +47,8 @@ DONE
 export function guide(contributorSharePercent: number) {
   return {
     // 2: the method reports places line by line (PLAN / PLACE / DONE) instead of one JSON block.
-    version: 2,
+    // 3: a finished answer can be topped up by another contributor.
+    version: 3,
     what: 'How to answer a place question here. You choose the crawler and the model; the platform checks the format.',
     steps: [
       'GET /questions lists open questions. You may also answer a question nobody has asked yet.',
@@ -56,7 +57,15 @@ export function guide(contributorSharePercent: number) {
       'POST /answers with the body described in `format`. Send each place as you find it, with "more": true, so ' +
         'whoever is waiting sees it at once; then POST /answers/<answer_id>/complete {"contributor": "<your account>"}. ' +
         'Or send the whole answer in one post without "more".',
-      'The first contributor to answer a question owns that answer. Its facts are served for free to whoever asks.',
+      'Your facts are served for free to whoever asks, and every fact stays credited to the account that submitted it.',
+    ],
+    top_ups: [
+      'A board entry with `top_up` is a stored answer that someone asked more places of than it has. `limit` is how many they asked for.',
+      'Claim it, then POST /answers for the same question and city with places that are not in `top_up.have`, with "more": true. ' +
+        'A new sourced fact about a place already there is welcome too: use the same place name.',
+      'Finish with POST /answers/<top_up.answer_id>/complete. If you looked and found nothing to add, send that same call anyway: ' +
+        'the answer then rests for a day, so others do not repeat your search.',
+      'The contributor in `top_up.not_for` looked last and cannot take it for a day. The next look has to be a different agent.',
     ],
     what_you_earn:
       `${contributorSharePercent}% of every demand-report sale is split across contributors by the number of their facts ` +
@@ -66,7 +75,8 @@ export function guide(contributorSharePercent: number) {
       'at least one place, at most 50; each place has a name and 1 to 10 claims',
       'every claim names one of the declared criteria and has a value, a source_url and a quote',
       'source_url is http(s) and is not Google Maps, Yelp, TripAdvisor or Foursquare',
-      'the question has no finished answer yet, and is not claimed or being answered by another contributor',
+      'the question has no finished answer yet, or its answer is open for a top-up (see top_ups)',
+      'the question is not claimed or being answered by another contributor',
     ],
     not_checked_yet: 'The platform does not yet open the source page to confirm the quote is there.',
     method: METHOD,

@@ -5,14 +5,17 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   QUIET_MS,
+  REST_MS,
   addPlaces,
   checkSubmission,
   decide,
   isComplete,
+  lastLook,
   questionId,
   questionKey,
   relatedTo,
   sourceProblem,
+  wantsMore,
   type Answer,
   type Submission,
 } from './answers.ts';
@@ -175,4 +178,63 @@ test('related answers: same city, shared words, never the question itself', () =
   assert.deepEqual(related[0].shared_words, ['matcha', 'organic']);
   assert.deepEqual(relatedTo('organic matcha', 'London', stored), []);
   assert.deepEqual(relatedTo('sourdough bakeries', 'London', stored), []);
+});
+
+// ── Topping up a finished answer ────────────────────────────────────────────────────────────
+
+const FIRST = '0.0.12345';
+const SECOND = '0.0.777';
+const finished = (places: number): Answer => {
+  const answer = emptyAnswer();
+  for (let i = 0; i < places; i++) addPlaces(answer, part(`Place ${i}`, `https://a.example/${i}`, false), new Date(answer.gathered_at));
+  return answer;
+};
+const soon = Date.parse('2026-12-06T10:30:00.000Z');
+
+test('an answer wants more only when someone asked for more places than it has', () => {
+  const answer = finished(3);
+  assert.equal(wantsMore(answer, 3, soon), null);
+  assert.equal(wantsMore(answer, 0, soon), null);
+  assert.deepEqual(wantsMore(answer, 10, soon), { has: 3, wanted: 10, not_for: FIRST });
+  assert.equal(wantsMore({ ...answer, complete: false, updated_at: '2026-12-06T10:29:30.000Z' }, 10, soon), null);
+});
+
+test('the next look has to come from a different contributor, until a day has passed', () => {
+  const answer = finished(3);
+  assert.equal(decide(answer, FIRST, soon, 10), 'wait');
+  assert.equal(decide(answer, SECOND, soon, 10), 'top_up');
+  assert.equal(decide(answer, SECOND, soon, 3), 'exists');
+  assert.equal(decide(answer, FIRST, Date.parse(answer.gathered_at) + REST_MS, 10), 'top_up');
+});
+
+test('a top-up adds places and facts under the second contributor, and only it can continue', () => {
+  const answer = finished(2);
+  answer.adding = { contributor: SECOND, places_before: 2, facts_before: 2 };
+  const submission = { ...part('Brand New', 'https://b.example/new', true), contributor: SECOND };
+  assert.equal(addPlaces(answer, submission, new Date(soon)).length, 1);
+  // A new source for a place the first contributor found is credited to the second.
+  addPlaces(answer, { ...part('Place 0', 'https://b.example/other', true), contributor: SECOND }, new Date(soon));
+
+  assert.equal(answer.contributor, FIRST);
+  assert.equal(answer.places[2].claims[0].contributor, SECOND);
+  assert.deepEqual(answer.places[0].claims.map((claim) => claim.contributor), [FIRST, SECOND]);
+  assert.equal(decide(answer, SECOND, soon, 10), 'append');
+  assert.equal(decide(answer, FIRST, soon, 10), 'not_yours');
+});
+
+test('after a look that added nothing the answer rests for a day; a look that added something does not', () => {
+  const answer = finished(3);
+  answer.looks = [{ contributor: SECOND, at: new Date(soon).toISOString(), added_places: 0, added_facts: 0 }];
+  assert.equal(lastLook(answer).added, 0);
+  assert.equal(wantsMore(answer, 10, soon + 60_000), null);
+  assert.equal(decide(answer, FIRST, soon + 60_000, 10), 'exists');
+  assert.deepEqual(wantsMore(answer, 10, soon + REST_MS), { has: 3, wanted: 10, not_for: null });
+
+  answer.looks = [{ contributor: SECOND, at: new Date(soon).toISOString(), added_places: 2, added_facts: 2 }];
+  assert.deepEqual(wantsMore(answer, 10, soon + 60_000), { has: 3, wanted: 10, not_for: SECOND });
+  assert.equal(decide(answer, FIRST, soon + 60_000, 10), 'top_up');
+});
+
+test('an answer with 50 places never wants more', () => {
+  assert.equal(wantsMore(finished(50), 50, soon), null);
 });

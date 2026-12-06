@@ -89,17 +89,22 @@ async function research(input: {
   question: string;
   city: string;
   limit: number;
+  /** A top-up: names of the places the stored answer already has. */
+  have?: string[];
   signal: AbortSignal;
   onPlace: (plan: Plan, place: Found) => void;
 }) {
   const { question, city, limit } = input;
+  const skip = input.have?.length
+    ? `  Already listed by another agent, so do not report these again; find others: ${input.have.join('; ')}\n`
+    : '';
   const { data: guide } = await api('/guide');
   const client = new Anthropic();
   const messages: Anthropic.MessageParam[] = [
     {
       role: 'user',
       content:
-        `${guide.method}\n\nThe question:\n\n  Question: ${question}\n  Where: ${city}\n  How many places: up to ${limit}\n\n` +
+        `${guide.method}\n\nThe question:\n\n  Question: ${question}\n  Where: ${city}\n  How many places: up to ${limit}\n${skip}\n` +
         `You can search ${ROUNDS[0]} times now. Report every place those searches support on PLACE lines, then stop. ` +
         'You will be asked to go on afterwards, so hold nothing back and do not write DONE yet.',
     },
@@ -107,6 +112,7 @@ async function research(input: {
   const usage = { input_tokens: 0, output_tokens: 0, web_searches: 0 };
   const plan: Plan = { kind: 'place', criteria: [] };
   let found = 0;
+  let stopped = '';
   let text = '';
   let buffer = '';
   let message: Anthropic.Message;
@@ -183,7 +189,10 @@ async function research(input: {
 
     // Stop when there are enough places, when a later round found nothing new, or after the last round.
     const last = round === ROUNDS.length - 1;
-    if (last || found >= limit || (round > 0 && found === foundBefore)) break;
+    if (found >= limit) stopped = `found the ${limit} asked for`;
+    else if (round > 0 && found === foundBefore) stopped = 'the last round found nothing new';
+    else if (last) stopped = `finished its last round of searches (AGENT_ROUNDS=${ROUNDS.join(',')})`;
+    if (stopped) break;
     messages.push({ role: 'assistant', content: message.content });
     messages.push({
       role: 'user',
@@ -214,7 +223,7 @@ async function research(input: {
         ).toFixed(4),
       )
     : undefined;
-  return { found, searches: usage.web_searches, tokens: usage.input_tokens + usage.output_tokens, usd };
+  return { found, stopped, searches: usage.web_searches, tokens: usage.input_tokens + usage.output_tokens, usd };
 }
 
 function show(place: Json, seconds: string) {
@@ -226,7 +235,16 @@ function show(place: Json, seconds: string) {
  * Claims a question, researches it, and posts each place to the platform the moment it is found.
  * Returns false when another contributor has the question.
  */
-async function answer(question: string, city: string, limit: number, id?: string, started = Date.now()): Promise<boolean> {
+type TopUp = { answer_id: string; has: number; have: string[]; not_for: string | null };
+
+async function answer(
+  question: string,
+  city: string,
+  limit: number,
+  id?: string,
+  started = Date.now(),
+  topUp?: TopUp,
+): Promise<boolean> {
   const seconds = () => ((Date.now() - started) / 1000).toFixed(1);
   if (id) {
     const claim = await api(`/questions/${id}/claim`, { contributor: ACCOUNT });
@@ -235,7 +253,11 @@ async function answer(question: string, city: string, limit: number, id?: string
       return false;
     }
   }
-  console.error(`[${seconds()}s] researching "${question}" in ${city} as ${ACCOUNT}`);
+  console.error(
+    topUp
+      ? `[${seconds()}s] topping up "${question}" in ${city} as ${ACCOUNT}: it has ${topUp.has} places, ${limit} were asked for`
+      : `[${seconds()}s] researching "${question}" in ${city} as ${ACCOUNT}`,
+  );
 
   const stop = new AbortController();
   let answerId: string | undefined;
@@ -247,7 +269,8 @@ async function answer(question: string, city: string, limit: number, id?: string
   const result = await research({
     question,
     city,
-    limit: Math.max(limit, 10),
+    limit: topUp ? Math.max(limit - topUp.has, 1) : Math.max(limit, 10),
+    have: topUp?.have,
     signal: stop.signal,
     // Post in order, without holding up the model.
     onPlace: (plan, place) => {
@@ -299,29 +322,32 @@ async function answer(question: string, city: string, limit: number, id?: string
     console.error(`  stopped: the question is ${refused} with another contributor`);
     return false;
   }
-  if (!answerId) {
+  if (!answerId && !topUp) {
     console.error('  found nothing with a source; nothing submitted');
     return true;
   }
-  await api(`/answers/${answerId}/complete`, { contributor: ACCOUNT, cost_usd: result.usd });
+  // A top-up that found nothing still reports back, so the answer rests and others do not repeat the search.
+  await api(`/answers/${answerId ?? topUp!.answer_id}/complete`, { contributor: ACCOUNT, cost_usd: result.usd });
   console.error(
-    `[${seconds()}s] done: ${accepted} places, first one at ${firstAt}s, ${result.searches} searches, ${result.tokens} tokens on ${MODEL}, ` +
+    `[${seconds()}s] done: ${accepted} ${topUp ? 'new ' : ''}places${firstAt ? `, first one at ${firstAt}s` : ''}. Stopped because it ${result.stopped}. ` +
+      `${result.searches} searches, ${result.tokens} tokens on ${MODEL}, ` +
       (result.usd === undefined ? 'cost unknown for this model' : `about $${result.usd} of my money`),
   );
   return true;
 }
 
 async function watch() {
-  console.error(`watching ${PLATFORM}/questions as ${ACCOUNT} (stops after ${MAX_ANSWERS} answers)`);
+  console.error(`watching ${PLATFORM}/questions as ${ACCOUNT} (stops after answering ${MAX_ANSWERS} questions)`);
   let answered = 0;
   while (answered < MAX_ANSWERS) {
     const board = await api('/questions').catch(() => null);
-    const next = (board?.data.open as Json[] | undefined)?.find((entry) => !entry.claimed_by);
+    // Not the ones someone is on, and not a top-up of an answer this agent was the last to look at.
+    const next = (board?.data.open as Json[] | undefined)?.find((entry) => !entry.claimed_by && entry.top_up?.not_for !== ACCOUNT);
     if (!next) {
       await sleep(POLL_MS);
       continue;
     }
-    const done = await answer(next.question, next.city, next.limit, next.id).catch((error) => {
+    const done = await answer(next.question, next.city, next.limit, next.id, Date.now(), next.top_up).catch((error) => {
       console.error('  research failed:', error instanceof Error ? error.message : error);
       return false;
     });
@@ -395,7 +421,7 @@ async function ask(args: string[]) {
           if (!shown.has(data.id)) show(data, seconds());
           shown.add(data.id);
         } else if (event === 'done' && (data.complete || shown.size >= limit)) {
-          console.error(`[${seconds()}s] done: ${shown.size} places`);
+          console.error(`[${seconds()}s] done: ${shown.size} places${data.more_wanted ? `. ${data.more_wanted}` : ''}`);
           return;
         }
       }

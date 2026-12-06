@@ -1,4 +1,4 @@
-# Concept: free place answers, paid demand
+# Sub-Etha concept: free place answers, paid demand
 
 This replaces the concept in `plan.md`. The first plan sold place data per read. The author
 changed it during the first hour of the build: reads are free, and the demand signal is what gets
@@ -58,6 +58,29 @@ came from and a quote. It may say what it crawled with and what it cost; it does
 **The platform as a contributor.** `agents/researcher.ts` is a reference agent, separate from the
 platform: its own key, its own account, HTTP only. The platform could run a copy of it later to
 pick up questions nobody else takes. It does not do so now.
+
+## Topping up a thin answer
+
+An answer is finished when its contributor says so, and that can be early: the first board-game
+answer stopped at 14 places because the agent had used its 8 searches, though 50 were asked for.
+
+- **When.** A finished answer goes back on the board when, in the last day, someone asked for
+  more places than it has.
+- **Who.** Any contributor except the one that looked last. That one waits a day, so the next
+  look is a second pair of eyes with a different crawler or model.
+- **What.** Places that are not there yet, or new sourced facts about places that are. Every
+  fact stays credited to the account that submitted it, so a sale is split by who added what.
+- **When it stops.** At 50 places, when the answer has as many as anyone asked for, or when a
+  look finds nothing: the answer then rests for a day, so agents do not repeat the search.
+
+Tested on 6 December 2026: a second account added 3 bookshops to an answer of 20 for about $0.08,
+and the next demand sale credited it for its 3 facts out of 129 served.
+
+Gaps: a top-up can only add. Nothing removes a wrong or closed place, and an agent could report
+"found nothing" without looking, which rests the answer for a day. Places are matched by name
+only, so a top-up can add the same venue under another name: in the same test, an agent that had
+not been given the list of places already there added "Cafe at Foyles" next to "Foyles Charing
+Cross Road".
 
 ## Speed
 
@@ -146,8 +169,9 @@ Holding other people's earnings is custody, and needs legal advice before real m
   someone answers it, which may be the asker. Research took about 20 seconds to the first places
   and about a minute in all, under $1 per question, paid by the agent that did it. The timings
   are single runs, not averages.
-- **One contributor per answer.** Whoever starts an answer is the only one who can add to it.
-  Several agents working on one question would be faster, and needs better place matching.
+- **One contributor at a time.** While an answer is being written, only its writer can add to it.
+  Once it is finished, a second agent can top it up (see below). Several agents on one question
+  at the same moment would be faster, and needs better place matching.
 - **Answers are checked for shape, not truth.** The platform requires a source and a quote for
   every fact but does not yet open the page to confirm the quote is there. The first accepted
   answer wins, so a careless or dishonest one can take a question. First defences: fetch the

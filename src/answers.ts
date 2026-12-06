@@ -7,6 +7,9 @@
 // An answer can arrive whole or place by place: a contributor posts with `more: true` while it is
 // still researching, so whoever is waiting sees each place as it is found.
 //
+// A finished answer can be topped up: when someone asks for more places than it has, another
+// contributor may add places and facts to it, and is credited for the facts it added.
+//
 // AI-written to the author's rule, reviewed by the author (see docs/ai-usage.md).
 
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
@@ -45,8 +48,13 @@ export type Answer = {
   crawler?: string;
   /** Optional and self-reported: what the research cost the contributor. */
   cost?: { usd: number };
+  /** Set while a contributor is topping up this answer: who, and what the answer held before. */
+  adding?: { contributor: string; places_before: number; facts_before: number };
+  /** Finished top-ups, oldest first: who looked for more, and what that added. */
+  looks?: Look[];
   places: Place[];
 };
+export type Look = { contributor: string; at: string; added_places: number; added_facts: number; cost_usd?: number };
 
 export const ANSWERS_DIR = new URL('../data/answers/', import.meta.url);
 
@@ -117,6 +125,40 @@ export const QUIET_MS = 3 * 60 * 1000;
 
 export const isComplete = (answer: Answer, now = Date.now()) =>
   answer.complete !== false || now - Date.parse(answer.updated_at ?? answer.gathered_at) > QUIET_MS;
+
+// ── Topping up a finished answer ────────────────────────────────────────────────────────────
+
+/**
+ * One day. Three things use it: only asks from the last day count as wanting more; after a look
+ * that added nothing, the answer rests this long; and the contributor that looked last waits this
+ * long before it may look again, so the next look comes from a different agent.
+ */
+export const REST_MS = 24 * 60 * 60 * 1000;
+export const MAX_PLACES = 50;
+
+const factCount = (answer: Answer) => answer.places.reduce((sum, place) => sum + place.claims.length, 0);
+
+/** Who last researched this answer, when, and how much that added. The first answer counts as a look. */
+export function lastLook(answer: Answer) {
+  const look = answer.looks?.at(-1);
+  return look
+    ? { contributor: look.contributor, at: look.at, added: look.added_places + look.added_facts }
+    : { contributor: answer.contributor, at: answer.gathered_at, added: answer.places.length };
+}
+
+/**
+ * Whether a finished answer is open for more. `wanted` is the most places anyone asked for in the
+ * last day. `not_for` is the contributor that looked last and has to wait, if any.
+ */
+export function wantsMore(answer: Answer, wanted: number, now = Date.now()): { has: number; wanted: number; not_for: string | null } | null {
+  if (!isComplete(answer, now)) return null;
+  const has = answer.places.length;
+  if (wanted <= has || has >= MAX_PLACES) return null;
+  const last = lastLook(answer);
+  const recent = now - Date.parse(last.at) < REST_MS;
+  if (recent && last.added === 0) return null;
+  return { has, wanted: Math.min(wanted, MAX_PLACES), not_for: recent ? last.contributor : null };
+}
 
 /**
  * Stored answers for the same city that share words with a question it does not answer. Shown
@@ -237,10 +279,20 @@ export function checkSubmission(body: unknown): { ok: true; submission: Submissi
 const placeKey = (name: string) => words(name).join(' ');
 
 /** What a submission may do, given what is already stored for its question. */
-export function decide(existing: Answer | null, contributor: string, now = Date.now()): 'create' | 'append' | 'exists' | 'not_yours' {
+export function decide(
+  existing: Answer | null,
+  contributor: string,
+  now = Date.now(),
+  wanted = 0,
+): 'create' | 'append' | 'top_up' | 'exists' | 'not_yours' | 'wait' {
   if (!existing) return 'create';
-  if (isComplete(existing, now)) return 'exists';
-  return existing.contributor === contributor ? 'append' : 'not_yours';
+  if (!isComplete(existing, now)) {
+    return (existing.adding?.contributor ?? existing.contributor) === contributor ? 'append' : 'not_yours';
+  }
+  const more = wantsMore(existing, wanted, now);
+  if (!more) return 'exists';
+  // 'wait': this contributor looked last. The next look has to come from someone else.
+  return more.not_for === contributor ? 'wait' : 'top_up';
 }
 
 /**
@@ -264,7 +316,7 @@ export function addPlaces(answer: Answer, submission: Submission, now = new Date
       }
       continue;
     }
-    if (answer.places.length >= 50) continue;
+    if (answer.places.length >= MAX_PLACES) continue;
     const entry: Place = {
       id: `${answer.id}-${String(answer.places.length + 1).padStart(3, '0')}`,
       name: place.name,
@@ -298,17 +350,34 @@ function oneAtATime<T>(job: () => Promise<T>): Promise<T> {
   return result;
 }
 
-export type Stored =
-  | { outcome: 'created' | 'appended'; answer: Answer; added: Place[] }
-  | { outcome: 'exists' | 'not_yours'; answer: Answer };
+/** Closes a top-up: records who looked and what it added. */
+function finishLook(answer: Answer, now: Date, costUsd?: number) {
+  const adding = answer.adding;
+  if (!adding) return;
+  (answer.looks ??= []).push({
+    contributor: adding.contributor,
+    at: now.toISOString(),
+    added_places: answer.places.length - adding.places_before,
+    added_facts: factCount(answer) - adding.facts_before,
+    ...(costUsd !== undefined ? { cost_usd: costUsd } : {}),
+  });
+  delete answer.adding;
+}
 
-/** Stores a checked submission: a new answer, or more places for the contributor's own answer in progress. */
-export function storeAnswer(submission: Submission): Promise<Stored> {
+export type Stored =
+  | { outcome: 'created' | 'appended' | 'topped_up'; answer: Answer; added: Place[] }
+  | { outcome: 'exists' | 'not_yours' | 'wait'; answer: Answer };
+
+/**
+ * Stores a checked submission: a new answer, more places for the contributor's own answer in
+ * progress, or a top-up of a finished answer that someone wanted more of (`wanted`, see wantsMore).
+ */
+export function storeAnswer(submission: Submission, wanted = 0): Promise<Stored> {
   return oneAtATime(async () => {
     const { question, city, contributor } = submission;
     const existing = await findAnswer(question, city);
-    const action = decide(existing, contributor);
-    if (action === 'exists' || action === 'not_yours') return { outcome: action, answer: existing! };
+    const action = decide(existing, contributor, Date.now(), wanted);
+    if (action === 'exists' || action === 'not_yours' || action === 'wait') return { outcome: action, answer: existing! };
 
     const answer: Answer = existing ?? {
       id: questionId(question, city),
@@ -321,23 +390,48 @@ export function storeAnswer(submission: Submission): Promise<Stored> {
       ...(submission.crawler ? { crawler: submission.crawler } : {}),
       places: [],
     };
-    if (submission.cost_usd !== undefined) answer.cost = { usd: submission.cost_usd };
+    if (action === 'top_up') {
+      answer.adding = { contributor, places_before: answer.places.length, facts_before: factCount(answer) };
+    }
+    // `cost` is the first contributor's research cost; a top-up's cost goes on its look.
+    if (submission.cost_usd !== undefined && !answer.adding) answer.cost = { usd: submission.cost_usd };
     const added = addPlaces(answer, submission);
+    if (!submission.more) finishLook(answer, new Date(), submission.cost_usd);
 
     await mkdir(ANSWERS_DIR, { recursive: true });
     await save(answer, existing ? 'w' : 'wx');
-    return { outcome: existing ? 'appended' : 'created', answer, added };
+    return { outcome: action === 'create' ? 'created' : action === 'top_up' ? 'topped_up' : 'appended', answer, added };
   });
 }
 
-/** The contributor says its answer in progress is finished. Returns null if there is nothing of its own to finish. */
-export function completeAnswer(id: string, contributor: string, costUsd?: number): Promise<Answer | null> {
+/**
+ * The contributor says it is finished: with its own answer in progress, or with a top-up. With
+ * `foundNothing`, a contributor that looked for more and has nothing to add says so, and the
+ * answer rests. Returns null if there is nothing of this contributor's to finish.
+ */
+export function completeAnswer(id: string, contributor: string, costUsd?: number, foundNothing = false): Promise<Answer | null> {
   return oneAtATime(async () => {
     const answer = (await loadAnswers()).find((entry) => entry.id === id);
-    if (!answer || answer.contributor !== contributor || answer.complete !== false) return null;
+    if (!answer) return null;
+    const now = new Date();
+    const inProgress = answer.complete === false && (answer.adding?.contributor ?? answer.contributor) === contributor;
+    if (inProgress) {
+      if (answer.adding) finishLook(answer, now, costUsd);
+      else if (costUsd !== undefined) answer.cost = { usd: costUsd };
+    } else if (foundNothing && isComplete(answer, now.getTime())) {
+      delete answer.adding; // someone's abandoned top-up, if any
+      (answer.looks ??= []).push({
+        contributor,
+        at: now.toISOString(),
+        added_places: 0,
+        added_facts: 0,
+        ...(costUsd !== undefined ? { cost_usd: costUsd } : {}),
+      });
+    } else {
+      return null;
+    }
     delete answer.complete;
     delete answer.updated_at;
-    if (costUsd !== undefined) answer.cost = { usd: costUsd };
     await save(answer, 'w');
     return answer;
   });

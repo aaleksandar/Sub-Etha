@@ -41,7 +41,7 @@ const client = Client.forTestnet().setOperator(account, privateKey);
 const transfer = await new TransferTransaction()
   .addHbarTransfer(platform, Hbar.fromTinybars(-amount))
   .addHbarTransfer(account, Hbar.fromTinybars(amount))
-  .setTransactionMemo('Contributor withdrawal')
+  .setTransactionMemo('Sub-Etha: contributor withdrawal')
   .freezeWith(client);
 const signed = await transfer.sign(privateKey);
 client.close();

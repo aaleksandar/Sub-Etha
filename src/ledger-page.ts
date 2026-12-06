@@ -20,6 +20,7 @@ export async function books(platform: string, treasury?: string) {
     {
       account: string;
       answers_researched: number;
+      top_ups: number;
       research_cost_usd: number;
       facts_served: number;
       earned_tinybars: number;
@@ -33,6 +34,7 @@ export async function books(platform: string, treasury?: string) {
       contributors.set(account, {
         account,
         answers_researched: 0,
+        top_ups: 0,
         research_cost_usd: 0,
         facts_served: 0,
         earned_tinybars: 0,
@@ -60,6 +62,12 @@ export async function books(platform: string, treasury?: string) {
     const entry = contributor(answer.contributor);
     entry.answers_researched += 1;
     entry.research_cost_usd = Number((entry.research_cost_usd + (answer.cost?.usd ?? 0)).toFixed(4));
+    // Top-ups: another contributor looked for more places for this answer.
+    for (const look of answer.looks ?? []) {
+      const other = contributor(look.contributor);
+      other.top_ups += 1;
+      other.research_cost_usd = Number((other.research_cost_usd + (look.cost_usd ?? 0)).toFixed(4));
+    }
   }
 
   return {
@@ -165,7 +173,7 @@ export async function ledgerPage(platform: string, treasury?: string): Promise<s
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ledger</title>
+<title>Ledger · Sub-Etha</title>
 <style>
   :root { color-scheme: light dark; --line: #8884; --in: #1a7f4b; --out: #b3541e; }
   body { font: 15px/1.5 system-ui, sans-serif; max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
@@ -189,6 +197,7 @@ export async function ledgerPage(platform: string, treasury?: string): Promise<s
 </head>
 <body>
 <h1>Ledger</h1>
+<p class="muted"><a href="/">Sub-Etha</a>, a Hypermaps market</p>
 <p>Place answers are free and come from contributor agents. The demand report is sold over x402. ${data.contributor_share_percent}% of every sale is
 credited to the contributors whose facts were served; they withdraw when they choose and pay the network fee
 themselves. Platform account ${accountLink(platform)} on Hedera testnet.</p>
@@ -205,18 +214,18 @@ themselves. Platform account ${accountLink(platform)} on Hedera testnet.</p>
 
 <h2>Contributors</h2>
 <div class="scroll"><table>
-  <tr><th>Account</th><th class="num">Questions answered</th><th class="num">Research cost</th>
+  <tr><th>Account</th><th class="num">Questions answered</th><th class="num">Top-ups</th><th class="num">Research cost</th>
       <th class="num">Facts served</th><th class="num">Earned</th><th class="num">Withdrawn</th>
       <th class="num">Available</th></tr>
   ${
     data.contributors
       .map(
-        (c) => `<tr><td>${accountLink(c.account)}</td><td class="num">${c.answers_researched}</td>
+        (c) => `<tr><td>${accountLink(c.account)}</td><td class="num">${c.answers_researched}</td><td class="num">${c.top_ups}</td>
         <td class="num">$${c.research_cost_usd.toFixed(2)}</td><td class="num">${c.facts_served}</td>
         <td class="num">${hbar(c.earned_tinybars)}</td><td class="num">${hbar(c.withdrawn_tinybars)}</td>
         <td class="num in">${hbar(c.available_tinybars)}</td></tr>`,
       )
-      .join('') || '<tr><td colspan="7" class="muted">No contributors yet.</td></tr>'
+      .join('') || '<tr><td colspan="8" class="muted">No contributors yet.</td></tr>'
   }
 </table></div>
 
