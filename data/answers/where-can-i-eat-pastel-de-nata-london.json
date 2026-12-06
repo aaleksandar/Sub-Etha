@@ -1,0 +1,198 @@
+{
+  "id": "where-can-i-eat-pastel-de-nata-london",
+  "question": "where can I eat pastel de nata",
+  "city": "London",
+  "kind": "bakery",
+  "criteria": [
+    "pastel_de_nata"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T07:40:56.374Z",
+  "cost": {
+    "model": "claude-opus-5-5",
+    "input_tokens": 147244,
+    "output_tokens": 6008,
+    "web_searches": 18,
+    "seconds": 63,
+    "usd": 0.8891
+  },
+  "places": [
+    {
+      "id": "where-can-i-eat-pastel-de-nata-london-001",
+      "name": "Lisboa Patisserie",
+      "address": "57 Golborne Road, London W10 5NR",
+      "area": "North Kensington / Notting Hill",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "pastel_de_nata",
+          "value": "yes: the bakery is best known for its pastel de nata",
+          "source_url": "https://en.wikipedia.org/wiki/Lisboa_Patisserie",
+          "quote": "It is particularly known for its pastel de nata cakes.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "pastel_de_nata",
+          "value": "yes: described as London's best pastel de nata",
+          "source_url": "https://www.corner.inc/place/13212",
+          "quote": "Lively Portuguese cafe serving London's best pastel de nata",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "where-can-i-eat-pastel-de-nata-london-002",
+      "name": "Funchal Bakery",
+      "address": "144 Stockwell Road, London SW9 9TQ",
+      "area": "Stockwell / Brixton",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "pastel_de_nata",
+          "value": "yes: called one of the city's best pastéis de nata",
+          "source_url": "https://www.theinfatuation.com/london/reviews/funchal-bakery",
+          "quote": "tuck into one of the city’s best pastéis de nata, which is crispy, creamy, sweet, and not too eggy",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "pastel_de_nata",
+          "value": "yes",
+          "source_url": "https://thatsup.co.uk/london/delicatessen/funchal-bakery",
+          "quote": "You can also buy tasty treats to enjoy straight away like pastel de nata, sandwiches, and mini pizzas.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "where-can-i-eat-pastel-de-nata-london-003",
+      "name": "Santa Nata Covent Garden",
+      "address": "A20, The Market, Covent Garden, London",
+      "area": "Covent Garden",
+      "website": "https://santanata.com/",
+      "claims": [
+        {
+          "attribute": "pastel_de_nata",
+          "value": "yes: specialist shop serving only handmade pastéis de nata",
+          "source_url": "https://santanata.slerp.com/order",
+          "quote": "Indulge in authentic Artisan Pastel de Nata from Santa Nata.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "pastel_de_nata",
+          "value": "yes: pastel de nata cafés in Covent Garden (older addresses given as 17 Russell Street and 7 New Row)",
+          "source_url": "https://secretldn.com/santa-nata-covent-garden/",
+          "quote": "Find Santa Nata at 17 Russell Street, Covent Garden, WC2B 5HP or 7 New Row, Seven Dials, WC2N 4LH",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "where-can-i-eat-pastel-de-nata-london-004",
+      "name": "Santa Nata Borough Yards",
+      "address": "19 Dirty Lane, London SE1 9PA",
+      "area": "Borough / London Bridge",
+      "website": "https://santanata.com/",
+      "claims": [
+        {
+          "attribute": "pastel_de_nata",
+          "value": "yes: pastel de nata specialist",
+          "source_url": "https://homegirllondon.com/artisan-pastel-de-nata-at-santa-nata-borough-yards-london/",
+          "quote": "Santa Nata, the Pastel de Natas specialist, opened up in Borough Yards, London SE1.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "where-can-i-eat-pastel-de-nata-london-005",
+      "name": "Bar Douro",
+      "address": "Arch 35B, Flat Iron Square, Union Street, London SE1 1TD",
+      "area": "Southwark / London Bridge",
+      "website": "https://bardouro.co.uk/",
+      "claims": [
+        {
+          "attribute": "pastel_de_nata",
+          "value": "yes: served as a dessert, Lisbon-style with cinnamon",
+          "source_url": "https://bardouro.co.uk/articles/the-best-pastel-de-nata-in-london",
+          "quote": "Our Pastel de Nata offers the authentic flavours of Lisbon, buttery pastry, silky custard, and a touch of cinnamon warmth",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "where-can-i-eat-pastel-de-nata-london-006",
+      "name": "Café de Nata Soho",
+      "address": "25 Old Compton Street, London W1D 5JN",
+      "area": "Soho",
+      "website": "https://www.cafedenata.com",
+      "claims": [
+        {
+          "attribute": "pastel_de_nata",
+          "value": "yes: café-bakery dedicated to pastel de nata (source is a company directory)",
+          "source_url": "https://www.zoominfo.com/c/cafe%CC%81-de-nata/401266185",
+          "quote": "Café de Nata, established in 2016, is the UK’s first café-bakery dedicated to the authentic Portuguese pastry, Pastel de Nata",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "where-can-i-eat-pastel-de-nata-london-007",
+      "name": "Café de Nata Queensway",
+      "address": "60 Queensway, London W2 3RL",
+      "area": "Bayswater",
+      "website": "https://www.cafedenata.com",
+      "claims": [
+        {
+          "attribute": "pastel_de_nata",
+          "value": "yes: specialises in pastel de nata",
+          "source_url": "https://thatsup.co.uk/london/cafe/cafe-de-nata-queensway",
+          "quote": "The Café de Nata group specialises in pastel de nata, an extremely popular Portuguese egg custard tart, and freshly ground coffee",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "where-can-i-eat-pastel-de-nata-london-008",
+      "name": "Café de Nata Hammersmith",
+      "address": "Broadway Shopping Centre, Hammersmith, London W6 9YD",
+      "area": "Hammersmith",
+      "website": "https://www.cafedenata.com",
+      "claims": [
+        {
+          "attribute": "pastel_de_nata",
+          "value": "yes: specialises in pastel de nata",
+          "source_url": "https://thatsup.co.uk/london/bakery/cafe-de-nata-hammersmith/",
+          "quote": "The Café de Nata bakeries specialise in pastel de nata, an extremely popular Portuguese egg custard tart.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "where-can-i-eat-pastel-de-nata-london-009",
+      "name": "Café de Nata Camden Town",
+      "address": "209 Chalk Farm Road, London NW1 8AG",
+      "area": "Camden Town",
+      "website": "https://www.cafedenata.com",
+      "claims": [
+        {
+          "attribute": "pastel_de_nata",
+          "value": "yes",
+          "source_url": "https://thatsup.co.uk/london/bakery/cafe-de-nata-camden-town",
+          "quote": "At Café de Nata, you can get a traditional Portuguese egg custard tart called pastel de nata.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ]
+}

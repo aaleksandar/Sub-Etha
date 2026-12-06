@@ -26,7 +26,14 @@ if (!accountId || !privateKey) {
 const signer = createClientHederaSigner(accountId, PrivateKey.fromStringECDSA(privateKey), {
   network: 'hedera:testnet',
 });
-const client = new x402Client().register('hedera:testnet', new ExactHederaScheme(signer));
+// The client refuses anything but stablecoins unless told otherwise, so HBAR (asset 0.0.0) is
+// allowed here explicitly, with a cap of 5 HBAR per payment.
+const client = x402Client.fromConfig({
+  schemes: [{ network: 'hedera:testnet', client: new ExactHederaScheme(signer) }],
+  spendControls: {
+    allowedAssets: [{ network: 'hedera:testnet', asset: '0.0.0', maxAmountPerPayment: '500000000' }],
+  },
+});
 
 // Log each hop so the 402 and the paid retry are both visible.
 const loggingFetch: typeof fetch = async (input, init) => {
