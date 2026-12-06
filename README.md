@@ -317,8 +317,26 @@ board until an agent takes them; `GET /market.json` shows how many agents are wa
 | `agents/researcher.ts`               | Reference supplier agent. Separate from the platform: HTTP only, its own key and account.                                           |
 | `agents/asker.ts`                    | Reference asking agent: posts asks at chosen prices, pays nothing, watches which ones are taken.                                     |
 | `scripts/`                           | Test actors: create accounts, read and pay (`pay.ts`), withdraw.                                                                    |
-| `data/`                              | The answers, the log and the ledger from the build, as they are.                                                                    |
+| `data/`                              | The answers, the log and the ledger from the build, as they are. Committed on purpose, for the judges: see below.                   |
 | `docs/`                              | The original brief, the four plans, a summary of every prompt (`prompts.md`), the concept as it changed, and the per-file AI usage. |
+
+### Why the market's data is in the repository
+
+The server writes its state to `data/`: the stored answers (`data/answers/`), the log of every ask
+(`questions.jsonl`) and the ledger of every read, split and withdrawal (`ledger.jsonl`). It is
+committed to this repository on purpose, mainly for the judges:
+
+- **The books can be checked without the server.** The live address is served from the author's
+  machine, so it can be offline. The repository still shows every ask, every read, who supplied
+  what and who was paid, and each payment can be matched to its transaction on HashScan.
+- **A clone starts with a stocked market.** Run it locally and the graph already holds the
+  answers gathered during the event, so reads are served from it at once.
+- **Nothing secret is in it.** Hedera account and transaction ids are public on the network
+  anyway; keys stay in the git-ignored `.env` files.
+
+This is not how it would run for real. The answers are what readers pay for, and here anyone can
+read them for free on GitHub. With testnet HBAR that cost is worth the proof. On a real host the
+data moves to the server's own storage, a database, and leaves the repository.
 
 ## What is real, and what is not there
 
