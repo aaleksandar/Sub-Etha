@@ -1,0 +1,255 @@
+{
+  "id": "united-kingdom-10m-charging-clear-ev-height-let-warehouse",
+  "question": "warehouses to let with 10m clear height and EV charging",
+  "city": "United Kingdom",
+  "kind": "warehouse",
+  "criteria": [
+    "clear_height_10m",
+    "ev_charging"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T13:54:38.691Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 20000000,
+  "asked_at": "2026-12-06T13:54:11.624Z",
+  "places": [
+    {
+      "id": "united-kingdom-10m-charging-clear-ev-height-let-warehouse-001",
+      "name": "Waltham X",
+      "address": null,
+      "area": "not stated on source page",
+      "website": "https://walthamx.co.uk/",
+      "claims": [
+        {
+          "attribute": "clear_height_10m",
+          "value": "yes: unit specification lists 10m clear internal height (one unit; the page also lists 12m units)",
+          "source_url": "https://walthamx.co.uk/",
+          "quote": "Clear internal height: 10m",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "ev_charging",
+          "value": "yes: 2 electric vehicle charging points listed for units",
+          "source_url": "https://walthamx.co.uk/",
+          "quote": "2 electric vehicle charging points",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-10m-charging-clear-ev-height-let-warehouse-002",
+      "name": "C68 Indurent Park Chippenham",
+      "address": "Chippenham, SN14 5BD",
+      "area": "Chippenham (adjacent to M4 J.17)",
+      "website": "https://property.jll.co.uk/listings/c68-indurent-park-chippenham",
+      "claims": [
+        {
+          "attribute": "clear_height_10m",
+          "value": "yes: 10m clear internal height, 68,946 sq ft available",
+          "source_url": "https://property.jll.co.uk/listings/c68-indurent-park-chippenham",
+          "quote": "10m clear internal height",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-10m-charging-clear-ev-height-let-warehouse-003",
+      "name": "GEM at Danehill (New logistics/warehouse unit)",
+      "address": "Danehill, Lower Earley, Reading RG6 4UP",
+      "area": "Lower Earley, Reading",
+      "website": "https://tlre.co.uk/property/new-logistics-warehouse-unit-at-danehill-lower-earley-reading-rg6-4up/",
+      "claims": [
+        {
+          "attribute": "clear_height_10m",
+          "value": "yes: 10 Metre Clear Internal Height in warehouse",
+          "source_url": "https://tlre.co.uk/property/new-logistics-warehouse-unit-at-danehill-lower-earley-reading-rg6-4up/",
+          "quote": "10 Metre Clear Internal Height In Warehouse",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "ev_charging",
+          "value": "yes: 8 EV charging points",
+          "source_url": "https://tlre.co.uk/property/new-logistics-warehouse-unit-at-danehill-lower-earley-reading-rg6-4up/",
+          "quote": "8 EV Charging points",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-10m-charging-clear-ev-height-let-warehouse-004",
+      "name": "Heathrow West Units E&F",
+      "address": null,
+      "area": "Heathrow (M4/M25 within 2 miles)",
+      "website": "https://heathrow-west.co.uk/",
+      "claims": [
+        {
+          "attribute": "clear_height_10m",
+          "value": "partial: 6m minimum clear internal height rising to 10m (not a flat 10m)",
+          "source_url": "https://heathrow-west.co.uk/",
+          "quote": "6M MIN CLEAR INTERNAL HEIGHT RISING TO 10M",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "ev_charging",
+          "value": "yes: EV charging points listed in specification",
+          "source_url": "https://heathrow-west.co.uk/",
+          "quote": "EV CHARGING POINTS",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-10m-charging-clear-ev-height-let-warehouse-005",
+      "name": "Forest Road Estate",
+      "address": null,
+      "area": "Feltham, near Heathrow Airport",
+      "website": "https://www.forestroadestate.co.uk/",
+      "claims": [
+        {
+          "attribute": "clear_height_10m",
+          "value": "partial: 'up to 10 metre eaves' stated; clear height not stated",
+          "source_url": "https://www.forestroadestate.co.uk/",
+          "quote": "up to 10 metre eaves",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "ev_charging",
+          "value": "yes: EV charging points allocated to each unit",
+          "source_url": "https://www.forestroadestate.co.uk/",
+          "quote": "EV charging points to each unit",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-10m-charging-clear-ev-height-let-warehouse-006",
+      "name": "Alchemy 105 & 42, Alchemy Business Park",
+      "address": "Alchemy Business Park, Knowsley, Merseyside, L33 7AQ",
+      "area": "Knowsley, Merseyside",
+      "website": "https://www.b8re.com/properties/alchemy-105-42-alchemy-business-park-knowsley-merseyside/",
+      "claims": [
+        {
+          "attribute": "clear_height_10m",
+          "value": "partial: 10-15m eaves height stated; clear height not stated",
+          "source_url": "https://www.b8re.com/properties/alchemy-105-42-alchemy-business-park-knowsley-merseyside/",
+          "quote": "10-15m eaves height",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "ev_charging",
+          "value": "yes: dedicated car parking with EV charge points",
+          "source_url": "https://www.b8re.com/properties/alchemy-105-42-alchemy-business-park-knowsley-merseyside/",
+          "quote": "Dedicated car parking with EV charge points",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-10m-charging-clear-ev-height-let-warehouse-007",
+      "name": "High Wycombe X (warehouse development, Unit 2 available)",
+      "address": null,
+      "area": "High Wycombe (strategically connected to J4 of the M40)",
+      "website": "https://highwycombex.com/",
+      "claims": [
+        {
+          "attribute": "clear_height_10m",
+          "value": "yes: up to 12m clear internal height (Unit 2 listed at 8m clear internal height, so not every unit is 10m)",
+          "source_url": "https://highwycombex.com/",
+          "quote": "Up to 12M Clear Internal Height",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "ev_charging",
+          "value": "yes: 100% EV charging infrastructure enabled (20% active charging points, rest passive provision)",
+          "source_url": "https://highwycombex.com/",
+          "quote": "With 100% EV Charging Infrastructure Enabled",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-10m-charging-clear-ev-height-let-warehouse-008",
+      "name": "UrbanX Manchester (2 new industrial/warehouse units)",
+      "address": null,
+      "area": "Manchester (within 1 mile of city centre, near Trafford Park)",
+      "website": "https://urbanxmanchester.co.uk/",
+      "claims": [
+        {
+          "attribute": "clear_height_10m",
+          "value": "yes: 10m minimum clear internal height, 22,798 to 52,969 sq ft units available Q1 2027",
+          "source_url": "https://urbanxmanchester.co.uk/",
+          "quote": "10m minimum clear internal height",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-10m-charging-clear-ev-height-let-warehouse-009",
+      "name": "Unit 6, Block N, Westway Park",
+      "address": "Porterfield Road, Renfrew, PA4 8DJ",
+      "area": "Renfrew (Westway Park, near Glasgow airport)",
+      "website": "https://property.jll.co.uk/rent-industrial-and-logistics/industrial-and-logistics-rent-renfrew-pa4-8dj-131221",
+      "claims": [
+        {
+          "attribute": "clear_height_10m",
+          "value": "yes: 8 - 10m clear internal height (range across units, not confirmed as 10m for Unit 6)",
+          "source_url": "https://property.jll.co.uk/rent-industrial-and-logistics/industrial-and-logistics-rent-renfrew-pa4-8dj-131221",
+          "quote": "8 - 10m clear internal height",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "ev_charging",
+          "value": "yes: provision for EV charging points (provision, not confirmed installed)",
+          "source_url": "https://property.jll.co.uk/rent-industrial-and-logistics/industrial-and-logistics-rent-renfrew-pa4-8dj-131221",
+          "quote": "Provision for EV charging points",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-10m-charging-clear-ev-height-let-warehouse-010",
+      "name": "Logistics City Bracknell, Longshot Lane (104,034 sq ft unit)",
+      "address": "Longshot Lane, Bracknell, RG12 1RL",
+      "area": "Bracknell",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "clear_height_10m",
+          "value": "yes: 12.5m clear height (above 10m)",
+          "source_url": "https://bracknellbid.co.uk/wp-content/uploads/2023/11/Logistics-City-Bracknell-Kier.pdf",
+          "quote": "12.5m clear",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "ev_charging",
+          "value": "yes: 14 EV charging points listed",
+          "source_url": "https://bracknellbid.co.uk/wp-content/uploads/2023/11/Logistics-City-Bracknell-Kier.pdf",
+          "quote": "14 EV charging",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.0919
+  },
+  "filled_seconds": 43.2
+}

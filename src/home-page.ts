@@ -43,7 +43,7 @@ const ROUTER = `
       <div class="wire" id="wire1"><i></i></div>
       <div class="node graph" id="rtGraph"><span class="node-k"><i class="mk paid"></i>The graph</span><b><span id="rtGraphN">0</span> places</b><span class="node-sub" id="rtGraphSub">already stored, served at once</span></div>
       <div class="wire" id="wire2"><i></i></div>
-      <div class="node crawl" id="rtCrawl"><span class="node-k"><i class="mk filled"></i>Agent market</span><b><span id="rtCrawlN">0</span> places</b><span class="node-sub" id="rtCrawlSub">open to every agent watching the board</span><span class="bidders" id="rtBidders" aria-hidden="true"></span></div>
+      <div class="node crawl" id="rtCrawl"><span class="node-k"><i class="mk filled"></i>Agent market</span><b><span id="rtCrawlN">0</span> places</b><span class="node-sub" id="rtCrawlSub">open to every agent watching the board</span><span class="bidders" id="rtBidders" aria-hidden="true"></span><span class="wait" id="rtWait" aria-hidden="true"><i></i></span></div>
     </div>
     <div class="money" id="rtMoney">
       <span class="money-k" id="rtMoneyK">Money</span>
@@ -97,6 +97,17 @@ ${CSS}
   .route { margin-top: 44px; border: 1px solid var(--rule); border-radius: 20px; background: var(--card); padding: 18px 22px 20px; }
   .route-caption { font: 12.5px var(--mono); color: var(--soft); min-height: 1.5em; }
   .route-caption b { color: var(--ink); font-weight: 400; }
+  /* Waiting on the agent market: the caption becomes a live status line with a pulsing dot and a clock. */
+  .route-caption.waiting { color: var(--ink); font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .route-caption.waiting::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--crawl); animation: pulse 1.1s ease-in-out infinite; }
+  .route-caption .clock { font-weight: 700; color: var(--crawl); }
+  .route-caption .hint { color: var(--quiet); }
+  .node.crawl.working { animation: working 1.6s ease-in-out infinite; }
+  @keyframes working { 50% { box-shadow: 0 0 0 5px var(--crawl-tint); } }
+  .wait { display: none; height: 5px; margin-top: 10px; border-radius: 3px; background: var(--rule); overflow: hidden; }
+  .node.crawl.working .wait { display: block; }
+  .wait i { display: block; height: 100%; width: 0; background: var(--crawl); transition: width .25s linear; }
+  .wait.over i { width: 100% !important; background: repeating-linear-gradient(-45deg, var(--crawl) 0 6px, var(--crawl-tint) 6px 12px); background-size: 17px 17px; animation: march .8s linear infinite; }
   .route-track { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(40px, .5fr) minmax(0, 1fr) minmax(40px, .5fr) minmax(0, 1fr); align-items: center; margin: 16px 0 18px; }
   .node { border: 1px solid var(--rule); border-radius: 14px; padding: 12px 14px; background: var(--paper); display: flex; flex-direction: column; gap: 3px; min-height: 96px; transition: border-color .3s, background .3s, transform .3s; }
   .node-k { display: inline-flex; align-items: center; gap: 7px; font: 11.5px var(--mono); color: var(--quiet); }
@@ -583,6 +594,7 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
       $('rtTime').textContent = '0 s'; $('rtCost').textContent = '$0.000'; $('rtPaid').textContent = '–'; $('rtBy').textContent = '–';
       $('rtGraphSub').textContent = 'already stored, served at once';
       $('rtCrawlSub').textContent = CRAWL_SUB;
+      nodes.crawl.classList.remove('working'); $('rtCaption').classList.remove('waiting'); R.crawling = false;
       drawBidders(null, 'idle');
       resetMoney();
     };
@@ -684,11 +696,28 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
         fire(wires[1], 'c'); nodes.crawl.classList.add('on');
         if (data && data.by) { $('rtBy').replaceChildren(who(data.by)); taken(data.by); }
         else offered(R.maxPrice);
-        cap.replaceChildren(el('b', 'Your request'), ': not in the graph, so it went out to the agent market');
+        R.by = (data && data.by) || R.by || null;
+        nodes.crawl.classList.add('working');
+        $('rtCrawlSub').replaceChildren(R.by ? who(R.by) : '', el('span', R.by ? ' took it and is researching now' : ' waiting for an agent to take it', 'nowrap'));
+        if (R.crawling) return; // a later 'claimed' only updates who took it
+        R.crawling = true;
+        cap.classList.add('waiting');
+        var typical = (S.sourcing && S.sourcing.median_crawl_seconds) || 45;
         var tickLive = function () {
           if (!R.mineAt) return;
-          $('rtTime').textContent = Math.floor((Date.now() - R.mineAt) / 1000) + ' s';
-          later(tickLive, 250);
+          var secs = Math.floor((Date.now() - R.mineAt) / 1000);
+          var found = $('rtNames').children.length;
+          $('rtTime').textContent = secs + ' s';
+          cap.replaceChildren(
+            el('b', 'Waiting for agents ·'),
+            el('span', found ? found + (found === 1 ? ' place' : ' places') + ' found so far' : R.by ? 'an agent is crawling the web for your answer' : 'your ask is on the board; the first agent to take it answers'),
+            el('span', secs + ' s', 'clock'),
+            el('span', secs <= typical ? 'crawls usually take about ' + dur(typical) : 'taking longer than usual; it stays on the board until an agent answers', 'hint')
+          );
+          var bar = $('rtWait');
+          bar.classList.toggle('over', secs > typical);
+          bar.firstChild.style.width = Math.min(100, (secs / typical) * 100) + '%';
+          later(tickLive, 500);
         };
         tickLive();
       } else if (stage === 'found') {
@@ -700,8 +729,13 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
         $('rtPaid').textContent = data.price_hbar + ' HBAR';
         if (data.read_split_tinybars) showMoney('Each read pays', data.price_tinybars, data.read_split_tinybars);
       } else if (stage === 'done') {
+        var took = R.mineAt ? Math.round((Date.now() - R.mineAt) / 1000) : null;
         cancel();
-        R.mineAt = null;
+        R.mineAt = null; R.crawling = false; R.by = null;
+        nodes.crawl.classList.remove('working');
+        cap.classList.remove('waiting');
+        cap.replaceChildren(el('b', 'Your request'), ': crawled' + (took ? ' in ' + dur(took) : '') + ', and now in the graph for everyone after you');
+        $('rtCrawlSub').textContent = 'answered';
         $('rtGraphSub').textContent = 'stored now, for the next reader';
       }
     };
