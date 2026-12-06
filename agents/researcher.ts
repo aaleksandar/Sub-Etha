@@ -54,7 +54,12 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 async function api(path: string, body?: unknown): Promise<{ status: number; data: Json }> {
   const response = await fetch(`${PLATFORM}${path}`, {
     method: body === undefined ? 'GET' : 'POST',
-    headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+    // The account in the user agent: the platform counts agents watching by address and user agent,
+    // so two agents on one machine count as two.
+    headers: {
+      'user-agent': `sub-etha-researcher/${ACCOUNT || 'no-account'}`,
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   return { status: response.status, data: (await response.json()) as Json };
