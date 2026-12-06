@@ -128,6 +128,10 @@ ${CSS}
   @keyframes packet { 0% { left: 0; opacity: 1; } 100% { left: calc(100% - 10px); opacity: 1; } }
   @keyframes march { to { background-position: 20px 0; } }
   .nowrap { white-space: nowrap; }
+  .asked { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--rule); }
+  .asked-k { font: 11.5px var(--mono); color: var(--quiet); }
+  .asked b { font: 400 24px/1.15 var(--serif); letter-spacing: -0.01em; color: var(--ink); }
+  .asked-where { font-size: 13.5px; color: var(--soft); }
   .bidders { display: flex; align-items: center; margin-top: 8px; min-height: 18px; }
   .bidders i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--paper); margin-left: -4px; opacity: .5; transition: opacity .3s, transform .3s, box-shadow .3s; }
   .bidders i:first-child { margin-left: 0; }
@@ -1000,8 +1004,15 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
   function remember() { try { mine ? sessionStorage.setItem('sub-etha:ask', JSON.stringify(mine)) : sessionStorage.removeItem('sub-etha:ask'); } catch (error) {} }
 
   var drawnKey = null, drawnNames = 0;
+  // The question the card answers, so a result never stands without what was asked.
+  var asked = null;
   function card(kind, state, parts) {
     var box = el('div', null, 'mine ' + kind);
+    if (asked) {
+      var q = el('div', null, 'asked');
+      q.append(el('span', 'You asked', 'asked-k'), el('b', asked.question), el('span', asked.city + (asked.maxPrice ? ' · up to ' + asked.maxPrice + ' HBAR' : ''), 'asked-where'));
+      box.append(q);
+    }
     var head = el('div', null, 'state');
     head.append(el('i', null, 'dot'));
     state.forEach(function (part) { head.append(typeof part === 'string' ? el('span', part) : part); });
@@ -1017,6 +1028,7 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
     return list;
   }
   function drawMine() {
+    if (mine) asked = { question: mine.question, city: mine.city, maxPrice: mine.maxPrice };
     if (!mine) return;
     remember();
     var key = mine.id + '|' + mine.state + '|' + (mine.by || '');
@@ -1098,6 +1110,7 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
     card(kind || 'graph', state, parts);
   }
   function quote(question, city, justCrawled) {
+    if (!asked || asked.question !== question || asked.city !== city) asked = { question: question, city: city };
     fetch('/quote?q=' + encodeURIComponent(question) + '&city=' + encodeURIComponent(city), { headers: { Accept: 'application/json' } })
       .then(function (response) { return response.json(); })
       .then(function (body) {
@@ -1116,6 +1129,7 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
     var button = form.querySelector('.post');
     button.disabled = true;
     mine = null; remember();
+    asked = { question: q, city: city, maxPrice: maxPrice };
     hero.mine('sent', { question: q, city: city, maxPrice: maxPrice });
     var url = '/places?hold=0&limit=5&q=' + encodeURIComponent(q) + '&city=' + encodeURIComponent(city) + '&max_price=' + encodeURIComponent(maxPrice);
     fetch(url, { headers: { Accept: 'application/json' } })
