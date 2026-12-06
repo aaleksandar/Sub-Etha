@@ -59,6 +59,7 @@ import {
   liveAsks,
   paidReads,
   parseRead,
+  agentsShare,
   requests,
   researchSeconds,
   sourcing,
@@ -354,6 +355,14 @@ function quoteOf(answer: Answer) {
     crawler: answer.crawler ?? null,
     research_usd: answer.cost?.usd ?? null,
     research_seconds: researchSeconds(answer),
+    // Where the money of one full read goes: the agents' share by facts; the platform keeps the rest.
+    read_split_tinybars: agentsShare(
+      price,
+      answer.places.reduce<Record<string, number>>((facts, place) => {
+        for (const claim of place.claims) facts[claim.contributor] = (facts[claim.contributor] ?? 0) + 1;
+        return facts;
+      }, {}),
+    ),
     sample: sample
       ? { name: sample.name, area: sample.area, fact: sample.claims[0]?.value ?? null, source_url: sample.claims[0]?.source_url ?? null }
       : null,

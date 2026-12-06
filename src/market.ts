@@ -8,7 +8,7 @@
 // AI-written to the author's rules (see docs/ai-usage.md).
 
 import { priceOf, questionId, questionKey, type Answer } from './answers.ts';
-import { CONTRIBUTOR_SHARE_PERCENT } from './payout.ts';
+import { CONTRIBUTOR_SHARE_PERCENT, splitPool } from './payout.ts';
 import type { LedgerRow, QuestionRow, SaleRow } from './store.ts';
 
 /** One line on the tape. */
@@ -295,7 +295,24 @@ export type Request = {
   price_tinybars: number;
   by: string | null;
   crawler: string | null;
+  /**
+   * Where the money of one read goes, in tinybars: the agents' 80%, split by whose facts were in
+   * it. read: what this read actually paid. fill, top_up: what each full read of the answer pays.
+   * The platform keeps the rest of price_tinybars.
+   */
+  paid_to: Record<string, number>;
 };
+
+/** Facts per contributor in an answer: how a full read of it is split. */
+const factsOf = (answer: Answer) => {
+  const facts: Record<string, number> = {};
+  for (const place of answer.places) for (const claim of place.claims) facts[claim.contributor] = (facts[claim.contributor] ?? 0) + 1;
+  return facts;
+};
+
+/** The agents' part of a read at this price, split by facts. */
+export const agentsShare = (priceTinybars: number, facts: Record<string, number>) =>
+  splitPool(Math.floor((priceTinybars * CONTRIBUTOR_SHARE_PERCENT) / 100), facts);
 
 /** How long the first crawl of an answer took: the reader's wait, or else what the agent reported. */
 export const researchSeconds = (answer: Answer): number | null => {
@@ -325,6 +342,7 @@ export function requests(rows: QuestionRow[], answers: Answer[]): Request[] {
       price_tinybars: row.price_tinybars ?? 0,
       by: answer?.contributor ?? null,
       crawler: null,
+      paid_to: agentsShare(row.price_tinybars ?? 0, row.contributors),
     });
   }
   for (const answer of answers) {
@@ -349,6 +367,7 @@ export function requests(rows: QuestionRow[], answers: Answer[]): Request[] {
       price_tinybars: priceOf(answer),
       by: answer.contributor,
       crawler: answer.crawler ?? null,
+      paid_to: agentsShare(priceOf(answer), factsOf(answer)),
     });
     let held = first;
     for (const look of looks) {
@@ -365,6 +384,7 @@ export function requests(rows: QuestionRow[], answers: Answer[]): Request[] {
         price_tinybars: priceOf(answer),
         by: look.contributor,
         crawler: null,
+        paid_to: agentsShare(priceOf(answer), factsOf(answer)),
       });
       held += look.added_places;
     }

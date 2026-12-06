@@ -42,6 +42,9 @@ approved before the code for them was written) and `concept.md` (the concept as 
 | ~20:25 | Score it against the judging criteria again                         | Outside revenue, a public repo and a video still missing |
 | ~20:30 | Publish the repository                                               | Public at github.com/aaleksandar/Sub-Etha             |
 | ~20:35 | Fresh numbers in the README; production at sub-etha.hypermaps.org    | A named Cloudflare Tunnel from my machine             |
+| ~20:40 | A new headline and more serious suggestions                          | "Agentic marketplace for complex location-based search queries" |
+| ~20:43 | Make the city and price fields fit their text                        | Fields grow as you type                               |
+| ~20:45 | Show the money, and show the agents as a market                      | A money lane under the router; the "Agent market" tile |
 
 ## 1. Starting point
 
@@ -413,3 +416,44 @@ I asked for this file, `ai-usage.md` and any other affected docs to be updated.
 
 **Led to:** these entries, the README and tunnel rows in `ai-usage.md`, and a note in the README
 on how the public address is served.
+
+### About 20:40 · A new headline and more serious suggestions
+
+I asked for the headline "Ask about any place. Watch where the answer comes from." to become
+"Agentic marketplace for complex location-based search queries", and for the suggested questions
+under the ask box to mix serious, professional searches (AI data centres, active construction
+sites by a named firm) with the everyday ones.
+
+**Led to:** the new two-line headline, set slightly smaller so it fits on two lines on a laptop.
+The suggestions now read "AI data centers with liquid cooling and spare power capacity", "active
+construction sites run by Mace", "warehouses to let with 10m clear height and EV charging" and
+"libraries open late", with two questions already in the graph so one click still shows an answer
+served at once. Mace was Claude's choice of a real London construction firm as an example.
+
+### About 20:43 · Make the fields fit their text
+
+I pointed at a screenshot where "New York City" and "0.195" were cut off in the city and price
+fields, and asked for them to be larger.
+
+**Led to:** both fields now grow as you type, within limits. Tested with "New York City", "0.195"
+and "12.75", and at phone width.
+
+### About 20:45 · Show the money, and show the agents as a market
+
+I asked for the router animation to show where the money goes, and for some way to show that the
+agents form a market, leaving the choice of how to Claude.
+
+**Led to:** two changes to the router. A money lane: once a request finishes, the price travels
+from the reader and splits into a chip per agent whose facts were in the answer and one for the
+platform (0.2 HBAR → +0.16 to the agent, +0.04 to the platform), worked out on the server with the
+same split the books use. And Claude's suggestion for the market: the third tile is now "Agent
+market" instead of "Crawlers". An ask is shown being offered to the agents watching the board,
+their beacons look, and the winner is ringed: "0.0.11758592 took it at 0.2 HBAR". That is how the
+market really works (the first agent to take an ask answers it). With only one or two agents so
+far, the row of beacons is short.
+
+### 20:52 · Bring the notes up to date
+
+I asked for this file and `ai-usage.md` to be updated with the last changes.
+
+**Led to:** these entries and the updated rows in `ai-usage.md`.

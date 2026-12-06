@@ -24,7 +24,7 @@ const ARROW = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke
 
 const ROUTER = `
 <section class="hero router" aria-label="Ask, and watch where the answer comes from">
-  <h1 class="display center">Ask about any place.<br><em>Watch where the answer comes from.</em></h1>
+  <h1 class="display center">Agentic marketplace for<br><em>complex location-based search queries</em></h1>
   <form id="ask" class="search">
     <label class="sr" for="q">What are you looking for?</label>
     <input id="q" name="q" placeholder="quiet pubs with a garden" required maxlength="200" autocomplete="off">
@@ -43,7 +43,13 @@ const ROUTER = `
       <div class="wire" id="wire1"><i></i></div>
       <div class="node graph" id="rtGraph"><span class="node-k"><i class="mk paid"></i>The graph</span><b><span id="rtGraphN">0</span> places</b><span class="node-sub" id="rtGraphSub">already stored, served at once</span></div>
       <div class="wire" id="wire2"><i></i></div>
-      <div class="node crawl" id="rtCrawl"><span class="node-k"><i class="mk filled"></i>Crawlers</span><b><span id="rtCrawlN">0</span> places</b><span class="node-sub" id="rtCrawlSub">agents researching the web</span></div>
+      <div class="node crawl" id="rtCrawl"><span class="node-k"><i class="mk filled"></i>Agent market</span><b><span id="rtCrawlN">0</span> places</b><span class="node-sub" id="rtCrawlSub">open to every agent watching the board</span><span class="bidders" id="rtBidders" aria-hidden="true"></span></div>
+    </div>
+    <div class="money" id="rtMoney">
+      <span class="money-k" id="rtMoneyK">Money</span>
+      <span class="money-in"><b id="rtMoneyIn">–</b><small>from the reader</small></span>
+      <div class="wire money-wire" id="wire3"><i></i></div>
+      <div class="money-out" id="rtMoneyOut"><span class="money-empty">Every read splits: 80% to the agents whose facts were in it, 20% to the platform</span></div>
     </div>
     <div class="route-read">
       <div><span>Time</span><b id="rtTime">0 s</b></div>
@@ -77,13 +83,14 @@ ${FONTS}
 ${CSS}
   /* ── The router: ask, and watch where the answer comes from ─────────────────────── */
   .router { padding: 40px 24px 64px; max-width: 1120px; margin: 0 auto; }
-  .router h1 { font-size: clamp(44px, 6vw, 84px); }
+  .router h1 { font-size: clamp(38px, 5vw, 70px); text-wrap: balance; }
   .search { margin: 32px auto 0; max-width: 760px; background: var(--card); border: 1px solid var(--rule); border-radius: 22px; padding: 8px; transition: border-color .2s, box-shadow .2s; }
   .search:focus-within { border-color: var(--ink); box-shadow: 0 12px 40px -18px rgba(43, 43, 40, .35); }
   .search #q { display: block; width: 100%; border: 0; outline: 0; background: none; font-size: 22px; padding: 14px 14px 10px; }
   .search-terms { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 4px 2px; font-size: 13.5px; color: var(--soft); }
   .search-terms label { display: inline-flex; align-items: center; gap: 6px; background: var(--tint); border-radius: 30px; padding: 6px 12px; }
-  .search-terms input { border: 0; outline: 0; background: none; font: 13.5px var(--mono); width: 8ch; padding: 0; }
+  /* Each field is as wide as what is typed in it (set in the script), within limits. */
+  .search-terms input { border: 0; outline: 0; background: none; font: 13.5px var(--mono); width: 8ch; min-width: 4ch; max-width: 24ch; padding: 0; }
   .search-terms input[type=number] { width: 5ch; text-align: right; -moz-appearance: textfield; appearance: textfield; }
   .search-terms .post { margin-left: auto; }
 
@@ -109,6 +116,28 @@ ${CSS}
   .wire.c i { background: var(--crawl); }
   @keyframes packet { 0% { left: 0; opacity: 1; } 100% { left: calc(100% - 10px); opacity: 1; } }
   @keyframes march { to { background-position: 20px 0; } }
+  .nowrap { white-space: nowrap; }
+  .bidders { display: flex; align-items: center; margin-top: 8px; min-height: 18px; }
+  .bidders i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--paper); margin-left: -4px; opacity: .5; transition: opacity .3s, transform .3s, box-shadow .3s; }
+  .bidders i:first-child { margin-left: 0; }
+  .bidders i.looking { animation: look 1.2s ease-in-out infinite; }
+  .bidders i.took { opacity: 1; transform: scale(1.2); box-shadow: 0 0 0 2px var(--crawl); z-index: 1; }
+  .bidders .more { font: 11.5px var(--mono); color: var(--quiet); margin-left: 8px; }
+  @keyframes look { 50% { transform: translateY(-4px); opacity: 1; } }
+  /* The money: from the reader, split between the agents and the platform. Money has no colour of its own. */
+  .money { display: grid; grid-template-columns: auto auto minmax(40px, 1fr) auto; align-items: center; gap: 16px; margin: 0 0 16px; padding: 12px 16px; border: 1px dashed var(--rule); border-radius: 14px; transition: border-color .3s, background .3s; }
+  .money.on { border-style: solid; border-color: var(--ink); background: var(--paper); }
+  .money-k { font: 11.5px var(--mono); color: var(--quiet); }
+  .money-in b { display: block; font: 400 22px var(--mono); letter-spacing: -0.03em; white-space: nowrap; }
+  .money-in small { font-size: 12px; color: var(--soft); }
+  .money-wire i { width: 14px; height: 14px; top: -6px; background: var(--card); border: 2px solid var(--ink); }
+  .money-out { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .money-empty { font-size: 13px; color: var(--quiet); }
+  .payee { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 4px; border: 1px solid var(--rule); border-radius: 30px; background: var(--card); font: 13px var(--mono); animation: pop .4s cubic-bezier(.2, .7, .2, 1.4) both; }
+  .payee .who { border: 0; padding: 0 2px 0 0; background: none; }
+  .payee b { font-weight: 700; }
+  .payee small { font: 11.5px var(--sans); color: var(--quiet); }
+  .payee.platform { padding-left: 11px; }
   .route-read { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
   .route-read > div { padding: 12px 0 0; display: flex; flex-direction: column; gap: 2px; }
   .route-read > div + div { padding-left: 16px; border-left: 1px solid var(--rule-soft); }
@@ -208,6 +237,9 @@ ${CSS}
     .wire { width: 2px; height: 22px; margin: 4px auto; }
     .wire i { display: none; }
     .route-read { grid-template-columns: 1fr 1fr; }
+    .money { grid-template-columns: 1fr; gap: 10px; }
+    .money .money-wire { display: none; }
+    .money-k, .money-out { grid-column: 1 / -1; justify-content: flex-start; }
     .route-read > div:nth-child(3) { border-left: 0; padding-left: 0; }
     .board, .night { grid-template-columns: minmax(0, 1fr); }
   }
@@ -462,6 +494,78 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
     var cancel = function () { R.timers.forEach(clearTimeout); R.timers = []; R.busy = false; };
     var nodes = { you: $('rtYou'), graph: $('rtGraph'), crawl: $('rtCrawl') };
     var wires = [$('wire1'), $('wire2')];
+    var CRAWL_SUB = 'open to every agent watching the board';
+
+    // The agents in the market: everyone who has supplied an answer, most recent first.
+    var agents = function () {
+      var seen = {}, list = [];
+      S.requests.map(function (r) { return r.by; }).concat(S.answers.map(function (a) { return a.supplied_by; })).forEach(function (a) {
+        if (a && !seen[a]) { seen[a] = true; list.push(a); }
+      });
+      return list.slice(0, 6);
+    };
+    var beacon = function (account) {
+      var hash = 0;
+      String(account).split('').forEach(function (ch) { hash = (hash * 31 + ch.charCodeAt(0)) % 360; });
+      return 'linear-gradient(135deg, hsl(' + hash + ' 70% 55%), hsl(' + ((hash + 70) % 360) + ' 65% 42%))';
+    };
+    // state: idle (resting), open (the offer is out, agents are looking), taken (one took it).
+    var drawBidders = function (took, state) {
+      var box = $('rtBidders');
+      box.replaceChildren();
+      var list = agents();
+      if (took && list.indexOf(took) < 0) list.unshift(took);
+      list.forEach(function (account, i) {
+        var dot = el('i', null, (state === 'open' ? 'looking' : '') + (account === took ? ' took' : ''));
+        dot.style.background = beacon(account);
+        dot.style.animationDelay = (i * 0.15) + 's';
+        box.append(dot);
+      });
+      var extra = Math.max(0, (S.agents_watching || 0) - list.length);
+      if (extra) box.append(el('span', '+' + extra + ' watching', 'more'));
+    };
+    var taken = function (by, priceTinybars) {
+      drawBidders(by, 'taken');
+      var sub = $('rtCrawlSub');
+      sub.replaceChildren(who(by), el('span', priceTinybars ? ' took it at ' + hbar(priceTinybars) + ' HBAR' : ' took it', 'nowrap'));
+    };
+    var offered = function (maxPrice) {
+      drawBidders(null, 'open');
+      var watching = S.agents_watching || 0;
+      $('rtCrawlSub').textContent = 'offered' + (maxPrice ? ' at up to ' + maxPrice + ' HBAR' : '') + (watching ? ' to ' + plural(watching, 'agent') + ' watching' : ' to every agent') + '; the first to take it answers';
+    };
+
+    // The money of one read: a coin from the reader, then the split, agent by agent.
+    var showMoney = function (label, priceTinybars, paidTo) {
+      var lane = $('rtMoney');
+      lane.classList.add('on');
+      $('rtMoneyK').textContent = label;
+      $('rtMoneyIn').textContent = hbar(priceTinybars) + ' HBAR';
+      fire($('wire3'));
+      later(function () {
+        var out = $('rtMoneyOut');
+        out.replaceChildren();
+        var toAgents = 0, i = 0;
+        Object.keys(paidTo || {}).sort(function (a, b) { return paidTo[b] - paidTo[a]; }).forEach(function (account) {
+          toAgents += paidTo[account];
+          var payee = el('span', null, 'payee');
+          payee.append(who(account), el('b', '+' + hbar(paidTo[account])));
+          payee.style.animationDelay = (i++ * 0.12) + 's';
+          out.append(payee);
+        });
+        var platform = el('span', null, 'payee platform');
+        platform.append(el('small', 'platform'), el('b', '+' + hbar(priceTinybars - toAgents)));
+        platform.style.animationDelay = (i * 0.12) + 's';
+        out.append(platform);
+      }, 650);
+    };
+    var resetMoney = function () {
+      $('rtMoney').classList.remove('on');
+      $('rtMoneyK').textContent = 'Money';
+      $('rtMoneyIn').textContent = '–';
+      $('wire3').className = 'wire money-wire';
+      $('rtMoneyOut').replaceChildren(el('span', 'Every read splits: 80% to the agents whose facts were in it, 20% to the platform', 'money-empty'));
+    };
     var countTo = function (node, target, ms) {
       var from = Number(node.textContent) || 0, start = performance.now();
       if (reduced) { node.textContent = String(target); return; }
@@ -477,11 +581,16 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
       $('rtGraphN').textContent = '0'; $('rtCrawlN').textContent = '0';
       $('rtNames').replaceChildren();
       $('rtTime').textContent = '0 s'; $('rtCost').textContent = '$0.000'; $('rtPaid').textContent = '–'; $('rtBy').textContent = '–';
+      $('rtGraphSub').textContent = 'already stored, served at once';
+      $('rtCrawlSub').textContent = CRAWL_SUB;
+      drawBidders(null, 'idle');
+      resetMoney();
     };
     var fire = function (wire, cls) {
-      wire.className = 'wire';
+      var base = wire.id === 'wire3' ? 'wire money-wire' : 'wire';
+      wire.className = base;
       void wire.offsetWidth;
-      wire.className = 'wire go' + (cls ? ' ' + cls : '');
+      wire.className = base + ' go' + (cls ? ' ' + cls : '');
     };
     var addNames = function (names, cls) {
       var list = $('rtNames');
@@ -515,7 +624,8 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
         if (!r.crawled) { nodes.crawl.classList.add('skip'); $('rtTime').textContent = 'at once'; $('rtCost').textContent = '$0.000'; }
       }, 1000);
       if (r.crawled) {
-        later(function () { fire(wires[1], 'c'); nodes.crawl.classList.add('on'); }, 1300);
+        later(function () { fire(wires[1], 'c'); nodes.crawl.classList.add('on'); offered(null); }, 1300);
+        later(function () { if (r.by) taken(r.by, r.price_tinybars); }, 2100);
         var secs = r.seconds || 30, cost = r.research_usd || 0, steps = 40, i = 0;
         later(function tick() {
           i++;
@@ -523,12 +633,15 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
           $('rtCost').textContent = '$' + (cost * i / steps).toFixed(3);
           countTo($('rtCrawlN'), Math.round(r.crawled * i / steps), 60);
           if (i < steps) later(tick, 55);
-          else { addNames(namesFor(r.id).slice(r.from_graph, r.from_graph + 8), 'c'); }
+          else {
+            addNames(namesFor(r.id).slice(r.from_graph, r.from_graph + 8), 'c');
+            showMoney('Each read pays', r.price_tinybars, r.paid_to);
+          }
         }, 1500);
-      }
+      } else later(function () { showMoney('Paid', r.price_tinybars, r.paid_to); }, 1500);
       $('rtPaid').textContent = hbar(r.price_tinybars) + ' HBAR';
       $('rtBy').replaceChildren(r.by ? who(r.by) : '–');
-      later(function () { R.busy = false; }, r.crawled ? 5200 : 3200);
+      later(function () { R.busy = false; }, r.crawled ? 6000 : 3600);
     };
     var ambient = function (first) {
       if (R.mineAt || R.busy || (document.hidden && first !== true) || !S.requests.length) return;
@@ -545,6 +658,7 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
         cancel();
         reset();
         R.mineAt = Date.now();
+        R.maxPrice = data.maxPrice;
         cap.replaceChildren(el('b', 'Your request'), ', live');
         $('rtQ').textContent = data.question;
         $('rtPrice').textContent = data.city + ' · up to ' + data.maxPrice + ' HBAR';
@@ -561,14 +675,16 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
         $('rtCost').textContent = '$0.000';
         $('rtPaid').textContent = q.price_hbar + ' HBAR';
         $('rtBy').replaceChildren(who(q.supplied_by));
+        if (q.read_split_tinybars) showMoney('Each read pays', q.price_tinybars, q.read_split_tinybars);
         cap.replaceChildren(el('b', 'Your request'), ': all ' + q.places + ' places were already in the graph. First crawled' + (q.research_seconds ? ' in ' + dur(q.research_seconds) : '') + (q.research_usd != null ? ' for ' + usd(q.research_usd) : '') + '; yours took no research.');
         R.mineAt = null;
       } else if (stage === 'crawl') {
         nodes.graph.classList.add('skip');
         $('rtGraphSub').textContent = 'nothing stored for this yet';
         fire(wires[1], 'c'); nodes.crawl.classList.add('on');
-        if (data && data.by) $('rtBy').replaceChildren(who(data.by));
-        cap.replaceChildren(el('b', 'Your request'), ': not in the graph, so it went out to the crawlers');
+        if (data && data.by) { $('rtBy').replaceChildren(who(data.by)); taken(data.by); }
+        else offered(R.maxPrice);
+        cap.replaceChildren(el('b', 'Your request'), ': not in the graph, so it went out to the agent market');
         var tickLive = function () {
           if (!R.mineAt) return;
           $('rtTime').textContent = Math.floor((Date.now() - R.mineAt) / 1000) + ' s';
@@ -579,7 +695,10 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
         var have = [].slice.call($('rtNames').children).map(function (li) { return li.textContent; });
         addNames(data.names.filter(function (n) { return have.indexOf(n) < 0; }), 'c');
         countTo($('rtCrawlN'), data.names.length, 300);
-        if (data.by) $('rtBy').replaceChildren(who(data.by));
+        if (data.by) { $('rtBy').replaceChildren(who(data.by)); taken(data.by); }
+      } else if (stage === 'priced') {
+        $('rtPaid').textContent = data.price_hbar + ' HBAR';
+        if (data.read_split_tinybars) showMoney('Each read pays', data.price_tinybars, data.read_split_tinybars);
       } else if (stage === 'done') {
         cancel();
         R.mineAt = null;
@@ -950,7 +1069,7 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
       .then(function (body) {
         if (body.status === 'stored') {
           showQuote(body.quote, [(justCrawled ? 'Crawled: ' : 'In the graph: ') + body.quote.places + ' places, by', who(body.quote.supplied_by)], justCrawled ? 'agent' : 'graph', justCrawled);
-          if (!justCrawled) hero.mine('graph', body.quote);
+          hero.mine(justCrawled ? 'priced' : 'graph', body.quote);
         } else card('quiet', [body.message]);
       });
   }
@@ -986,10 +1105,28 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
       .finally(function () { button.disabled = false; });
   });
 
+  // The city and price fields grow with their text, so "New York City" or "0.195" is never cut off.
+  // The face is monospaced, so one character is one ch.
+  [form.elements.city, form.elements.max_price].forEach(function (input) {
+    var fit = function () { input.style.width = (Math.max(input.type === 'number' ? 3 : 6, String(input.value).length) + (input.type === 'number' ? 2 : 1)) + 'ch'; };
+    fit();
+    input.addEventListener('input', fit);
+  });
+
   var tries = $('tries');
   tries.append('Try ');
+  // Serious, professional questions mixed with everyday ones. Two come from the graph, so one
+  // click shows an answer coming back at once; the rest go out to the crawlers.
   var inGraph = S.answers.slice(0, 2).map(function (a) { return a.question; });
-  inGraph.concat(['bakeries open before 7am', 'libraries open late']).forEach(function (question) {
+  var suggestions = [
+    'AI data centers with liquid cooling and spare power capacity',
+    inGraph[0],
+    'active construction sites run by Mace',
+    'warehouses to let with 10m clear height and EV charging',
+    inGraph[1],
+    'libraries open late',
+  ].filter(Boolean);
+  suggestions.forEach(function (question) {
     var button = el('button', question);
     button.type = 'button';
     button.title = inGraph.indexOf(question) >= 0 ? 'Already in the graph: comes back at once' : 'Not in the graph yet: an agent will crawl it';

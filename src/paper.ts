@@ -61,7 +61,7 @@ export const CSS = `
 
   .tries { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; font-size: 13px; color: var(--quiet); }
   .tries.center { justify-content: center; }
-  .tries button { background: var(--card); border: 1px solid var(--rule); border-radius: 30px; padding: 4px 12px; color: var(--soft); transition: border-color .15s, color .15s; }
+  .tries button { max-width: 100%; text-align: left; background: var(--card); border: 1px solid var(--rule); border-radius: 30px; padding: 4px 12px; color: var(--soft); transition: border-color .15s, color .15s; }
   .tries button:hover { border-color: var(--ink); color: var(--ink); }
 
   /* Who acted, as a mark: shape and colour together. Green: served from the graph. Rust: a crawler. */
