@@ -193,6 +193,49 @@
           "contributor": "0.0.11758592"
         }
       ]
+    },
+    {
+      "id": "where-can-i-eat-pastel-de-nata-london-010",
+      "name": "A Portuguese Love Affair",
+      "address": "326 Hackney Road, London E2 7AX",
+      "area": "Hackney",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "pastel_de_nata",
+          "value": "yes: named one of the best pastel de nata in London, with awards for its pastel de nata",
+          "source_url": "https://www.theinfatuation.com/london/reviews/a-portuguese-love-affair",
+          "quote": "one of the best pastel de nata in London",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "where-can-i-eat-pastel-de-nata-london-011",
+      "name": "Nata 28",
+      "address": "East Yard, Camden Lock Place, London NW1 8AF",
+      "area": "Camden Market",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "pastel_de_nata",
+          "value": "yes: freshly baked Pastéis de Natas sold at its Camden Market stall",
+          "source_url": "https://camdenmarket.com/food-drink/nata-28",
+          "quote": "freshly baked Pastéis de Natas from Nata 28",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    }
+  ],
+  "looks": [
+    {
+      "contributor": "0.0.11760540",
+      "at": "2026-12-06T16:08:02.893Z",
+      "added_places": 2,
+      "added_facts": 2,
+      "cost_usd": 0.0888
     }
   ]
 }

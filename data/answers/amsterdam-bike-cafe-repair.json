@@ -112,10 +112,36 @@
           "contributor": "0.0.11758592"
         }
       ]
+    },
+    {
+      "id": "amsterdam-bike-cafe-repair-005",
+      "name": "Wielmaat Amsterdam Oost",
+      "address": "Wagenaarstraat 101 A/B, 1093 CL Amsterdam",
+      "area": "Amsterdam Oost (Dapperbuurt / Oosterpark)",
+      "website": "https://wielmaatamsterdam.nl/",
+      "claims": [
+        {
+          "attribute": "bike_repair_service",
+          "value": "yes: bike repair and bike rental in Amsterdam Oost, with fast service near Dapperstraat and Oosterpark",
+          "source_url": "https://wielmaatamsterdam.nl/",
+          "quote": "Bike rental & bike repair in Amsterdam Oost.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
     }
   ],
   "cost": {
     "usd": 0.065
   },
-  "filled_seconds": 34.3
+  "filled_seconds": 34.3,
+  "looks": [
+    {
+      "contributor": "0.0.11760540",
+      "at": "2026-12-06T16:09:22.299Z",
+      "added_places": 1,
+      "added_facts": 1,
+      "cost_usd": 0.0889
+    }
+  ]
 }

@@ -1,0 +1,46 @@
+{
+  "id": "amsterdam-centre-data-district-heat-heating-reuse-waste",
+  "question": "data centres that reuse waste heat for district heating",
+  "city": "Amsterdam",
+  "kind": "data centre",
+  "criteria": [
+    "waste_heat_to_district_heating",
+    "located_in_amsterdam"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T16:13:16.763Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 50000000,
+  "asked_at": "2026-12-06T16:12:43.895Z",
+  "places": [
+    {
+      "id": "amsterdam-centre-data-district-heat-heating-reuse-waste-001",
+      "name": "Equinix AM3 / AM4 data centre, Science Park 610",
+      "address": "Science Park 610, 1098 XH Amsterdam",
+      "area": "Amsterdam Science Park",
+      "website": "https://www.equinix.com/data-centers/europe-colocation/netherlands-colocation/amsterdam-data-centers/am3",
+      "claims": [
+        {
+          "attribute": "located_in_amsterdam",
+          "value": "yes: AM3 data centre at Science Park 610, 1098 XH Amsterdam",
+          "source_url": "https://www.equinix.com/data-centers/europe-colocation/netherlands-colocation/amsterdam-data-centers/am3",
+          "quote": "Address: Science Park 610 · 1098 XH Amsterdam",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "waste_heat_to_district_heating",
+          "value": "planned, not confirmed operating: residual heat from an Equinix data centre at Amsterdam Science Park to be sourced for the MeerEnergie district heating network in Middenmeer",
+          "source_url": "https://www.firan.nl/artikel/warmtenet-door-bewoners-met-datacenter-restwarmte/",
+          "quote": "Daarvoor heeft de coöperatie een bron gevonden in een datacenter van Equinix in het Amsterdam Science Park.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.0693
+  },
+  "filled_seconds": 33.3
+}

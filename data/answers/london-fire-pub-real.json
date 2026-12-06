@@ -206,10 +206,94 @@
           "contributor": "0.0.11758592"
         }
       ]
+    },
+    {
+      "id": "london-fire-pub-real-012",
+      "name": "The Red Lion",
+      "address": "2 Castelnau, Barnes, London, SW13 9RU",
+      "area": "Barnes",
+      "website": "https://www.red-lion-barnes.co.uk",
+      "claims": [
+        {
+          "attribute": "real_fire",
+          "value": "yes: roaring open fire in the cosy traditional pub",
+          "source_url": "https://www.fullers.co.uk/blog/pubs-articles/best-pubs-with-open-fires-london",
+          "quote": "Inside the cosy traditional pub, you'll discover a roaring open fire",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-fire-pub-real-013",
+      "name": "The Pineapple",
+      "address": "51 Leverton Street, Kentish Town, London NW5 2NX",
+      "area": "Kentish Town",
+      "website": "https://www.thepineapplepubnw5.com",
+      "claims": [
+        {
+          "attribute": "real_fire",
+          "value": "yes: alcoves warmed by an open fire (reported in 2017 article)",
+          "source_url": "https://www.kentishtowner.co.uk/2017/11/23/kentish-towns-best-two-boozers/",
+          "quote": "Passageways run down either side with alcoves warmed by an open fire and genial chat.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-fire-pub-real-014",
+      "name": "Walmer Castle",
+      "address": "58 Ledbury Road, Notting Hill, London W11 2AJ",
+      "area": "Notting Hill",
+      "website": "https://walmercastle-nottinghill.co.uk",
+      "claims": [
+        {
+          "attribute": "real_fire",
+          "value": "yes: listed as a gastropub with a real fire",
+          "source_url": "https://www.squaremeal.co.uk/restaurants/best-for/cosy-pubs-restaurants-real-open-fires-london_10286",
+          "quote": "Gastropub Walmer castle with real fire",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-fire-pub-real-015",
+      "name": "Ye Olde Cheshire Cheese",
+      "address": "145 Fleet Street, London EC4A 2BU",
+      "area": "Fleet Street (City of London)",
+      "website": "https://yeoldecheshirecheese.london",
+      "claims": [
+        {
+          "attribute": "real_fire",
+          "value": "yes: authentic coal fire to sit beside",
+          "source_url": "https://www.enviro-flame.co.uk/news/best-open-fires-in-london-pubs-with-cosy-fireplaces-near-you/",
+          "quote": "Settle next to the authentic coal fire",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
     }
   ],
   "cost": {
     "usd": 0.0942
   },
-  "filled_seconds": 1212.4
+  "filled_seconds": 1212.4,
+  "looks": [
+    {
+      "contributor": "0.0.11760540",
+      "at": "2026-12-06T16:08:56.708Z",
+      "added_places": 3,
+      "added_facts": 3,
+      "cost_usd": 0.0882
+    },
+    {
+      "contributor": "0.0.11758592",
+      "at": "2026-12-06T16:09:11.206Z",
+      "added_places": 1,
+      "added_facts": 1,
+      "cost_usd": 0.0245
+    }
+  ]
 }

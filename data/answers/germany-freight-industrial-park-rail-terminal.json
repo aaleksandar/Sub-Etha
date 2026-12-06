@@ -1,0 +1,145 @@
+{
+  "id": "germany-freight-industrial-park-rail-terminal",
+  "question": "industrial parks with rail freight terminals",
+  "city": "Germany",
+  "kind": "industrial park",
+  "criteria": [
+    "rail_freight_terminal"
+  ],
+  "contributor": "0.0.11760540",
+  "gathered_at": "2026-12-06T16:06:11.350Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 50000000,
+  "asked_at": "2026-12-06T16:05:57.930Z",
+  "places": [
+    {
+      "id": "germany-freight-industrial-park-rail-terminal-001",
+      "name": "Industriepark Höchst",
+      "address": null,
+      "area": "Höchst, Frankfurt am Main",
+      "website": "https://www.industriepark-hoechst.com/",
+      "claims": [
+        {
+          "attribute": "rail_freight_terminal",
+          "value": "yes: Contargo terminal inside the park, with four sidings each 400 metres long for block trains",
+          "source_url": "https://contargo.pageflow.io/contargo-industriepark-frankfurt-hochst-en",
+          "quote": "At the terminal Contargo Industriepark Frankfurt-Höchst, block trains can be processed on four sidings each 400 metres long.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "germany-freight-industrial-park-rail-terminal-002",
+      "name": "Gewerbegebiet Güterverkehrszentrum Erfurt (GVZ)",
+      "address": null,
+      "area": "Erfurt, east of the city, next to B 7",
+      "website": "https://www.erfurt.de/ef/de/wirtschaft/gewerbestandorte/gebiete/108906.html",
+      "claims": [
+        {
+          "attribute": "rail_freight_terminal",
+          "value": "yes: GVZ terminal transships over 20,000 sea containers a year between road and rail",
+          "source_url": "https://www.erfurt.de/ef/de/wirtschaft/gewerbestandorte/gebiete/108906.html",
+          "quote": "Heute werden am Terminal jährlich mehr als 20.000 Seefrachtcontainer von der Straße auf die Schiene und umgekehrt umgeschlagen.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "germany-freight-industrial-park-rail-terminal-003",
+      "name": "GVZ Emsland (Güterverkehrszentrum Emsland)",
+      "address": "Industriestr. 4, 26892 Dörpen",
+      "area": "Dörpen, Emsland",
+      "website": "https://gvze.de",
+      "claims": [
+        {
+          "attribute": "rail_freight_terminal",
+          "value": "yes: multifunctional interface between water, rail and road, with a container transhipment terminal",
+          "source_url": "https://www.gvze.de/en/downloads-and-documents/",
+          "quote": "Multifunctional interface between water, rail and road.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "germany-freight-industrial-park-rail-terminal-004",
+      "name": "Güterverkehrszentrum Augsburg (GVZ Augsburg) Umschlagterminal",
+      "address": null,
+      "area": "Augsburg-Oberhausen",
+      "website": "https://www.gvz-augsburg.de",
+      "claims": [
+        {
+          "attribute": "rail_freight_terminal",
+          "value": "yes: transhipment terminal next to Augsburg-Oberhausen station with a direct rail siding to the Deutsche Bahn network",
+          "source_url": "https://de.wikipedia.org/wiki/G%C3%BCterverkehrszentrum_Augsburg",
+          "quote": "das Umschlagsterminal einen direkten Gleisanschluss an das Netz der Deutschen Bahn",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "germany-freight-industrial-park-rail-terminal-005",
+      "name": "Europark Industriepark",
+      "address": null,
+      "area": "Emlichheim (Grafschaft Bentheim)",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "rail_freight_terminal",
+          "value": "yes: Euro-Terminal rail terminal with container handling, operated by Bentheimer Eisenbahn",
+          "source_url": "https://de.wikipedia.org/wiki/Europark_(Industriepark)",
+          "quote": "Bahnterminal Euro-Terminal (u. a. Containerterminal), das von der Bentheimer Eisenbahn betrieben wird",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "germany-freight-industrial-park-rail-terminal-006",
+      "name": "Mitteldeutscher Industriepark Espenhain",
+      "address": null,
+      "area": "Espenhain (Röthaer Ortsteil), Landkreis Leipzig",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "rail_freight_terminal",
+          "value": "yes: on-site rail siding connected to the Deutsche Bahn network, where larger freight volumes can be transshipped",
+          "source_url": "https://www.lmbv.de/wp-content/uploads/2020/03/Expose-MIP-Espenhain-2022.pdf",
+          "quote": "Über den Gleisanschluss direkt am Standort können auch größere Gütermengen problemlos umgeschlagen werden.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.0833
+  },
+  "filled_seconds": 36,
+  "looks": [
+    {
+      "contributor": "0.0.11758592",
+      "at": "2026-12-06T16:07:11.469Z",
+      "added_places": 2,
+      "added_facts": 2,
+      "cost_usd": 0.0899
+    },
+    {
+      "contributor": "0.0.11760540",
+      "at": "2026-12-06T16:09:52.587Z",
+      "added_places": 2,
+      "added_facts": 2,
+      "cost_usd": 0.0702
+    },
+    {
+      "contributor": "0.0.11758592",
+      "at": "2026-12-06T16:10:19.787Z",
+      "added_places": 0,
+      "added_facts": 0,
+      "cost_usd": 0.0882
+    }
+  ]
+}

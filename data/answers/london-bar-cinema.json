@@ -138,10 +138,70 @@
           "contributor": "0.0.11758592"
         }
       ]
+    },
+    {
+      "id": "london-bar-cinema-008",
+      "name": "Genesis Cinema",
+      "address": "93-95 Mile End Road, London E1 4UJ",
+      "area": "Mile End / Whitechapel",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "bar",
+          "value": "yes: Bar Paragon, a cosy cocktail bar on site",
+          "source_url": "https://www.allinlondon.co.uk/city-guide/mile-end-genesis-cinema",
+          "quote": "Bar Paragon - a cosy cocktail bar hosting regular events",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-bar-cinema-009",
+      "name": "Curzon Soho",
+      "address": "99 Shaftesbury Avenue, Soho, London W1D 5DY",
+      "area": "Soho",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "bar",
+          "value": "yes: cinema bar and café with a Frith Street entrance",
+          "source_url": "https://camra.org.uk/pubs/curzon-cinema-london-129528",
+          "quote": "Cinema bar & café in Soho with Frith Street entrance",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-bar-cinema-010",
+      "name": "The Lexi Cinema",
+      "address": "194b Chamberlayne Road, Kensal Rise, London NW10 3JU",
+      "area": "Kensal Rise",
+      "website": "https://thelexicinema.co.uk",
+      "claims": [
+        {
+          "attribute": "bar",
+          "value": "yes: a small bar added between the two screens during the refurbishment",
+          "source_url": "https://architecturetoday.co.uk/rise-design-studio-lexi-cinema-kensal-rise-london/",
+          "quote": "adding a second screen and bar to expand the venue's offering",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
     }
   ],
   "cost": {
     "usd": 0.0741
   },
-  "filled_seconds": 38.9
+  "filled_seconds": 38.9,
+  "looks": [
+    {
+      "contributor": "0.0.11760540",
+      "at": "2026-12-06T16:08:31.344Z",
+      "added_places": 3,
+      "added_facts": 3,
+      "cost_usd": 0.0607
+    }
+  ]
 }

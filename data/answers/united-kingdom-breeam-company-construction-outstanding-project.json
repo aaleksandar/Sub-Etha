@@ -1,0 +1,156 @@
+{
+  "id": "united-kingdom-breeam-company-construction-outstanding-project",
+  "question": "construction companies with BREEAM Outstanding projects",
+  "city": "United Kingdom",
+  "kind": "construction company office",
+  "criteria": [
+    "breeam_outstanding_project"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T16:11:19.670Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 50000000,
+  "asked_at": "2026-12-06T16:07:36.854Z",
+  "places": [
+    {
+      "id": "united-kingdom-breeam-company-construction-outstanding-project-001",
+      "name": "Apex Park DC10",
+      "address": null,
+      "area": "Daventry",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "breeam_outstanding_project",
+          "value": "yes: BREEAM 'Outstanding' under New Construction 2018; delivered by VolkerFitzpatrick for Prologis",
+          "source_url": "https://www.ukconstructionmedia.co.uk/news/uks-first-breeam-outstanding-building/",
+          "quote": "has achieved ‘Outstanding’ through BREEAM ‘New Construction 2018’ guidance",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-breeam-company-construction-outstanding-project-002",
+      "name": "30 Semple Street",
+      "address": "30 Semple Street, Edinburgh (postcode not stated in source)",
+      "area": "Edinburgh",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "breeam_outstanding_project",
+          "value": "yes: BREEAM 'Outstanding' office redevelopment; delivered by Ogilvie Construction for CBRE Investment Management and Corran Properties",
+          "source_url": "https://www.ogilvie-construction.co.uk/news/item/379-scotland-s-first-breeam-outstanding-office-building-completed-at-30-semple-street",
+          "quote": "a landmark project that has now been awarded the highest possible sustainability rating",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-breeam-company-construction-outstanding-project-003",
+      "name": "Saw Swee Hock Student Centre (SAW), London School of Economics",
+      "address": "Sheffield Street, London (postcode not stated in source)",
+      "area": "Central London (Holborn)",
+      "website": "https://info.lse.ac.uk/staff/divisions/estates-division/lse-estate/development-projects/saw/breeam",
+      "claims": [
+        {
+          "attribute": "breeam_outstanding_project",
+          "value": "yes: BREEAM 'Outstanding' at design stage, score 86.45%; built by Osborne Construction (source gives design-stage rating only)",
+          "source_url": "https://info.lse.ac.uk/staff/divisions/estates-division/lse-estate/development-projects/saw/breeam",
+          "quote": "achieved BREEAM 'Outstanding' rating at the design stage with a score of 86.45%",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-breeam-company-construction-outstanding-project-004",
+      "name": "The Rex (co-living development)",
+      "address": null,
+      "area": "not stated in source",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "breeam_outstanding_project",
+          "value": "yes: BREEAM Outstanding, 90.3%, under BREEAM UK New Construction 2018; main contractor CField Construction",
+          "source_url": "https://bregroup.com/case-studies/the-rex-becomes-the-uk",
+          "quote": "The Rex is a pioneering co-living development in the UK to achieve a BREEAM Outstanding rating, scoring 90.3%",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-breeam-company-construction-outstanding-project-005",
+      "name": "One Angel Square",
+      "address": null,
+      "area": "Manchester",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "breeam_outstanding_project",
+          "value": "yes: built to a BREEAM 'Outstanding' rating; main building contractor BAM Construction",
+          "source_url": "https://en.wikipedia.org/wiki/One_Angel_Square",
+          "quote": "built to a BREEAM 'Outstanding' rating",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-breeam-company-construction-outstanding-project-006",
+      "name": "DC2 Prologis Park",
+      "address": null,
+      "area": "not stated in source",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "breeam_outstanding_project",
+          "value": "yes: first industrial building assessed 'Outstanding' under BREEAM 2014; contractor Winvic",
+          "source_url": "https://eightversa.com/sustainability-insights/uks-first-breeam-outstanding-industrial-building/",
+          "quote": "it is the first industrial building to be assessed ‘Outstanding’ under the BREEAM 2014 guidelines",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-breeam-company-construction-outstanding-project-007",
+      "name": "Southworks",
+      "address": "14-21 Rushworth Street, London SE1 0RB (NLA lists 33 Rushworth St, London SE1 0RB instead)",
+      "area": "Southwark",
+      "website": "https://whysouthworks.london/c/contact.php",
+      "claims": [
+        {
+          "attribute": "breeam_outstanding_project",
+          "value": "yes: BREEAM 'Outstanding' certificate awarded; contractor HG Construction for developer MiddleCap",
+          "source_url": "https://www.hgconstruction.co.uk/southworks-awarded-breaam-outstanding-rating/",
+          "quote": "Southworks has been awarded a BREEAM ‘Outstanding’ certificate",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "united-kingdom-breeam-company-construction-outstanding-project-008",
+      "name": "Prologis Park Dunstable DC1 (Unit DC1, Boscombe Road)",
+      "address": "Unit DC1, Prologis Park, Boscombe Road, Dunstable LU5 4FE (other sources give LU5 4RW or LU5 4TT)",
+      "area": "Dunstable",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "breeam_outstanding_project",
+          "value": "yes: BREEAM Outstanding (92.1%); Winvic selected as main contractor by Prologis",
+          "source_url": "https://bregroup.com/case-studies/breeam-outstanding-prologis-redevelopment",
+          "quote": "The sustainability standards set by the company earned a BREEAM rating of Outstanding",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.1048
+  },
+  "filled_seconds": 251.5
+}

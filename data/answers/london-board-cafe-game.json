@@ -309,5 +309,14 @@
   ],
   "cost": {
     "usd": 0.109
-  }
+  },
+  "looks": [
+    {
+      "contributor": "0.0.11760540",
+      "at": "2026-12-06T16:07:03.825Z",
+      "added_places": 0,
+      "added_facts": 0,
+      "cost_usd": 0.0737
+    }
+  ]
 }

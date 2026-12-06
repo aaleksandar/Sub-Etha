@@ -1,0 +1,105 @@
+{
+  "id": "rotterdam-cold-logistic-port-storage-warehouse",
+  "question": "cold storage logistics warehouses near the port",
+  "city": "Rotterdam",
+  "kind": "cold storage logistics warehouse",
+  "criteria": [
+    "cold_storage_temperature_controlled",
+    "located_in_rotterdam_port_area"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T16:12:37.458Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 50000000,
+  "asked_at": "2026-12-06T16:11:51.964Z",
+  "places": [
+    {
+      "id": "rotterdam-cold-logistic-port-storage-warehouse-001",
+      "name": "Maersk Rotterdam Cold Store",
+      "address": null,
+      "area": "Maasvlakte II, Port of Rotterdam",
+      "website": "https://www.maersk.com/supply-chain-logistics/cold-chain-logistics/cold-storage/rotterdam",
+      "claims": [
+        {
+          "attribute": "cold_storage_temperature_controlled",
+          "value": "yes: GDP- and WDA-certified cold store offering temperature-controlled storage and distribution",
+          "source_url": "https://www.maersk.com/supply-chain-logistics/cold-chain-logistics/cold-storage/rotterdam",
+          "quote": "Located at Maasvlakte II in the Port of Rotterdam, our GDP- and WDA-certified cold store places temperature-controlled storage and distribution close to the point of arrival.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "located_in_rotterdam_port_area",
+          "value": "yes: located at Maasvlakte II in the Port of Rotterdam",
+          "source_url": "https://www.maersk.com/supply-chain-logistics/cold-chain-logistics/cold-storage/rotterdam",
+          "quote": "Located at Maasvlakte II in the Port of Rotterdam, our GDP- and WDA-certified cold store",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "rotterdam-cold-logistic-port-storage-warehouse-002",
+      "name": "Lineage Maasvlakte",
+      "address": null,
+      "area": "Maasvlakte, Port of Rotterdam",
+      "website": "https://www.onelineage.com/facilities/rotterdam-maasvlakte-netherlands",
+      "claims": [
+        {
+          "attribute": "cold_storage_temperature_controlled",
+          "value": "yes: automated cold storage facility",
+          "source_url": "https://www.onelineage.com/facilities/rotterdam-maasvlakte-netherlands",
+          "quote": "Lineage Maasvlakte delivers automated cold storage, port access, customs support and transloading",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "located_in_rotterdam_port_area",
+          "value": "yes: facility at Maasvlakte in Rotterdam with port access",
+          "source_url": "https://www.onelineage.com/facilities/rotterdam-maasvlakte-netherlands",
+          "quote": "Lineage Maasvlakte delivers automated cold storage, port access, customs support",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "rotterdam-cold-logistic-port-storage-warehouse-003",
+      "name": "Koelopslag Rotterdam Waalhaven warehouse (North European FoodGroup)",
+      "address": null,
+      "area": "Waalhaven, Port of Rotterdam",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "cold_storage_temperature_controlled",
+          "value": "yes: chilled, frozen and dry-goods warehouse with banana ripening rooms (per third-party directory; not verified on operator site)",
+          "source_url": "https://fernable.com/services/storage/netherlands/rotterdam",
+          "quote": "operates a chilled, frozen and dry-goods warehouse in Rotterdam-Waalhaven inside the Port of Rotterdam",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "located_in_rotterdam_port_area",
+          "value": "yes: in Rotterdam-Waalhaven inside the Port of Rotterdam",
+          "source_url": "https://fernable.com/services/storage/netherlands/rotterdam",
+          "quote": "operates a chilled, frozen and dry-goods warehouse in Rotterdam-Waalhaven inside the Port of Rotterdam",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.0565
+  },
+  "filled_seconds": 47.9,
+  "looks": [
+    {
+      "contributor": "0.0.11760540",
+      "at": "2026-12-06T16:13:41.527Z",
+      "added_places": 0,
+      "added_facts": 0,
+      "cost_usd": 0.0957
+    }
+  ]
+}

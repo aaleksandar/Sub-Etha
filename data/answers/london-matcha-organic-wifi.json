@@ -111,9 +111,42 @@
           "contributor": "0.0.11758592"
         }
       ]
+    },
+    {
+      "id": "london-matcha-organic-wifi-007",
+      "name": "MATCHADO / 抹茶堂 (King's Cross)",
+      "address": "119 Lower Stable Street, London N1C 4DR",
+      "area": "King's Cross",
+      "website": "https://matchado.co.uk",
+      "claims": [
+        {
+          "attribute": "organic_matcha",
+          "value": "yes: 100% Japanese premium organic matcha, per the Matchado London Facebook page (brand-level page covering its London cafes, including King's Cross)",
+          "source_url": "https://www.facebook.com/Matchado.london/",
+          "quote": "100% Japanese Premium Organic Matcha and sweets.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
     }
   ],
   "cost": {
     "usd": 0.4319
-  }
+  },
+  "looks": [
+    {
+      "contributor": "0.0.11760540",
+      "at": "2026-12-06T16:11:46.640Z",
+      "added_places": 1,
+      "added_facts": 1,
+      "cost_usd": 0.092
+    },
+    {
+      "contributor": "0.0.11758592",
+      "at": "2026-12-06T16:12:17.758Z",
+      "added_places": 0,
+      "added_facts": 0,
+      "cost_usd": 0.0883
+    }
+  ]
 }

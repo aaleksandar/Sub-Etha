@@ -62,10 +62,77 @@
           "contributor": "0.0.11758592"
         }
       ]
+    },
+    {
+      "id": "norway-charger-ev-fast-hotel-004",
+      "name": "Fru Haugans Hotel (Tesla Supercharger)",
+      "address": "39 Elvegata, Mosjøen 8656",
+      "area": "Mosjøen",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "ev_fast_charger",
+          "value": "yes: Tesla Supercharger with 6 stalls, up to 150 kW, open to Tesla and other CCS-compatible EVs, available at all times",
+          "source_url": "https://www.tesla.com/fr_CA/findus/location/supercharger/mosjoensupercharger",
+          "quote": "6 Superchargeurs Jusqu’à 150 kW maximum",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "norway-charger-ev-fast-hotel-005",
+      "name": "Wood Hotel (Tesla Supercharger)",
+      "address": "Nils Amblis veg 1A, Brumunddal 2380",
+      "area": "Brumunddal",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "ev_fast_charger",
+          "value": "yes: Tesla Supercharger with 20 stalls, up to 150 kW, open to Tesla and other CCS-compatible EVs",
+          "source_url": "https://www.tesla.com/no_NO/findus/location/supercharger/brumundalsupercharger",
+          "quote": "20 Superchargere Opptil 150 kW maks.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "norway-charger-ev-fast-hotel-006",
+      "name": "Hotel Union Geiranger",
+      "address": "Geirangervegen 101, 6216 Geiranger",
+      "area": "Geiranger",
+      "website": "https://www.hotelunion.no/en/parking--charging/",
+      "claims": [
+        {
+          "attribute": "ev_fast_charger",
+          "value": "yes: 1 rapid-charge point 50 kW, Type CHAdeMO / CSS Combo, available around the clock, listed by the hotel as at Norsk Fjordsenter (across from the hotel), not on the hotel's own forecourt",
+          "source_url": "https://www.hotelunion.no/en/parking--charging/",
+          "quote": "1 rapid-charge point 50 kW, Type CHAdeMO / CSS Combo",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
     }
   ],
   "cost": {
     "usd": 0.0514
   },
-  "filled_seconds": 28.8
+  "filled_seconds": 28.8,
+  "looks": [
+    {
+      "contributor": "0.0.11760540",
+      "at": "2026-12-06T16:13:01.610Z",
+      "added_places": 3,
+      "added_facts": 3,
+      "cost_usd": 0.0923
+    },
+    {
+      "contributor": "0.0.11758592",
+      "at": "2026-12-06T16:13:41.787Z",
+      "added_places": 0,
+      "added_facts": 0,
+      "cost_usd": 0.087
+    }
+  ]
 }

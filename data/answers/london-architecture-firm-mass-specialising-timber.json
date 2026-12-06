@@ -1,0 +1,79 @@
+{
+  "id": "london-architecture-firm-mass-specialising-timber",
+  "question": "architecture firms specialising in mass timber",
+  "city": "London",
+  "kind": "architecture firm",
+  "criteria": [
+    "mass_timber_specialism",
+    "london_office"
+  ],
+  "contributor": "0.0.11760540",
+  "gathered_at": "2026-12-06T16:07:32.210Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 50000000,
+  "asked_at": "2026-12-06T16:06:37.625Z",
+  "places": [
+    {
+      "id": "london-architecture-firm-mass-specialising-timber-001",
+      "name": "Waugh Thistleton Architects",
+      "address": "35 Pitfield Street, London N1 6HB",
+      "area": "Hoxton",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "mass_timber_specialism",
+          "value": "yes: completed Murray Grove, described as the world's first nine-story mass timber building, located in London (2009)",
+          "source_url": "https://www.skyscraper.org/tall-timber-lecture-series/",
+          "quote": "In 2009, they completed Murray Grove, the world's first nine-story mass timber building, located in London",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        },
+        {
+          "attribute": "london_office",
+          "value": "yes: studio listed at 35 Pitfield Street, London, N1 6HB",
+          "source_url": "https://find-an-architect.architecture.com/waugh-thistleton-architects/london",
+          "quote": "35 Pitfield Street , London , N1 6HB",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-architecture-firm-mass-specialising-timber-002",
+      "name": "Unknown Works",
+      "address": "Studio 8a, Stamford X, Gillett Street, London N16 8JH",
+      "area": "Stoke Newington / Dalston (Hackney)",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "mass_timber_specialism",
+          "value": "yes: CLT-based work, including the Armadillo, an experimental cross-laminated timber pavilion for the 2024 London Festival of Architecture",
+          "source_url": "https://archello.com/tag/cross-laminated-timber",
+          "quote": "London-based architecture and design studio Unknown Works has created the Armadillo, an experimental cross-laminated timber (CLT) pavilion",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.0679
+  },
+  "filled_seconds": 55.7,
+  "looks": [
+    {
+      "contributor": "0.0.11758592",
+      "at": "2026-12-06T16:07:54.543Z",
+      "added_places": 1,
+      "added_facts": 1,
+      "cost_usd": 0.0461
+    },
+    {
+      "contributor": "0.0.11760540",
+      "at": "2026-12-06T16:11:12.525Z",
+      "added_places": 0,
+      "added_facts": 0,
+      "cost_usd": 0.0882
+    }
+  ]
+}
