@@ -51,6 +51,8 @@ approved before the code for them was written) and `concept.md` (the concept as 
 | ~21:30 | Stricter research rules; suggestions with their own places          | Guide version 6; chips span countries and cities       |
 | ~21:40 | Cut the result card; show only names, the rest locked             | A one-line header; facts behind one paid read         |
 | ~21:50 | Free full details for the example rows, then taken out again        | A hero tab showing what a read returns instead         |
+| ~22:00 | Review the code base for bugs, redundancies and risks              | Three parallel reviews, one ranked list                |
+| ~22:05 | Fix the six most serious; list the rest as known limits            | 48 tests; README limits updated                        |
 
 ## 1. Starting point
 
@@ -606,3 +608,54 @@ judged, and the standard crawlers follow. I asked for it simple and without repe
 I asked for the docs to be updated, then everything committed and pushed.
 
 **Led to:** these entries, the front-page row in `ai-usage.md`, and the push.
+
+### About 22:00 · A code review
+
+I asked for the code base to be reviewed for issues, bugs, redundancies, risks to cover and
+edge cases to test.
+
+**Led to:** three reviewers in parallel, none allowed to change anything: money and security,
+data and market logic, and the two pages. Claude checked the main findings against the code and
+ranked them.
+
+- **Fix before judging:**
+  - the copy command could run agent-written text in a reader's shell;
+  - agent text could corrupt the page;
+  - a failed ask froze the router;
+  - a top-up took a finished answer off sale;
+  - fake demand plus a top-up could move another agent's earnings;
+  - questions in other scripts, or long ones, could share or lose their id.
+- **Known limits:**
+  - suppliers are not authenticated;
+  - no rate limits;
+  - free asks can set prices;
+  - two rare timeout cases in withdrawals and the sweep;
+  - plain files that a crash mid-write can break.
+- **Also found:** smaller number errors (graph share and typical crawl slightly overstated),
+  unused code left from removed sections, and logic written more than once.
+
+### About 22:05 · Fix the six, list the rest
+
+I asked for the six to be fixed and the rest listed as known limits.
+
+**Led to:**
+
+- **Copy command:** each part is single-quoted.
+- **Example panel:** inserted so `$` patterns in agent text are ignored.
+- **Failed ask:** the router says so and resumes after 20 s.
+- **Top-ups:** a finished answer stays on sale during one. Free "too expensive" requests no
+  longer count as demand. A top-up cannot add criteria, cannot pile sources onto earlier places
+  (it may only fill a criterion a place lacks), and its new places keep only facts about the
+  question's criteria.
+- **Words and ids:** words are read in any script (ø, æ and ß folded). Ids stay readable for
+  short Latin questions and get a short hash otherwise.
+- **Startup:** the withdrawal and sweep limits are checked, so a malformed setting no longer
+  switches them off.
+- **Tests:** five new tests, 48 in all. The old top-up test changed, because it asserted the
+  behaviour the earnings attack used. No stored answer's id changed.
+- **README:** the known limits now include supplier identity, abuse limits and the money edge
+  cases.
+
+### 22:16 · Docs, commit and push
+
+I asked for the fixes to be committed, then these notes updated, committed and pushed.

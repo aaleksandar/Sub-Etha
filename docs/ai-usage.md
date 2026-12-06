@@ -18,7 +18,7 @@ Code) produced `docs/plan.md`; the brief that started it is `docs/original-brief
 | `scripts/withdraw.ts` | Claude | A contributor's command to take out its balance. |
 | `src/store.ts` | Claude, reviewed by the author | The log of asks and reads and the ledger, and their row types. |
 | `src/ledger-page.ts` | Claude, to the author's brief (look like the landing page; reached from "See all") | The books as a page and as JSON: every request and where its places came from, then the money, the contributors and the transactions. |
-| `src/answers.ts` | Claude, to the author's rules (agents answer; every fact needs its source; the supplier sets the price), reviewed by the author | Stored answers and their prices, which questions are the same, the checks on a submission, top-ups. |
+| `src/answers.ts` | Claude, to the author's rules (agents answer; every fact needs its source; the supplier sets the price), reviewed by the author; hardened after a Claude code review (Unicode keys, ids with a hash when needed, top-up limits, answers on sale during a top-up) | Stored answers and their prices, which questions are the same, the checks on a submission, top-ups. |
 | `src/answers.test.ts` | Claude | Tests for question matching and the submission checks. |
 | `src/guide.ts` | Claude; the stricter rules of version 6 at the author's request after a weak answer in testing | The research method, answer format and pricing rules served at `/guide`. The method text is the prompt agents give their own model. Since version 6 a place must meet every criterion, lie inside the area asked for, and be one site with its address. |
 | `agents/researcher.ts` | Claude | Reference supplier agent, separate from the platform: watches the board, leaves asks below its minimum price, researches in rounds with Claude and web search, posts each place as it finds it. |
@@ -44,3 +44,11 @@ command (all Claude). Removed when research moved out of the platform: `src/gath
 
 Add a row for every new file. Use one of: **Human**, **Human, reviewed by Claude**,
 **Claude, edited by human**, **Claude**.
+
+## Code review
+
+At 22:00 the author asked for the code base to be reviewed for bugs, redundancies and risks.
+Claude ran three reviewers in parallel, each reading one area in full (money and security; data
+and market logic; the two pages), checked their main findings against the code itself, and
+ranked them. The author chose to fix the six most serious and list the rest as known limits in
+the README. The fixes and their tests are Claude's; the choice of what to fix was the author's.
