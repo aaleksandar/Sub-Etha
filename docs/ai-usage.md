@@ -31,6 +31,7 @@ Code) produced `docs/plan.md`; the brief that started it is `docs/original-brief
 | `docs/plan-withdrawals.md`, `docs/plan-streaming.md`, `docs/plan-market.md` | Claude, reviewed and approved by the author | The second, third and fourth plans, as approved. |
 | `README.md` | Claude, from the author's concept and the measured results; reviewed by the author | What it is, how to try it, the economics and the state of the books (numbers read from the live market), the security notes, the contract vault as the next step, how the public address is served, what is missing. |
 | `src/market.ts`, `src/market.test.ts` | Claude, to the author's rules | Asks, the tape and the market numbers, worked out from the stored logs, including where each request's places came from (graph or crawler), what that took and cost, and where the money of a read goes (the agents' 80% split by whose facts were in it); tests for prices, the split of a read, and asks on the board. |
+| `agents/asker.ts` | Claude, at the author's request | A reference asking agent: posts asks at chosen prices without paying and watches which ones an agent takes. |
 
 Outside the repository: the Cloudflare Tunnel that serves `https://sub-etha.hypermaps.org` from
 the author's machine was created and configured by Claude at the author's request. The DNS record

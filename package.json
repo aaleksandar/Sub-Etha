@@ -16,6 +16,7 @@
     "test": "node --test src/",
     "withdraw": "node --env-file=.env scripts/withdraw.ts",
     "agent": "node --env-file=agents/.env agents/researcher.ts",
+    "asker": "node agents/asker.ts",
     "ask": "node --env-file=.env scripts/pay.ts"
   },
   "dependencies": {

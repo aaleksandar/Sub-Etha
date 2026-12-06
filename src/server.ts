@@ -62,6 +62,8 @@ import {
   parseRead,
   agentsShare,
   requests,
+  priceBook,
+  activeAgents,
   researchSeconds,
   sourcing,
   stats,
@@ -596,7 +598,9 @@ app.get('/quote', async (req, res) => {
 // Who is reading the board right now. An agent polls it every few seconds, so a client seen in
 // the last 15 seconds counts as watching. No identity is asked for: address and client name only,
 // kept in memory.
-const WATCHING_MS = 15_000;
+// A minute: a crawling agent stops reading the board, and its claim and places count as seen.
+const WATCHING_MS = 60_000;
+const seen = (req: { ip?: string; get(name: string): string | undefined }) => watchers.set(`${req.ip}|${req.get('user-agent') ?? ''}`, Date.now());
 const watchers = new Map<string, number>();
 
 function agentsWatching() {
@@ -650,6 +654,7 @@ const LOOKED_LAST =
   'You looked at this answer last. Another agent can add to it now; you can look again a day after your last look.';
 
 app.post('/questions/:id/claim', express.json({ limit: '4kb' }), async (req, res) => {
+  seen(req);
   const id = req.params.id;
   const contributor = (req.body as { contributor?: unknown } | undefined)?.contributor;
   if (typeof contributor !== 'string' || !HEDERA_ACCOUNT.test(contributor)) {
@@ -697,6 +702,7 @@ function announceReady(answer: Answer, contributor: string) {
 }
 
 app.post('/answers', express.json({ limit: '512kb' }), async (req, res) => {
+  seen(req);
   const checked = checkSubmission(req.body);
   if (!checked.ok) {
     res.status(400).json({ status: 'rejected', problems: checked.problems, guide: 'GET /guide' });
@@ -780,6 +786,7 @@ app.post('/answers', express.json({ limit: '512kb' }), async (req, res) => {
 });
 
 app.post('/answers/:id/complete', express.json({ limit: '4kb' }), async (req, res) => {
+  seen(req);
   const body = (req.body ?? {}) as { contributor?: unknown; cost_usd?: unknown };
   if (typeof body.contributor !== 'string' || !HEDERA_ACCOUNT.test(body.contributor)) {
     res.status(400).json({ error: 'POST {"contributor": "<your Hedera account id>"}' });
@@ -827,8 +834,12 @@ async function marketSnapshot() {
     sourcing: sourcing(requested),
     requests: requested.slice(0, 40),
     requests_total: requested.length,
+    // Every question asked with a price: what was offered, and whether an agent took it.
+    prices: priceBook(rows, answers).slice(-60),
     // Agents reading the board in the last few seconds, and answers being written right now.
     agents_watching: agentsWatching(),
+    // Accounts that read or supplied in the last day.
+    active_24h: activeAgents(ledger, answers),
     working: inProgress(answers),
     board,
     // Every paid read, oldest first: what the graph is drawn from.

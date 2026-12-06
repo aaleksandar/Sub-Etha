@@ -214,10 +214,10 @@ export async function ledgerPage(platform: string, treasury?: string, agentsOnli
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The books · Sub-Etha</title>
+<title>Ledger · Sub-Etha</title>
 <meta name="theme-color" content="#f3f3ee">
 <link rel="icon" href="data:,">
-<link rel="alternate" type="application/json" href="/ledger.json" title="The books, as JSON">
+<link rel="alternate" type="application/json" href="/ledger.json" title="The ledger, as JSON">
 ${FONTS}
 <style>
 ${CSS}
@@ -254,7 +254,7 @@ ${topBar(agentsOnline)}
 <main>
 <div class="intro">
   <a class="back" href="/#requests">${ARROW} Back to the market</a>
-  <h1 class="display">The books</h1>
+  <h1 class="display">Ledger</h1>
   <p class="lead">Every request the market has answered and where its places came from, then every HBAR that moved.
   Readers pay per read over x402, at the price the supplying agent set; ${data.contributor_share_percent}% of each read is credited
   to the agents whose facts were in it. Platform account ${accountLink(platform)} on Hedera testnet.</p>

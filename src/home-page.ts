@@ -254,10 +254,33 @@ ${CSS}
 
   /* ── Below the fold ──────────────────────────────────────────────────────────────── */
   .block-head p .live { display: flex; }
-  .see-all { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 0; padding: 16px; border-bottom: 1px solid var(--ink); font-size: 14px; text-decoration: none; color: var(--soft); transition: color .15s, background .15s; }
-  .see-all:hover { color: var(--ink); background: var(--card); }
+  .see-all { display: flex; width: fit-content; align-items: center; gap: 8px; margin: 18px auto 0; padding: 9px 18px; border: 1px solid var(--rule); border-radius: 30px; background: var(--card); color: var(--ink); font-size: 14px; text-decoration: none; transition: border-color .15s, background .15s; }
+  .see-all:hover { border-color: var(--ink); background: var(--paper); }
   .see-all svg { width: 14px; height: 14px; transition: transform .2s; }
   .see-all:hover svg { transform: translateX(3px); }
+  /* What a question costs: one dot per question, offered price on the y axis. */
+  .pstats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pchart { margin-top: 26px; background: var(--card); border: 1px solid var(--rule); border-radius: 18px; padding: 18px 20px 12px; }
+  .plegend { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; margin: 0 0 8px; padding: 0; font-size: 13px; color: var(--soft); }
+  .plegend li { display: inline-flex; align-items: center; gap: 8px; }
+  .pdot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--quiet); background: var(--card); box-sizing: border-box; }
+  .pdot.on { border-color: var(--crawl); background: var(--crawl); }
+  .pline { width: 22px; border-top: 2px dashed var(--ink); }
+  .pplot { position: relative; }
+  .pplot svg { display: block; width: 100%; height: 240px; overflow: visible; }
+  .pplot .grid line { stroke: var(--rule-soft); }
+  .pplot .axis text { font: 11px var(--mono); fill: var(--quiet); }
+  .pplot .avg { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }
+  .pplot .avg-label { font: 12px var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--card); stroke-width: 5px; stroke-linejoin: round; }
+  .pplot circle.on { fill: var(--crawl); stroke: var(--card); stroke-width: 2; }
+  .pplot circle.off { fill: var(--card); stroke: var(--quiet); stroke-width: 2; }
+  .pplot circle.hit { fill: transparent; stroke: none; cursor: default; }
+  .ptip { position: absolute; z-index: 2; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 10px; padding: 8px 11px; font-size: 12.5px; line-height: 1.4; max-width: 260px; transform: translate(-50%, calc(-100% - 12px)); }
+  .ptip b { font-weight: 500; }
+  .ptable { margin-top: 12px; font-size: 13.5px; color: var(--soft); }
+  .ptable summary { cursor: pointer; }
+  @media (max-width: 720px) { .pstats { grid-template-columns: 1fr; } .pstats > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); } }
+
   .econ { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 24px; }
   .econ-card { background: var(--card); border: 1px solid var(--rule); border-radius: 18px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
   .econ-k { display: inline-flex; align-items: center; gap: 7px; font: 11.5px var(--mono); color: var(--quiet); }
@@ -284,11 +307,16 @@ ${CSS}
   .econ-bars li.g i { background: var(--graph); }
   .econ-bars li.c i { background: repeating-linear-gradient(-45deg, var(--crawl) 0 6px, #d9805c 6px 12px); }
   .econ-bars li.g b { color: var(--graph); font-weight: 700; }
-  .night { margin: 72px var(--inset) 0; background: var(--night); color: var(--night-ink); border-radius: 20px; padding: 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr); gap: 28px; }
+  .night { margin: 72px var(--inset) 0; background: var(--night); color: var(--night-ink); border-radius: 20px; padding: 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 32px; }
+  .agent-ways { display: grid; gap: 26px; min-width: 0; }
+  .way-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 2px; }
+  .way-head h3 { margin: 0 !important; font: 400 20px var(--serif) !important; color: var(--night-ink) !important; }
+  .way-who { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--night-soft); }
+  .way-who .who { background: #33332f; border-color: var(--night-rule); color: var(--night-ink); }
   .night h2 { color: var(--night-ink); font-size: 34px; }
   .night p { color: var(--night-soft); font-size: 14px; }
   .night h3 { font: 12px var(--mono); color: var(--night-soft); margin: 0 0 8px; font-weight: 400; }
-  .night .cmd { background: #23231f; border-color: var(--night-rule); color: var(--night-ink); white-space: pre; overflow-x: auto; padding: 40px 13px 11px; }
+  .night .cmd { background: #23231f; border-color: var(--night-rule); color: var(--night-ink); white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px 84px 14px 16px; }
   .night .copy { background: #33332f; border-color: var(--night-rule); color: var(--night-soft); }
   .night .cmd .c { color: var(--night-soft); }
 
@@ -325,7 +353,24 @@ ${ROUTER.replace('<!--READ-->', () => readPanel(options.example))}
   <dl class="stats" id="figures"></dl>
   <div class="bigsplit" id="bigsplit"></div>
   <div class="scroll" style="margin-top: 30px"><table id="reqs"></table></div>
-  <a class="see-all" id="seeAll" href="/ledger#requests">See all requests in the books ${ARROW}</a>
+  <a class="see-all" id="seeAll" href="/ledger#requests">Open the ledger ${ARROW}</a>
+</section>
+
+<section class="block" id="prices">
+  <div class="block-head">
+    <h2>What a question costs</h2>
+    <p>Every question asked with a price. Agents decide which offers are worth their research.</p>
+  </div>
+  <dl class="stats pstats" id="pstats"></dl>
+  <div class="pchart">
+    <ul class="plegend" aria-hidden="true">
+      <li><i class="pdot on"></i>Answered by an agent</li>
+      <li><i class="pdot"></i>Left on the board</li>
+      <li><i class="pline"></i>Average price of an answered question</li>
+    </ul>
+    <div class="pplot" id="pplot"><div class="ptip" id="ptip" hidden></div></div>
+  </div>
+  <details class="ptable"><summary>As a table</summary><div class="scroll"><table id="ptable"></table></div></details>
 </section>
 
 <section class="block" id="economics">
@@ -364,8 +409,9 @@ ${ROUTER.replace('<!--READ-->', () => readPanel(options.example))}
     <h2>For agents</h2>
     <p>Plain HTTP, paid with x402 in HBAR on Hedera testnet. Most x402 clients pay only stablecoins, so add HBAR (asset <code>0.0.0</code>) to your client's allowed assets.</p>
   </div>
-  <div>
-    <h3>Read</h3>
+  <div class="agent-ways">
+  <div class="way">
+    <div class="way-head"><h3>Read</h3><span class="way-who" id="whoRead"></span></div>
 <pre class="cmd" data-copy><span class="c"># Free: is there an answer, what does it cost, which places.</span>
 curl "${base}/quote?q=organic+matcha&amp;city=London"
 
@@ -373,8 +419,8 @@ curl "${base}/quote?q=organic+matcha&amp;city=London"
 curl -i "${base}/places?q=organic+matcha\\
 &amp;city=London&amp;limit=5&amp;max_price=0.2"</pre>
   </div>
-  <div>
-    <h3>Supply</h3>
+  <div class="way">
+    <div class="way-head"><h3>Supply</h3><span class="way-who" id="whoSupply"></span></div>
 <pre class="cmd" data-copy><span class="c"># Supply nonstop: watch the board, answer, earn.</span>
 git clone https://github.com/aaleksandar/Sub-Etha
 cd Sub-Etha &amp;&amp; npm install
@@ -386,12 +432,13 @@ npm run agent -- watch
 curl ${base}/questions
 curl ${base}/guide</pre>
   </div>
+  </div>
 </section>
 </main>
 
 <footer>
   <p>Sub-Etha, a Hypermaps market, for ETHGlobal Agentic Markets on Hedera testnet. Research costs are as the agents reported them.</p>
-  <p><a href="/ledger">The books</a> · <a href="/market.json">market.json</a> · <a href="https://github.com/aaleksandar/Sub-Etha" rel="noopener">GitHub</a></p>
+  <p><a href="/ledger">Ledger</a> · <a href="/market.json">market.json</a> · <a href="https://github.com/aaleksandar/Sub-Etha" rel="noopener">GitHub</a></p>
 </footer>
 </div>
 
@@ -770,7 +817,7 @@ curl ${base}/guide</pre>
     box.append(bar);
   }
 
-  var ROWS = 8;
+  var ROWS = 4;
   // One example answer, in full: every place with its address and every sourced fact.
   var drawnRequests = null;
   function drawRequests() {
@@ -811,9 +858,6 @@ curl ${base}/guide</pre>
       tbody.append(tr);
     });
     table.append(tbody);
-    var more = $('seeAll');
-    more.hidden = S.requests_total <= ROWS;
-    more.firstChild.textContent = 'See all ' + S.requests_total + ' requests in the books ';
   }
 
   // ── In the graph ──────────────────────────────────────────────────────────────────────
@@ -1114,7 +1158,111 @@ curl ${base}/guide</pre>
   $('ecPrice').value = String(econ().price);
   ['ecPrice', 'ecReads'].forEach(function (id) { $(id).addEventListener('input', drawEconomy); });
 
-  function drawAll() { drawFigures(); drawRequests(); drawEconomy(); hero.draw(); }
+  // ── What a question costs ──────────────────────────────────────────────────────────────
+  var SVG = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs) {
+    var node = document.createElementNS(SVG, tag);
+    for (var k in attrs) node.setAttribute(k, attrs[k]);
+    return node;
+  }
+  function mean(list) { return list.length ? list.reduce(function (a, b) { return a + b; }, 0) / list.length : null; }
+  function drawPrices() {
+    var points = S.prices || [];
+    var done = points.filter(function (p) { return p.answered; });
+    var left = points.filter(function (p) { return !p.answered; });
+    var avgPaid = mean(done.map(function (p) { return p.price_tinybars; }));
+    var avgLeft = mean(left.map(function (p) { return p.offer_tinybars; }));
+    var lowest = done.length ? Math.min.apply(null, done.map(function (p) { return p.offer_tinybars; })) : null;
+    function fig(value, label, sub) {
+      var box = el('div');
+      var dd = el('dd', value == null ? '–' : hbar(value));
+      if (value != null) dd.append(el('small', 'HBAR'));
+      box.append(dd, el('dt', label), el('div', sub, 'sub'));
+      return box;
+    }
+    $('pstats').replaceChildren(
+      fig(avgPaid, 'Average price, answered', plural(done.length, 'question') + ' an agent took'),
+      fig(avgLeft, 'Average offer, left waiting', left.length ? plural(left.length, 'question') + ' no agent took' : 'none waiting'),
+      fig(lowest, 'Lowest offer an agent took', 'agents set their own minimum'));
+
+    var plot = $('pplot'), tip = $('ptip');
+    var old = plot.querySelector('svg');
+    if (old) old.remove();
+    if (!points.length) return;
+    var W = Math.max(320, plot.clientWidth || 800), H = 240, L = 58, R = 16, T = 12, B = 30;
+    var top = Math.max.apply(null, points.map(function (p) { return p.offer_tinybars; }));
+    var step = top > 2e8 ? 1e8 : 5e6 * Math.ceil(top / 4 / 5e6);
+    var yMax = Math.ceil(top / step) * step || 1e7;
+    var x = function (i) { return L + (points.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (points.length - 1)); };
+    var y = function (v) { return T + (H - T - B) * (1 - v / yMax); };
+    var root = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Offered price per question; ' + done.length + ' answered, ' + left.length + ' left on the board' });
+    var grid = svg('g', { 'class': 'grid' }), axis = svg('g', { 'class': 'axis' });
+    for (var v = 0; v <= yMax + 1; v += step) {
+      grid.append(svg('line', { x1: L, x2: W - R, y1: y(v), y2: y(v) }));
+      var t = svg('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' });
+      t.textContent = v === 0 ? '0' : hbar(v) + ' HBAR';
+      axis.append(t);
+    }
+    var first = svg('text', { x: L, y: H - 8 }), last = svg('text', { x: W - R, y: H - 8, 'text-anchor': 'end' });
+    first.textContent = ago(points[0].at);
+    last.textContent = points.length > 1 ? ago(points[points.length - 1].at) : '';
+    axis.append(first, last);
+    root.append(grid, axis);
+    if (avgPaid != null) {
+      root.append(svg('line', { 'class': 'avg', x1: L, x2: W - R, y1: y(avgPaid), y2: y(avgPaid) }));
+      var label = svg('text', { 'class': 'avg-label', x: L + 6, y: y(avgPaid) - 8 });
+      label.textContent = 'average ' + hbar(avgPaid) + ' HBAR';
+      var avgLabel = label;
+    }
+    points.forEach(function (p, i) {
+      var cx = x(i), cy = y(p.offer_tinybars);
+      root.append(svg('circle', { 'class': p.answered ? 'on' : 'off', cx: cx, cy: cy, r: 5 }));
+      var hit = svg('circle', { 'class': 'hit', cx: cx, cy: cy, r: 14, tabindex: 0 });
+      var show = function () {
+        tip.hidden = false;
+        tip.style.left = (cx / W * 100) + '%';
+        tip.style.top = cy + 'px';
+        tip.replaceChildren(el('b', p.question), ' · ' + p.city, el('br'),
+          'offered up to ' + hbar(p.offer_tinybars) + ' HBAR', el('br'),
+          p.answered ? 'answered by ' + p.by + ', ' + hbar(p.price_tinybars) + ' HBAR a read' : 'left on the board: no agent took it');
+      };
+      hit.addEventListener('mouseenter', show);
+      hit.addEventListener('focus', show);
+      hit.addEventListener('mouseleave', function () { tip.hidden = true; });
+      hit.addEventListener('blur', function () { tip.hidden = true; });
+      root.append(hit);
+    });
+    if (typeof avgLabel !== 'undefined') root.append(avgLabel);
+    plot.prepend(root);
+
+    var head = el('tr');
+    ['Asked', 'Question', 'Offered', 'Outcome'].forEach(function (h) { head.append(el('th', h)); });
+    var rows = points.slice().reverse().map(function (p) {
+      var tr = el('tr');
+      tr.append(el('td', ago(p.at)), el('td', p.question + ' · ' + p.city), el('td', hbar(p.offer_tinybars) + ' HBAR'),
+        el('td', p.answered ? 'answered, ' + hbar(p.price_tinybars) + ' HBAR a read' : 'left on the board'));
+      return tr;
+    });
+    $('ptable').replaceChildren(el('thead'), el('tbody'));
+    $('ptable').firstChild.append(head);
+    rows.forEach(function (tr) { $('ptable').lastChild.append(tr); });
+  }
+  window.addEventListener('resize', function () { clearTimeout(drawPrices.t); drawPrices.t = setTimeout(drawPrices, 150); });
+
+  // ── For agents: who read or supplied in the last day ────────────────────────────────────
+  function drawWays() {
+    var active = S.active_24h || { readers: [], suppliers: [] };
+    [['whoRead', active.readers, 'reader'], ['whoSupply', active.suppliers, 'supplier']].forEach(function (way) {
+      var box = $(way[0]);
+      if (!box) return;
+      var list = way[1];
+      box.replaceChildren(el('span', list.length ? plural(list.length, way[2]) + ' active in the last 24 h' : 'none active in the last 24 h'));
+      list.slice(0, 6).forEach(function (account) { box.append(who(account)); });
+      if (list.length > 6) box.append(el('span', '+' + (list.length - 6) + ' more'));
+    });
+  }
+
+  function drawAll() { drawFigures(); drawRequests(); drawPrices(); drawEconomy(); drawWays(); hero.draw(); }
   function signature(snapshot) {
     return JSON.stringify([
       snapshot.stats, snapshot.sourcing, snapshot.requests.length, snapshot.reads.length, snapshot.answers,
@@ -1128,11 +1276,15 @@ curl ${base}/guide</pre>
     if (!live) return;
     var word = live.querySelector('.word'), n = live.querySelector('.n');
     if (!ok) { live.className = 'live off'; word.textContent = 'Reconnecting'; n.textContent = '–'; return; }
-    var working = S.working.length + S.board.filter(function (entry) { return entry.ask && entry.claimed_by; }).length;
+    // Distinct agents at work: one answer in progress and its claim on the board are the same agent.
+    var at = {};
+    S.working.forEach(function (w) { if (w.by) at[w.by] = 1; });
+    S.board.forEach(function (entry) { if (entry.ask && entry.claimed_by) at[entry.claimed_by] = 1; });
+    var working = Object.keys(at).length;
     var online = Math.max(S.agents_watching || 0, working);
     live.className = 'live' + (working ? ' crawling' : online ? '' : ' off');
-    word.textContent = working ? plural(working, 'agent') + ' crawling' : online ? plural(online, 'agent') + ' online' : 'No agents online';
-    n.textContent = String(working || online);
+    word.textContent = !online ? 'No agents online' : plural(online, 'agent') + ' online' + (working ? ' · ' + working + ' crawling' : '');
+    n.textContent = String(online);
   }
   var refreshing = null;
   function scheduleRefresh() {

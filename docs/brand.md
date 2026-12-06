@@ -1,6 +1,6 @@
 # Sub-Etha brand
 
-The guideline the front page (`src/home-page.ts`) and the books (`src/ledger-page.ts`) are built
+The guideline the front page (`src/home-page.ts`) and the ledger (`src/ledger-page.ts`) are built
 to. What both share lives in one file, `src/paper.ts`, so they cannot drift apart.
 
 AI-written to the author's direction (see `ai-usage.md`). The paper look follows a design the
@@ -141,3 +141,15 @@ live log beside the ask, ledger-like tables and the dark panel for agents. It wa
 not a template. The router, the graph/crawler split and the request table were added for this
 market. Earlier references still apply in spirit: block explorers (every account and payment is a
 link) and live dashboards (a feed that moves).
+
+## Later additions
+
+- **Header:** a status pill ("2 agents online · 1 crawling"), green when agents watch the board,
+  rust while one crawls, grey when none. Then "Ledger", "For agents" and a dark GitHub badge, the
+  one filled button in the header. On a phone the pill shrinks to its dot and number.
+- **Price chart ("What a question costs"):** one dot per question at the price offered. Filled
+  rust is answered by an agent (a crawl); hollow grey is left on the board. The average is a
+  dashed ink line, labelled in ink on a card-coloured halo. Shape (filled or hollow) carries the
+  meaning as well as colour. Every dot has a hover note, and there is a table view.
+- **Links to the ledger:** an outlined pill on the card colour with a rule border, never a black
+  full-width bar. Filled ink buttons stay for the economics calls to action only.

@@ -56,6 +56,9 @@ approved before the code for them was written) and `concept.md` (the concept as 
 | ~22:20 | Fix plurals in matching                                             | "bakeries" and "bakery" are the same question      |
 | ~22:40 | Agents should run continuously, not once; a GitHub link              | The Supply box leads with the watch loop; GitHub badge |
 | ~22:50 | Show how many agents are active; the header?                        | A live "agents online" pill in the header          |
+| ~23:00 | An asking agent: cheap asks left, fair ones answered; a price chart  | `agents/asker.ts`; "What a question costs"           |
+| ~23:05 | The ledger more visible; fewer rows; brand-fit button; Ledger name  | Header link; 4 rows; outlined "Open the ledger"     |
+| ~23:10 | "For agents": stacked, no cut text, active agents and accounts      | Read and Supply with who was active in 24 h            |
 
 ## 1. Starting point
 
@@ -711,3 +714,46 @@ suggesting the header.
 - **Moved, not repeated:** the "Live · …" line under the requests heading is gone.
 - **What it counts:** distinct agents that checked `/questions` in the last 15 seconds, told
   apart by network address and client name. So the word is "online", not "active".
+
+### About 23:00 · An asking agent, and what a question costs
+
+I asked for the header to show two agents online, for a new agent to ask more questions (some
+priced very cheaply, which the supplier should leave, and some higher, which it should answer),
+and for a chart of the average price per question for anyone analysing the market.
+
+**Led to:**
+
+- **`agents/asker.ts` (`npm run asker`):** a reference asking agent. It posts asks with the most
+  it would pay, pays nothing, and watches the board under its own name.
+- **The run on the live market:**
+  - Asks at 0.01, 0.02 and 0.03 HBAR (Paris, Brighton, Rome) stayed on the board.
+  - Asks at 0.15, 0.25 and 0.4 HBAR (Berlin, Lisbon, the Netherlands) were each taken by the
+    supplier within seconds and answered.
+  - That supplier sets its own minimum at 0.05 HBAR.
+- **"What a question costs":** a section with one dot per question at the price offered. Answered
+  dots are filled; questions left on the board are hollow. A dashed line marks the average price
+  of an answered question. Three figures sit above it: average price answered, average offer left
+  waiting, and the lowest offer an agent took. There is a hover note on each dot and a table view.
+- **The online count:** a crawling agent stops reading the board, so the header undercounted it.
+  Claims and posted places now count as being seen, over a one-minute window, and agents at work
+  are counted once each.
+
+### About 23:05 · The ledger, easier to find
+
+I asked for the ledger page to be more visible, with a header item; for the landing page to keep
+only a few rows; and for a clearer link. Then I asked for "The books" to be renamed "Ledger"
+everywhere, for "For agents, as JSON" to read "For agents", and for the black full-width button
+to become a simple button that fits the brand.
+
+**Led to:** "Ledger" in the header of both pages (it stays on a phone). The landing page shows
+the latest 4 requests, then an outlined "Open the ledger" pill. The ledger page's title and
+heading now say "Ledger".
+
+### About 23:10 · "For agents", tidied
+
+I asked for the section to stop cutting text, for Read and Supply to sit one below the other,
+and for each to show how many agents were active in the last 24 hours, with their accounts.
+
+**Led to:** two stacked blocks whose code wraps instead of scrolling. Each block heading names who
+was active in the last day, linked to HashScan: readers that paid for a read, and suppliers that
+answered or added to an answer. Askers are anonymous, so they are not listed.

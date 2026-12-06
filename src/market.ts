@@ -410,3 +410,68 @@ export function sourcing(list: Request[]) {
     research_usd_per_place: crawled ? Math.round((research / crawled) * 10000) / 10000 : null,
   };
 }
+
+// ── What a question costs ─────────────────────────────────────────────────────────────────────
+
+export type PricePoint = {
+  at: string;
+  question: string;
+  city: string;
+  /** The most a reader offered for one read: the highest of its asks. */
+  offer_tinybars: number;
+  /** Whether an agent took it and answered. */
+  answered: boolean;
+  /** The answer's price per read, once answered. */
+  price_tinybars: number | null;
+  by: string | null;
+};
+
+/**
+ * Every question asked with a price, oldest first: what was offered, and whether an agent took it.
+ * One point per question, however many times it was asked.
+ */
+export function priceBook(rows: QuestionRow[], answers: Answer[]): PricePoint[] {
+  const byKey = new Map(answers.map((answer) => [questionKey(answer.question, answer.city), answer]));
+  const points = new Map<string, PricePoint>();
+  for (const row of rows) {
+    if (!isAsk(row)) continue;
+    const key = questionKey(row.question, row.city);
+    const known = points.get(key);
+    if (known) {
+      known.offer_tinybars = Math.max(known.offer_tinybars, row.max_price_tinybars);
+      continue;
+    }
+    const answer = byKey.get(key);
+    const answered = Boolean(answer && isSellable(answer));
+    points.set(key, {
+      at: row.at,
+      question: row.question,
+      city: row.city,
+      offer_tinybars: row.max_price_tinybars,
+      answered,
+      price_tinybars: answered ? priceOf(answer!) : null,
+      by: answered ? answer!.contributor : null,
+    });
+  }
+  return [...points.values()].sort((a, b) => a.at.localeCompare(b.at));
+}
+
+/**
+ * The agents active in the last day, by Hedera account: readers that paid for a read, and
+ * suppliers that answered or added to an answer. Asks are anonymous, so askers are not listed.
+ */
+export function activeAgents(ledger: LedgerRow[], answers: Answer[], now = Date.now()) {
+  const since = now - 24 * 60 * 60 * 1000;
+  const recent = (at: string | undefined) => Boolean(at) && Date.parse(at!) >= since;
+  const readers = new Set<string>();
+  for (const row of ledger) {
+    if (row.type === 'sale' && row.answer_id && row.payer && recent(row.at)) readers.add(row.payer);
+  }
+  const suppliers = new Set<string>();
+  for (const answer of answers) {
+    if (recent(answer.gathered_at)) suppliers.add(answer.contributor);
+    for (const look of answer.looks ?? []) if (recent(look.at)) suppliers.add(look.contributor);
+    if (answer.adding) suppliers.add(answer.adding.contributor);
+  }
+  return { readers: [...readers].sort(), suppliers: [...suppliers].sort() };
+}
