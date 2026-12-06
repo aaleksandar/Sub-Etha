@@ -63,6 +63,7 @@ export const CSS = `
   .tries.center { justify-content: center; }
   .tries button { max-width: 100%; text-align: left; background: var(--card); border: 1px solid var(--rule); border-radius: 30px; padding: 4px 12px; color: var(--soft); transition: border-color .15s, color .15s; }
   .tries button:hover { border-color: var(--ink); color: var(--ink); }
+  .tries button .where { color: var(--quiet); }
 
   /* Who acted, as a mark: shape and colour together. Green: served from the graph. Rust: a crawler. */
   .mk { width: 9px; height: 9px; display: inline-block; flex: none; }

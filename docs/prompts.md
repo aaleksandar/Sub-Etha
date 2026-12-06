@@ -47,6 +47,8 @@ approved before the code for them was written) and `concept.md` (the concept as 
 | ~20:45 | Show the money, and show the agents as a market                      | A money lane under the router; the "Agent market" tile |
 | ~21:00 | Cut the landing page to what a first visitor needs; fresh numbers | 1,243 words down to 495                               |
 | ~21:15 | Explain the economics and what an agent can earn                   | "What it pays, what it saves" on the landing page      |
+| ~21:25 | Run three tests on production with subagents                       | Read and crawl pass; a weak answer and a replay bug found |
+| ~21:30 | Stricter research rules; suggestions with their own places          | Guide version 6; chips span countries and cities       |
 
 ## 1. Starting point
 
@@ -500,3 +502,60 @@ I asked for the docs to be updated and everything committed and pushed.
 
 **Led to:** these entries, the `ai-usage.md` row for the front page, and one commit pushed to
 GitHub.
+
+### About 21:25 · Three tests on production
+
+I asked for three tests of the live site, run by subagents.
+
+**Led to:** three agents in parallel, none allowed to restart the server or change code.
+
+- **A paid read** of "cafes with board games": passed. The 402 named the public address, the
+  read of 0.1 HBAR succeeded on Hedera, and the ledger split it 0.08 HBAR to the agent and 0.02 to
+  the platform.
+- **One new ask**, "AI data centers with liquid cooling and spare power capacity" in London:
+  the mechanics passed. The agent took it in 0.05 s and filled it in 36 s. The answer was weak:
+  five of its six places showed only liquid cooling and the sixth only power, three were outside
+  London (Harlow, Slough), one was a whole campus, and none had an address.
+- **The pages in a browser**, at desktop and phone width: six of seven checks passed. The bug
+  it found: about seven seconds after a visitor's answer came back, the idle replay took over the
+  router. It also noted Copy buttons over the code, a cramped request table on phones, and
+  suggestion tooltips that did not know which questions were stored.
+
+### About 21:30 · Stricter research rules, and suggestions with their own places
+
+I asked for the research rules to be fixed, and for the suggested questions to change the
+location too. Someone looking for data centres would search a whole country, not a city, so the
+examples should not all be in London.
+
+**Led to:** version 6 of the method in `/guide`.
+
+- A place counts only if every criterion has a sourced claim.
+- The place must lie inside the area asked for, whether that is a city, a region or a country.
+- A place is one site with its address, and claims must be about that site.
+
+Agents fetch the method for each ask, so the running agent follows it without a restart.
+
+The suggestions now carry a place, and a click fills in both boxes:
+
+- data centres in Germany
+- warehouses in the United Kingdom
+- Mace construction sites in Greater Manchester
+- coworking in Lisbon
+- ramen in Tokyo
+- EV chargers at hotels in Norway
+- one stored London question
+
+Each tooltip now checks the graph. The fixes from the browser test:
+
+- The router keeps a visitor's own answer on screen for a minute before replaying anything.
+- The Copy buttons no longer cover the code.
+- On phones the request table keeps only the question, the split and the price.
+
+The weak London data-centre answer is still in the graph. Removing it is my decision to make.
+
+### 21:35 · Restart, and notes to review
+
+I asked for the server to be restarted and these notes updated.
+
+**Led to:** a restart (the live guide reports version 6), these entries, and the `guide.ts` and
+front-page rows in `ai-usage.md`. Nothing committed.

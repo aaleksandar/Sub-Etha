@@ -229,7 +229,7 @@ ${CSS}
   .night h2 { color: var(--night-ink); font-size: 34px; }
   .night p { color: var(--night-soft); font-size: 14px; }
   .night h3 { font: 12px var(--mono); color: var(--night-soft); margin: 0 0 8px; font-weight: 400; }
-  .night .cmd { background: #23231f; border-color: var(--night-rule); color: var(--night-ink); white-space: pre; overflow-x: auto; }
+  .night .cmd { background: #23231f; border-color: var(--night-rule); color: var(--night-ink); white-space: pre; overflow-x: auto; padding: 40px 13px 11px; }
   .night .copy { background: #33332f; border-color: var(--night-rule); color: var(--night-soft); }
   .night .cmd .c { color: var(--night-soft); }
 
@@ -243,6 +243,11 @@ ${CSS}
     .money-k, .money-out { grid-column: 1 / -1; justify-content: flex-start; }
     .route-read > div:nth-child(3) { border-left: 0; padding-left: 0; }
     .night, .econ { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    #reqs th:nth-child(1), #reqs td:nth-child(1), #reqs th:nth-child(4), #reqs td:nth-child(4),
+    #reqs th:nth-child(5), #reqs td:nth-child(5), #reqs th:nth-child(7), #reqs td:nth-child(7) { display: none; }
+    #reqs .split { min-width: 90px; }
   }
 </style>
 </head>
@@ -583,7 +588,7 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
       later(function () { R.busy = false; }, r.crawled ? 6000 : 3600);
     };
     var ambient = function (first) {
-      if (R.mineAt || R.busy || (document.hidden && first !== true) || !S.requests.length) return;
+      if (R.mineAt || R.busy || (R.heldUntil && Date.now() < R.heldUntil) || (document.hidden && first !== true) || !S.requests.length) return;
       play(S.requests[R.replay % Math.min(S.requests.length, 12)]);
       R.replay++;
     };
@@ -617,6 +622,7 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
         if (q.read_split_tinybars) showMoney('Each read pays', q.price_tinybars, q.read_split_tinybars);
         cap.replaceChildren(el('b', 'Your request'), ': all ' + q.places + ' places were already in the graph. First crawled' + (q.research_seconds ? ' in ' + dur(q.research_seconds) : '') + (q.research_usd != null ? ' for ' + usd(q.research_usd) : '') + '; yours took no research.');
         R.mineAt = null;
+        R.heldUntil = Date.now() + 60000; // keep the visitor's answer on screen
       } else if (stage === 'crawl') {
         nodes.graph.classList.add('skip');
         $('rtGraphSub').textContent = 'nothing stored for this yet';
@@ -659,6 +665,7 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
         var took = R.mineAt ? Math.round((Date.now() - R.mineAt) / 1000) : null;
         cancel();
         R.mineAt = null; R.crawling = false; R.by = null;
+        R.heldUntil = Date.now() + 60000;
         nodes.crawl.classList.remove('working');
         cap.classList.remove('waiting');
         cap.replaceChildren(el('b', 'Your request'), ': crawled' + (took ? ' in ' + dur(took) : '') + ', and now in the graph for everyone after you');
@@ -911,22 +918,33 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
 
   var tries = $('tries');
   tries.append('Try ');
-  // Serious, professional questions mixed with everyday ones. Two come from the graph, so one
-  // click shows an answer coming back at once; the rest go out to the crawlers.
-  var inGraph = S.answers.slice(0, 2).map(function (a) { return a.question; });
+  // Serious, professional questions mixed with everyday ones, each with a place that fits it: a
+  // country for data centres and warehouses, a region, cities beyond London. A click fills in both.
+  var stored = function (q, where) {
+    return S.answers.some(function (a) { return a.question.toLowerCase() === q.toLowerCase() && a.city.toLowerCase() === where.toLowerCase(); });
+  };
+  var everyday = S.answers.filter(function (a) { return a.city !== 'United Kingdom'; })[0];
   var suggestions = [
-    'AI data centers with liquid cooling and spare power capacity',
-    inGraph[0],
-    'active construction sites run by Mace',
-    'warehouses to let with 10m clear height and EV charging',
-    inGraph[1],
-    'libraries open late',
+    { q: 'AI data centers with liquid cooling and spare power capacity', where: 'Germany' },
+    { q: 'warehouses to let with 10m clear height and EV charging', where: 'United Kingdom' },
+    { q: 'active construction sites run by Mace', where: 'Greater Manchester' },
+    everyday ? { q: everyday.question, where: everyday.city } : null,
+    { q: 'coworking spaces with phone booths and 24/7 access', where: 'Lisbon' },
+    { q: 'ramen shops open after midnight', where: 'Tokyo' },
+    { q: 'EV fast chargers at hotels', where: 'Norway' },
   ].filter(Boolean);
-  suggestions.forEach(function (question) {
-    var button = el('button', question);
+  suggestions.forEach(function (s) {
+    var button = el('button');
     button.type = 'button';
-    button.title = inGraph.indexOf(question) >= 0 ? 'Already in the graph: comes back at once' : 'Not in the graph yet: an agent will crawl it';
-    button.addEventListener('click', function () { form.elements.q.value = question; form.elements.q.dispatchEvent(new Event('input')); form.elements.q.focus(); });
+    button.append(s.q, el('span', ' · ' + s.where, 'where'));
+    button.title = stored(s.q, s.where) ? 'Already in the graph: comes back at once' : 'Not in the graph yet: an agent will crawl it';
+    button.addEventListener('click', function () {
+      form.elements.q.value = s.q;
+      form.elements.city.value = s.where;
+      form.elements.q.dispatchEvent(new Event('input'));
+      form.elements.city.dispatchEvent(new Event('input'));
+      form.elements.q.focus();
+    });
     tries.append(button);
   });
 

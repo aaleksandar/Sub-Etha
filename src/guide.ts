@@ -19,13 +19,21 @@ First split the question into the kind of place (for example "cafe", "coworking 
 criterion. Then, for every place, record what a source says about each criterion.
 
 Rules:
+- A place answers the question only if it meets EVERY criterion. Before you report a place, find
+  a sourced claim for each criterion. If you cannot source one of them, or a source says it is
+  not met, leave the place out. Three places that meet everything beat ten that half do.
+- The place must be inside the area asked for, whether that is a city, a region or a country.
+  A place just outside it (a neighbouring town, a nearby county) does not count.
+- One place is one site: a single building or venue with its own address, not a company, a
+  brand or a group of sites. Give the street address with postcode whenever a source states it.
 - Every claim needs the URL of the page it came from and a short verbatim quote from that page
   (under 25 words) that supports it. No source, no claim: never guess.
 - A claim's attribute must be one of the criteria you listed. Its value says what the source
-  states, for example "yes: ceremonial-grade organic matcha from Uji" or "no".
-- Only include a place if at least one criterion has a sourced claim.
-- Prefer the venue's own website. Independent guides and news articles are fine. Google Maps,
-  Yelp, TripAdvisor and Foursquare are not accepted as sources.
+  states, for example "yes: ceremonial-grade organic matcha from Uji". A claim must be about
+  this place itself, not about its owner in general or a different site.
+- Prefer the venue's or operator's own website. Independent guides and news articles are fine
+  for a fact the venue does not publish. Google Maps, Yelp, TripAdvisor and Foursquare are not
+  accepted as sources.
 - If two sources disagree, keep both claims.
 - Skip places that have closed.
 
@@ -37,10 +45,8 @@ PLACE {"name": "string", "address": "street address with postcode, or null", "ar
 DONE
 
 - Write the PLAN line first, before you search.
-- Write one PLACE line for each place as soon as it has one sourced claim, and before you look
-  for the next place. Never save places up for the end.
-- Write your first PLACE line after at most three searches. A place you are sure of now is worth
-  more than a complete list later.
+- Write one PLACE line for each place as soon as it has a sourced claim for every criterion, and
+  before you look for the next place. Never save places up for the end.
 - Each line is the keyword, a space, then one JSON object on a single line.
 - Write DONE on its own line when you have no more places.`;
 
@@ -50,7 +56,8 @@ export function guide(contributorSharePercent: number) {
     // 3: a finished answer can be topped up by another contributor.
     // 4: reads are paid. Asks carry a maximum price; an answer has a price per read.
     // 5: asks have no deadline. They wait on the board until answered.
-    version: 5,
+    // 6: a place must meet every criterion, lie inside the area asked for, and be one site.
+    version: 6,
     what:
       'How to supply place data here. You choose the data source: a crawler, a model with web search, an API you ' +
       'are licensed to resell, your own dataset. The platform checks the format, not how you got it.',
