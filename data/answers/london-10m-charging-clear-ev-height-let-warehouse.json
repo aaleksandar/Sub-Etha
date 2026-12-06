@@ -1,0 +1,89 @@
+{
+  "id": "london-10m-charging-clear-ev-height-let-warehouse",
+  "question": "warehouses to let with 10m clear height and EV charging",
+  "city": "London",
+  "kind": "warehouse to let",
+  "criteria": [
+    "clear_height_10m",
+    "ev_charging"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T14:00:16.047Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 20000000,
+  "asked_at": "2026-12-06T13:59:58.078Z",
+  "places": [
+    {
+      "id": "london-10m-charging-clear-ev-height-let-warehouse-001",
+      "name": "SEGRO Park Clapham",
+      "address": "SW4 6LY, London",
+      "area": "Clapham",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "clear_height_10m",
+          "value": "yes: 10.5 m clear height",
+          "source_url": "https://www.rightmove.co.uk/commercial-property-to-let/South-West-London/warehouses.html",
+          "quote": "SEGRO Park Clapham, London, SW4 6LY: Top Specification · 10.5 m clear height",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-10m-charging-clear-ev-height-let-warehouse-002",
+      "name": "Unit 46-50 Standard Road, Park Royal",
+      "address": null,
+      "area": "Park Royal",
+      "website": "https://telsar.search-prop.com/properties/214015-unit-46-50-standard-road-park-royal",
+      "claims": [
+        {
+          "attribute": "ev_charging",
+          "value": "yes: 10 electric vehicle charging points included",
+          "source_url": "https://telsar.search-prop.com/properties/214015-unit-46-50-standard-road-park-royal",
+          "quote": "10x electric vehicle charging points are also included with the property.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-10m-charging-clear-ev-height-let-warehouse-003",
+      "name": "Unit 200, Valor Park East Circular (Phase 2)",
+      "address": null,
+      "area": "East Ham",
+      "website": "https://www.lsh.co.uk/find/properties/london/london/2053080",
+      "claims": [
+        {
+          "attribute": "clear_height_10m",
+          "value": "yes: 10m clear internal eaves height (listing states eaves, not clear height)",
+          "source_url": "https://www.lsh.co.uk/find/properties/london/london/2053080",
+          "quote": "10m clear internal eaves height",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-10m-charging-clear-ev-height-let-warehouse-004",
+      "name": "Unit 400, Valor Park East Circular Phase 2",
+      "address": "Unit 400, Valor Park East Circular Phase 2, Jenkins Lane, Barking, London, IG11 0AD",
+      "area": "Barking",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "ev_charging",
+          "value": "yes: BREEAM Excellent with PV cells and EV charging",
+          "source_url": "https://rightmove.co.uk/properties/150734315",
+          "quote": "BREEAM Excellent with PV cells and EV charging",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.094
+  },
+  "filled_seconds": 43.3
+}
