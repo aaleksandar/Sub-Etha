@@ -1,0 +1,76 @@
+{
+  "id": "london-bar-natural-wine",
+  "question": "wine bars with natural wine",
+  "city": "London",
+  "kind": "wine bar",
+  "criteria": [
+    "natural_wine"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T08:51:22.521Z",
+  "crawler": "claude-opus-5-5 with web search",
+  "places": [
+    {
+      "id": "london-bar-natural-wine-001",
+      "name": "Bar Crispin",
+      "address": null,
+      "area": "Soho (Kingly Street)",
+      "website": "https://barcrispin.com",
+      "claims": [
+        {
+          "attribute": "natural_wine",
+          "value": "yes: natural wine bar focusing on low-intervention wines from small growers",
+          "source_url": "https://www.sevenrooms.com/explore/barcrispin/reservations/create/search/",
+          "quote": "Bar Crispin is a natural wine bar and all-day restaurant on Kingly Street, Soho",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "natural_wine",
+          "value": "yes: all bottles natural",
+          "source_url": "https://thenudge.com/bar-crispin/",
+          "quote": "The bottles are all natural",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bar-natural-wine-002",
+      "name": "Cadet",
+      "address": "57 Newington Green, London N16 9PX",
+      "area": "Newington Green",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "natural_wine",
+          "value": "yes: natural wine bar collaboration with importers Beattie & Roberts",
+          "source_url": "https://starwinelist.com/wine-place/cadet",
+          "quote": "A natural wine bar collaboration between importers Beattie & Roberts",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bar-natural-wine-003",
+      "name": "Newcomer Wines",
+      "address": "5 Dalston Lane, London E8 3FT",
+      "area": "Dalston",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "natural_wine",
+          "value": "yes: Austrian specialist, expanded to natural wines from across Europe",
+          "source_url": "https://www.hot-dinners.com/London-restaurants/East-London/newcomer-wines-daltson-bar",
+          "quote": "They've now expanded to feature natural wines from further afield in Europe.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.7035
+  }
+}

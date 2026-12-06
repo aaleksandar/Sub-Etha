@@ -1,0 +1,203 @@
+{
+  "id": "london-broth-ramen-restaurant-vegetarian",
+  "question": "ramen restaurants with vegetarian broth",
+  "city": "London",
+  "kind": "ramen restaurant",
+  "criteria": [
+    "vegetarian_broth"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T08:52:27.215Z",
+  "crawler": "claude-opus-5-5 with web search",
+  "places": [
+    {
+      "id": "london-broth-ramen-restaurant-vegetarian-001",
+      "name": "Ramen Danbo Wimbledon",
+      "address": null,
+      "area": "Wimbledon",
+      "website": "https://ramendanbo.com/our-menu-london/",
+      "claims": [
+        {
+          "attribute": "vegetarian_broth",
+          "value": "yes: a separate vegan menu with four ramen types, all built on a vegan broth base",
+          "source_url": "https://ramendanbo.com/our-menu-london/",
+          "quote": "All 4 ramen types are variations of our Vegan Broth base",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-broth-ramen-restaurant-vegetarian-002",
+      "name": "Kanada-Ya",
+      "address": null,
+      "area": "Central London (multiple branches)",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "vegetarian_broth",
+          "value": "yes: Vegan Kinoko & Chashu Tofu Ramen in a mushroom and soy milk broth",
+          "source_url": "https://vegoutmag.com/food-and-drink/vegan-ramen-london/",
+          "quote": "featuring a mushroom-soy milk broth, tofu, spring onion, and wood ear mushrooms",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-broth-ramen-restaurant-vegetarian-003",
+      "name": "Tonkotsu",
+      "address": null,
+      "area": "Multiple London locations",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "vegetarian_broth",
+          "value": "yes: miso mushroom broth ramen, plus a curried pumpkin ramen in a pumpkin, squash and soy milk base",
+          "source_url": "https://www.countryandtownhouse.com/food-and-drink/best-ramen-london/",
+          "quote": "the miso mushroom broth topped with shiitake, kale, enoki mushrooms and more",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-broth-ramen-restaurant-vegetarian-004",
+      "name": "Shoryu Ramen",
+      "address": null,
+      "area": "Multiple London locations",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "vegetarian_broth",
+          "value": "yes: a vegan ramen made with soy milk, shiitake mushroom and miso",
+          "source_url": "https://www.londonxlondon.com/ramen-restaurants-london/",
+          "quote": "there’s a vegan dish comprising lighter sonyu milk, shiitake mushroom, miso and a string of noodles",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-broth-ramen-restaurant-vegetarian-005",
+      "name": "Tenmaru",
+      "address": null,
+      "area": "London",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "vegetarian_broth",
+          "value": "yes: a separate vegan ramen section with a vegan broth",
+          "source_url": "https://spinach.guide/venues/tenmaru-16994/",
+          "quote": "specializing in ramen with a notably rich and flavorful vegan broth that many diners rave about",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-broth-ramen-restaurant-vegetarian-006",
+      "name": "Itadaki Zen",
+      "address": null,
+      "area": "King's Cross",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "vegetarian_broth",
+          "value": "yes: fully vegan Japanese restaurant, so all its ramen is plant-based",
+          "source_url": "https://vegoutmag.com/food-and-drink/vegan-ramen-london/",
+          "quote": "Itadakizen serves up a delicious and authentic selection of plant-based ramen",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-broth-ramen-restaurant-vegetarian-007",
+      "name": "Koi Ramen",
+      "address": null,
+      "area": "Multiple London locations",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "vegetarian_broth",
+          "value": "yes: a vegan miso ramen",
+          "source_url": "https://www.countryandtownhouse.com/food-and-drink/best-ramen-london/",
+          "quote": "you can also order a vegan ramen, with tofu, spring onions and miso",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-broth-ramen-restaurant-vegetarian-008",
+      "name": "Taro",
+      "address": null,
+      "area": "London",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "vegetarian_broth",
+          "value": "yes: a mixed vegetable vegan ramen",
+          "source_url": "https://www.londonxlondon.com/ramen-restaurants-london/",
+          "quote": "Their mixed vegetable variation is one of the best vegan ramen in London.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-broth-ramen-restaurant-vegetarian-009",
+      "name": "Bone Daddies",
+      "address": null,
+      "area": "Multiple London locations (Soho, Old Street, Putney and others)",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "vegetarian_broth",
+          "value": "yes: plant-based, vegan and vegetarian broths",
+          "source_url": "https://www.culturecalling.com/london/restaurants/bone-daddies",
+          "quote": "There's also plant-based, vegan and vegetarian broths with gluten-free options for the noodles.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "vegetarian_broth",
+          "value": "yes: Spicy Miso Ramen made with a meat-free 'no-bone' broth (Putney menu)",
+          "source_url": "https://restaurantguru.com/Bone-Daddies-Putney-London/menu",
+          "quote": "Spicy Miso Ramen* Bone Daddies homemade no-bone broth, 3 miso tare, chilli garlic tofu",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-broth-ramen-restaurant-vegetarian-010",
+      "name": "Hakata Ramen + Bar",
+      "address": "177 Bermondsey St, London SE1 3UW",
+      "area": "Bermondsey",
+      "website": "https://www.hakata.co.uk",
+      "claims": [
+        {
+          "attribute": "vegetarian_broth",
+          "value": "yes: five vegan broths, including vegan tonkotsu, shoyu, miso and spicy miso",
+          "source_url": "https://homegirllondon.com/hakata-ramen-bermondsey-street-london-se1/",
+          "quote": "Tonkotsu (vegan Tonkotsu with fried tofu and soy mince), Kumamoto (vegan Tonkotsu with burnt garlic oil)",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "vegetarian_broth",
+          "value": "yes: you can choose a meat broth or one of five vegan options",
+          "source_url": "https://www.squaremeal.co.uk/restaurants/hakata-ramen-bar_15916",
+          "quote": "whether you opt for a meat-based broth or one of five vegan options",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.6575
+  }
+}

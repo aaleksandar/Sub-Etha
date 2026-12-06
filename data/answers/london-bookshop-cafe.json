@@ -1,0 +1,381 @@
+{
+  "id": "london-bookshop-cafe",
+  "question": "bookshops with a cafe",
+  "city": "London",
+  "kind": "bookshop",
+  "criteria": [
+    "cafe"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T08:49:24.061Z",
+  "crawler": "claude-opus-5-5 with web search",
+  "places": [
+    {
+      "id": "london-bookshop-cafe-001",
+      "name": "Foyles Charing Cross Road",
+      "address": "107 Charing Cross Road, London WC2H 0DT",
+      "area": "Soho / West End",
+      "website": "https://www.foyles.co.uk",
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: The Café at Foyles on the fifth floor, serving Extract coffee, Canton tea, meals, wine",
+          "source_url": "https://www.foyles.co.uk/shops/shops-london-charing-cross-cafe",
+          "quote": "Occupying the fifth floor of our iconic London Charing Cross Road bookshop, The Café at Foyles is the perfect place to stop for a drink or meal.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-002",
+      "name": "Waterstones Trafalgar Square",
+      "address": "The Grand Building, Trafalgar Square, London WC2N 5EJ",
+      "area": "Trafalgar Square / Charing Cross",
+      "website": "https://www.waterstones.com/bookshops/trafalgar-square",
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: Café W on the first floor with a view of the square",
+          "source_url": "https://www.waterstones.com/bookshops/trafalgar-square",
+          "quote": "simply relax with a coffee in our Café W which boasts a wonderful view of the famous square.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-003",
+      "name": "Waterstones Piccadilly",
+      "address": "203-206 Piccadilly, London W1J 9HD",
+      "area": "Piccadilly / St James's",
+      "website": "https://www.waterstones.com/bookshops/piccadilly",
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: two cafes and a bar/restaurant",
+          "source_url": "https://www.timeout.com/london/books/londons-best-bookshops",
+          "quote": "features six floors of books alongside two cafes and a bar/restaurant",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "cafe",
+          "value": "yes: Emberton's Cafe in the basement, plus others",
+          "source_url": "https://www.culturalwednesday.co.uk/top-five-london-bookshops/",
+          "quote": "Downstairs in the basement is Emberton's Cafe open until 7pm every evening it has comfy chairs and tables.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-004",
+      "name": "The Common Press",
+      "address": null,
+      "area": "Shoreditch (also Dalston)",
+      "website": "https://www.commonpress.co.uk/",
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: queer bookshop café, bar and community hub",
+          "source_url": "https://www.commonpress.co.uk/",
+          "quote": "London's intersectional queer bookshop cafe, bar and community hub.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-005",
+      "name": "London Review Bookshop (St John café)",
+      "address": "14 Bury Place, London WC1A 2JL",
+      "area": "Bloomsbury",
+      "website": "https://londonreviewbookshop.co.uk",
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: small St John-run cafe inside the bookshop",
+          "source_url": "https://www.theinfatuation.com/london/guides/best-bookshop-cafes-london",
+          "quote": "This hover-for-a-table, small cafe is part of the London Review Bookshop",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "cafe",
+          "value": "the original London Review Cake Shop closed in 2024",
+          "source_url": "https://www.hyggecottages.com/9-london-bookshop-cafes-to-add-to-your-weekend-bucket-list/",
+          "quote": "The much-loved London Review Cake Shop closed in 2024 after 17 years",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-006",
+      "name": "Lala Books",
+      "address": "4A Grove Lane, London SE5 8SY",
+      "area": "Camberwell",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: bookshop-meets-cafe",
+          "source_url": "https://www.theinfatuation.com/london/guides/best-bookshop-cafes-london",
+          "quote": "a stop-off at Lala Books, a bookshop-meets-cafe tucked away in Camberwell.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-007",
+      "name": "Paper and Cup",
+      "address": "18 Calvert Avenue, London E2 7JP",
+      "area": "Shoreditch",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: second-hand books with cakes and coffee",
+          "source_url": "https://booksandbao.com/bookish-cafes-bars-london/",
+          "quote": "Paper and Cup sells second-hand novels, local artists' works, wonderful cakes, and mountainous mugs of coffee",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-008",
+      "name": "Nomad Books",
+      "address": "781 Fulham Road, London SW6 5HP",
+      "area": "Fulham",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: bookshop-café",
+          "source_url": "https://www.culturecalling.com/london/food-and-drink/features/bookshop-cafes-in-london",
+          "quote": "As the space is a bookshop-café, it's easy to settle down with an espresso",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-009",
+      "name": "Maison Assouline (Swans Bar)",
+      "address": "196A Piccadilly, London W1J 9EY",
+      "area": "Piccadilly",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: Swans Bar serving afternoon tea and cocktails inside the bookshop",
+          "source_url": "https://www.diaryofalondoness.com/best-bookshop-cafes-london/",
+          "quote": "step into Swan's Bar for sumptuous Afternoon Tea and cocktails.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-010",
+      "name": "Phlox Books",
+      "address": "159 Francis Road, London E10 6NT",
+      "area": "Leyton",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: books, booze and coffee (Allpress espresso)",
+          "source_url": "https://theculturetrip.com/europe/united-kingdom/england/london/articles/top-10-bookshop-cafes-in-london",
+          "quote": "Phlox Books is an independent bookshop specialising in books, booze and coffee.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-011",
+      "name": "Books for Cooks",
+      "address": "4 Blenheim Crescent, London W11 1NN",
+      "area": "Notting Hill",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: tiny café at the back cooking recipes from the books; lunch, no bookings",
+          "source_url": "https://www.timeout.com/london/restaurants/books-for-cooks",
+          "quote": "the good value lunch in the tiny café at the back of this specialist cookbook shop",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-012",
+      "name": "Pickled Pepper Books",
+      "address": "10 Middle Lane, London N8 8PL",
+      "area": "Crouch End",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: children's bookshop, cafe and events space",
+          "source_url": "https://near.st/shop/pickled-pepper-books",
+          "quote": "Pickled Pepper Books is a specialist children's bookshop, cafe and events space in Crouch End, North London.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-013",
+      "name": "Rye Books",
+      "address": "47 North Cross Road, London SE22 9ET",
+      "area": "East Dulwich",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: serves coffee and brownies",
+          "source_url": "https://www.theresident.co.uk/news/21486590.9-best-independent-bookshops-south-east-london/",
+          "quote": "serving up a mean cup of coffee and a brownie.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-014",
+      "name": "Morocco Bound Bookshop",
+      "address": "1a Morocco Street, London SE1 3HB",
+      "area": "Bermondsey",
+      "website": "https://moroccobound.co.uk",
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: bookshop that is also a cafe, bar and beer shop",
+          "source_url": "https://bookshop.org/shop/moroccoboundbookshop",
+          "quote": "Our shop is also a cafe, bar and beer shop selling a curated selection of books",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-015",
+      "name": "BookBar",
+      "address": "166 Blackstock Road, London N5 1HA",
+      "area": "Highbury / Islington",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: bookshop-meets-wine-bar with coffee by day",
+          "source_url": "https://www.designmynight.com/london/bars/islington/bookbar",
+          "quote": "BookBar in Islington is a cosy, community-driven bookshop-meets-wine-bar",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-016",
+      "name": "Review Bookshop",
+      "address": "131 Bellenden Road, London SE15 4QY",
+      "area": "Peckham",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: fresh coffee with outside garden seating",
+          "source_url": "https://www.culturecalling.com/london/food-and-drink/features/bookshop-cafes-in-london",
+          "quote": "you can buy a book and then take advantage of the outside garden with a fresh coffee for company.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-017",
+      "name": "Paperback Coffee & Books",
+      "address": "73 St Mary's Road, London W5 5RG",
+      "area": "Ealing",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: bookshop café combining coffee with books",
+          "source_url": "https://www.hyggecottages.com/9-london-bookshop-cafes-to-add-to-your-weekend-bucket-list/",
+          "quote": "Paperback Coffee & Books brings the bookshop café concept to Ealing",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-018",
+      "name": "Clerkenwell's Coffee & Books",
+      "address": null,
+      "area": "Clerkenwell",
+      "website": "https://www.clerkenwellbooks.co.uk",
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: combined bookstore and coffee shop",
+          "source_url": "https://www.clerkenwellbooks.co.uk/about-us",
+          "quote": "Clerkenwell's Coffee & Books is more than just a bookstore and coffee shop",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-019",
+      "name": "Arthur Probsthain (Tea & Tattle)",
+      "address": "41 Great Russell Street, London WC1B 3PE",
+      "area": "Bloomsbury",
+      "website": "https://www.teaandtattle.com/bookshop",
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: Tea & Tattle tea room serving afternoon tea in the bookshop building",
+          "source_url": "https://whatshotblog.com/specialist-bookshops-london/",
+          "quote": "perhaps better known today for the tea room that sits on top of it: Tea & Tattle.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "cafe",
+          "value": "yes: tea room downstairs at the bookshop",
+          "source_url": "https://www.tripexpert.com/london/restaurants/tea-and-tattle",
+          "quote": "The Tea and Tattle is the downstairs affair at the Arthur Probsthain bookshop on Great Russell Street.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bookshop-cafe-020",
+      "name": "Waterstones Gower Street",
+      "address": "82 Gower Street, London WC1E 6EQ",
+      "area": "Bloomsbury",
+      "website": "https://www.waterstones.com",
+      "claims": [
+        {
+          "attribute": "cafe",
+          "value": "yes: in-store café (Dillons Café); had a zero hygiene rating after a January inspection, which Waterstones says it has fixed",
+          "source_url": "https://www.camdennewjournal.co.uk/article/inspectors-found-mice-at-famous-bookshops-cafe-report-reveals",
+          "quote": "The problems at Dillons Café, in Gower Street, were uncovered in January",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.7821
+  }
+}

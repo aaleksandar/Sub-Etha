@@ -1,0 +1,119 @@
+{
+  "id": "london-matcha-organic-wifi",
+  "question": "organic matcha with wifi",
+  "city": "London",
+  "kind": "place",
+  "criteria": [
+    "organic_matcha"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T08:44:52.883Z",
+  "crawler": "claude-opus-5-5 with web search",
+  "places": [
+    {
+      "id": "london-matcha-organic-wifi-001",
+      "name": "KARVE Café Victoria",
+      "address": "Unit 2, 123 Buckingham Palace Rd, London SW1W 9SH",
+      "area": "Victoria",
+      "website": "https://karve.club/cafe",
+      "claims": [
+        {
+          "attribute": "organic_matcha",
+          "value": "yes: every matcha drink uses organic Japanese matcha from Lalani & Co",
+          "source_url": "https://karve.club/matcha-london",
+          "quote": "Yes — every matcha drink is made with organic Japanese matcha supplied by Lalani & Co, the London tea merchants.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-matcha-organic-wifi-002",
+      "name": "Artist Cafe London",
+      "address": null,
+      "area": "Shoreditch / Old Street",
+      "website": "https://artistcafelondon.co.uk/",
+      "claims": [
+        {
+          "attribute": "organic_matcha",
+          "value": "yes: organic matcha latte, hot or iced",
+          "source_url": "https://artistcafelondon.co.uk/matcha/",
+          "quote": "Our tea-led café drinks include organic matcha latte, signature matcha blends and Japanese Hojicha Latte",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-matcha-organic-wifi-003",
+      "name": "Tombo",
+      "address": null,
+      "area": "South Kensington",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "organic_matcha",
+          "value": "yes: a menu section for organic ceremonial matcha",
+          "source_url": "https://www.japannakama.co.uk/food/recommendations/matcha-drinking-spots-london/",
+          "quote": "In Tombo Café's diverse menu, it has a category dedicated to its organic ceremonial matcha and hōjicha drink.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-matcha-organic-wifi-004",
+      "name": "Farmacy",
+      "address": null,
+      "area": "Notting Hill",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "organic_matcha",
+          "value": "yes: matcha latte made with organic ceremonial matcha",
+          "source_url": "https://dailydish.co.uk/16-cafes-serving-the-best-matcha-in-london/",
+          "quote": "Made with organic ceremonial matcha and your choice of plant-based milk",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-matcha-organic-wifi-005",
+      "name": "Tea & Tattle",
+      "address": null,
+      "area": "South Kensington",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "organic_matcha",
+          "value": "yes (per guide): specialises in organic teas, including a matcha latte",
+          "source_url": "https://fernytide.com/16-cafes-serving-the-best-matcha-in-london/",
+          "quote": "Tea & Tattle specializes in organic, ethically sourced teas, including a standout matcha latte.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-matcha-organic-wifi-006",
+      "name": "Kioskafé",
+      "address": null,
+      "area": "Camden",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "organic_matcha",
+          "value": "yes (per guide): organic matcha powder",
+          "source_url": "https://fernytide.com/16-cafes-serving-the-best-matcha-in-london/",
+          "quote": "They use organic, finely ground matcha powder, whisked to perfection for a smooth, balanced taste.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.4319
+  }
+}

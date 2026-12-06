@@ -4,6 +4,9 @@
 // crawler and inference they choose, and submit the result here. The platform checks the shape:
 // every fact must name a declared criterion and carry the URL it came from and a quote.
 //
+// An answer can arrive whole or place by place: a contributor posts with `more: true` while it is
+// still researching, so whoever is waiting sees each place as it is found.
+//
 // AI-written to the author's rule, reviewed by the author (see docs/ai-usage.md).
 
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
@@ -34,6 +37,10 @@ export type Answer = {
   criteria: string[];
   contributor: string;
   gathered_at: string;
+  /** False while the contributor is still adding places. Missing means complete. */
+  complete?: false;
+  /** When the last place was added to an answer in progress. */
+  updated_at?: string;
   /** Optional, in the contributor's own words: what it crawled with. */
   crawler?: string;
   /** Optional and self-reported: what the research cost the contributor. */
@@ -71,12 +78,17 @@ const singular = (word: string) => (word.length > 3 && word.endsWith('s') && !wo
  * question and goes to the board.
  */
 export function questionKey(question: string, city: string): string {
+  return `${cityKey(city)}|${questionTerms(question).join(' ') || question.trim().toLowerCase()}`;
+}
+
+/** The meaningful words of a question, singular and sorted. */
+export function questionTerms(question: string): string[] {
   const all = words(question);
   const kept = all.filter((word) => !FILLER.has(word) && !FILLER.has(singular(word))).map(singular);
-  const terms = [...new Set(kept.length > 0 ? kept : all)].sort();
-  const place = words(city).join('-') || city.trim().toLowerCase();
-  return `${place}|${terms.join(' ') || question.trim().toLowerCase()}`;
+  return [...new Set(kept.length > 0 ? kept : all)].sort();
 }
+
+const cityKey = (city: string) => words(city).join('-') || city.trim().toLowerCase();
 
 /** The id of a question on the board, and of its answer once it has one. */
 export const questionId = (question: string, city: string) =>
@@ -98,6 +110,33 @@ export async function loadAnswers(): Promise<Answer[]> {
 export async function findAnswer(question: string, city: string): Promise<Answer | null> {
   const key = questionKey(question, city);
   return (await loadAnswers()).find((answer) => questionKey(answer.question, answer.city) === key) ?? null;
+}
+
+/** An answer in progress that has gone quiet this long is treated as finished. */
+export const QUIET_MS = 3 * 60 * 1000;
+
+export const isComplete = (answer: Answer, now = Date.now()) =>
+  answer.complete !== false || now - Date.parse(answer.updated_at ?? answer.gathered_at) > QUIET_MS;
+
+/**
+ * Stored answers for the same city that share words with a question it does not answer. Shown
+ * at once on a miss, while the real answer is being researched.
+ */
+export function relatedTo(question: string, city: string, answers: Answer[]) {
+  const key = questionKey(question, city);
+  const terms = new Set(questionTerms(question));
+  return answers
+    .filter((answer) => cityKey(answer.city) === cityKey(city) && questionKey(answer.question, answer.city) !== key)
+    .map((answer) => ({
+      question: answer.question,
+      city: answer.city,
+      shared_words: questionTerms(answer.question).filter((term) => terms.has(term)),
+      places: answer.places.length,
+      ask: `/places?q=${encodeURIComponent(answer.question)}&city=${encodeURIComponent(answer.city)}`,
+    }))
+    .filter((entry) => entry.shared_words.length > 0)
+    .sort((a, b) => b.shared_words.length - a.shared_words.length)
+    .slice(0, 3);
 }
 
 // ── What an agent submits ───────────────────────────────────────────────────────────────────
@@ -162,6 +201,10 @@ export const Submission = z
       )
       .min(1)
       .max(50),
+    more: z
+      .boolean()
+      .optional()
+      .describe('true: more places are coming for this question. Post each place as you find it, then POST /answers/<id>/complete.'),
     crawler: z.string().trim().max(200).optional().describe('Optional: what you crawled with.'),
     cost_usd: z.number().min(0).max(1000).optional().describe('Optional: what the research cost you.'),
   })
@@ -189,40 +232,113 @@ export function checkSubmission(body: unknown): { ok: true; submission: Submissi
   };
 }
 
-/** Turns an accepted submission into a stored answer. Returns null if the question already has one. */
-export async function storeAnswer(submission: Submission): Promise<Answer | null> {
-  const { question, city, contributor } = submission;
-  if (await findAnswer(question, city)) return null;
+// ── Storing: whole answers, and answers built up place by place ─────────────────────────────
 
-  const id = questionId(question, city);
-  const retrieved = new Date().toISOString().slice(0, 10);
-  const answer: Answer = {
-    id,
-    question,
-    city,
-    kind: submission.kind,
-    criteria: submission.criteria,
-    contributor,
-    gathered_at: new Date().toISOString(),
-    ...(submission.crawler ? { crawler: submission.crawler } : {}),
-    ...(submission.cost_usd !== undefined ? { cost: { usd: submission.cost_usd } } : {}),
-    places: submission.places.map((place, index) => ({
-      id: `${id}-${String(index + 1).padStart(3, '0')}`,
+const placeKey = (name: string) => words(name).join(' ');
+
+/** What a submission may do, given what is already stored for its question. */
+export function decide(existing: Answer | null, contributor: string, now = Date.now()): 'create' | 'append' | 'exists' | 'not_yours' {
+  if (!existing) return 'create';
+  if (isComplete(existing, now)) return 'exists';
+  return existing.contributor === contributor ? 'append' : 'not_yours';
+}
+
+/**
+ * Adds a submission's places to an answer (a new, empty one or one in progress) and returns the
+ * places that are new. A place already there, by name, gains any facts it did not have.
+ */
+export function addPlaces(answer: Answer, submission: Submission, now = new Date()): Place[] {
+  const retrieved = now.toISOString().slice(0, 10);
+  const added: Place[] = [];
+
+  for (const criterion of submission.criteria) {
+    if (!answer.criteria.includes(criterion) && answer.criteria.length < 10) answer.criteria.push(criterion);
+  }
+  for (const place of submission.places) {
+    const claims = place.claims.map((claim) => ({ ...claim, retrieved, contributor: submission.contributor }));
+    const known = answer.places.find((entry) => placeKey(entry.name) === placeKey(place.name));
+    if (known) {
+      for (const claim of claims) {
+        const has = known.claims.some((c) => c.attribute === claim.attribute && c.source_url === claim.source_url);
+        if (!has && known.claims.length < 10) known.claims.push(claim);
+      }
+      continue;
+    }
+    if (answer.places.length >= 50) continue;
+    const entry: Place = {
+      id: `${answer.id}-${String(answer.places.length + 1).padStart(3, '0')}`,
       name: place.name,
       address: place.address ?? null,
       area: place.area ?? '',
       website: place.website ?? null,
-      claims: place.claims.map((claim) => ({ ...claim, retrieved, contributor })),
-    })),
-  };
-
-  await mkdir(ANSWERS_DIR, { recursive: true });
-  try {
-    // 'wx' fails if the file exists, so two agents submitting at once cannot both win.
-    await writeFile(new URL(`${id}.json`, ANSWERS_DIR), JSON.stringify(answer, null, 2) + '\n', { flag: 'wx' });
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'EEXIST') return null;
-    throw error;
+      claims,
+    };
+    answer.places.push(entry);
+    added.push(entry);
   }
-  return answer;
+
+  if (submission.more) {
+    answer.complete = false;
+    answer.updated_at = now.toISOString();
+  } else {
+    delete answer.complete;
+    delete answer.updated_at;
+  }
+  return added;
+}
+
+const fileOf = (id: string) => new URL(`${id}.json`, ANSWERS_DIR);
+const save = (answer: Answer, flag: 'w' | 'wx') => writeFile(fileOf(answer.id), JSON.stringify(answer, null, 2) + '\n', { flag });
+
+// Writes happen one at a time, so two posts for the same answer cannot overwrite each other.
+let writes: Promise<unknown> = Promise.resolve();
+function oneAtATime<T>(job: () => Promise<T>): Promise<T> {
+  const result = writes.then(job);
+  writes = result.catch(() => undefined);
+  return result;
+}
+
+export type Stored =
+  | { outcome: 'created' | 'appended'; answer: Answer; added: Place[] }
+  | { outcome: 'exists' | 'not_yours'; answer: Answer };
+
+/** Stores a checked submission: a new answer, or more places for the contributor's own answer in progress. */
+export function storeAnswer(submission: Submission): Promise<Stored> {
+  return oneAtATime(async () => {
+    const { question, city, contributor } = submission;
+    const existing = await findAnswer(question, city);
+    const action = decide(existing, contributor);
+    if (action === 'exists' || action === 'not_yours') return { outcome: action, answer: existing! };
+
+    const answer: Answer = existing ?? {
+      id: questionId(question, city),
+      question,
+      city,
+      kind: submission.kind,
+      criteria: [],
+      contributor,
+      gathered_at: new Date().toISOString(),
+      ...(submission.crawler ? { crawler: submission.crawler } : {}),
+      places: [],
+    };
+    if (submission.cost_usd !== undefined) answer.cost = { usd: submission.cost_usd };
+    const added = addPlaces(answer, submission);
+
+    await mkdir(ANSWERS_DIR, { recursive: true });
+    await save(answer, existing ? 'w' : 'wx');
+    return { outcome: existing ? 'appended' : 'created', answer, added };
+  });
+}
+
+/** The contributor says its answer in progress is finished. Returns null if there is nothing of its own to finish. */
+export function completeAnswer(id: string, contributor: string, costUsd?: number): Promise<Answer | null> {
+  return oneAtATime(async () => {
+    const answer = (await loadAnswers()).find((entry) => entry.id === id);
+    if (!answer || answer.contributor !== contributor || answer.complete !== false) return null;
+    delete answer.complete;
+    delete answer.updated_at;
+    if (costUsd !== undefined) answer.cost = { usd: costUsd };
+    await save(answer, 'w');
+    return answer;
+  });
 }

@@ -3,7 +3,19 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkSubmission, questionId, questionKey, sourceProblem } from './answers.ts';
+import {
+  QUIET_MS,
+  addPlaces,
+  checkSubmission,
+  decide,
+  isComplete,
+  questionId,
+  questionKey,
+  relatedTo,
+  sourceProblem,
+  type Answer,
+  type Submission,
+} from './answers.ts';
 
 const valid = () => ({
   question: 'matcha spots with organic matcha',
@@ -93,4 +105,74 @@ test('the contributor must be a Hedera account, and an answer needs at least one
   assert.equal(checkSubmission({ ...valid(), contributor: 'alice' }).ok, false);
   assert.equal(checkSubmission({ ...valid(), places: [] }).ok, false);
   assert.equal(checkSubmission(null).ok, false);
+});
+
+// ── Answers built up place by place ─────────────────────────────────────────────────────────
+
+const emptyAnswer = (): Answer => ({
+  id: 'london-matcha-organic',
+  question: 'organic matcha',
+  city: 'London',
+  kind: 'cafe',
+  criteria: [],
+  contributor: '0.0.12345',
+  gathered_at: '2026-12-06T10:00:00.000Z',
+  places: [],
+});
+
+const part = (name: string, source: string, more: boolean): Submission => {
+  const result = checkSubmission({ ...valid(), more });
+  assert.ok(result.ok);
+  result.submission.places[0].name = name;
+  result.submission.places[0].claims[0].source_url = source;
+  return result.submission;
+};
+
+test('places are added one post at a time and the answer stays in progress until the last', () => {
+  const answer = emptyAnswer();
+  const now = new Date('2026-12-06T10:00:10.000Z');
+
+  assert.deepEqual(addPlaces(answer, part('Tea House', 'https://a.example/menu', true), now).map((p) => p.id), ['london-matcha-organic-001']);
+  assert.equal(isComplete(answer, now.getTime()), false);
+
+  assert.equal(addPlaces(answer, part('Matcha Bar', 'https://b.example/menu', true), now)[0].id, 'london-matcha-organic-002');
+  assert.equal(addPlaces(answer, part('Third Place', 'https://c.example/menu', false), now).length, 1);
+  assert.equal(answer.places.length, 3);
+  assert.equal(isComplete(answer, now.getTime()), true);
+  assert.deepEqual(answer.criteria, ['organic_matcha']);
+  assert.equal(answer.places[0].claims[0].contributor, '0.0.12345');
+});
+
+test('a place sent twice is merged: no duplicate place, the new source is kept', () => {
+  const answer = emptyAnswer();
+  addPlaces(answer, part('Tea House', 'https://a.example/menu', true));
+  assert.equal(addPlaces(answer, part('TEA HOUSE!', 'https://other.example/review', true)).length, 0);
+  assert.equal(addPlaces(answer, part('Tea House', 'https://a.example/menu', true)).length, 0);
+  assert.equal(answer.places.length, 1);
+  assert.equal(answer.places[0].claims.length, 2);
+});
+
+test('only the contributor who started an answer can add to it, and a finished answer takes no more', () => {
+  const now = Date.parse('2026-12-06T10:01:00.000Z');
+  const inProgress: Answer = { ...emptyAnswer(), complete: false, updated_at: '2026-12-06T10:00:30.000Z' };
+
+  assert.equal(decide(null, '0.0.999', now), 'create');
+  assert.equal(decide(inProgress, '0.0.12345', now), 'append');
+  assert.equal(decide(inProgress, '0.0.999', now), 'not_yours');
+  assert.equal(decide(emptyAnswer(), '0.0.12345', now), 'exists');
+  // Gone quiet: it is treated as finished, for everyone.
+  assert.equal(decide(inProgress, '0.0.12345', now + QUIET_MS), 'exists');
+});
+
+test('related answers: same city, shared words, never the question itself', () => {
+  const stored: Answer[] = [
+    { ...emptyAnswer(), question: 'matcha spots with organic matcha', city: 'London', places: [] },
+    { ...emptyAnswer(), question: 'where can I eat pastel de nata', city: 'London' },
+    { ...emptyAnswer(), question: 'organic matcha', city: 'Tokyo' },
+  ];
+  const related = relatedTo('organic matcha with wifi', 'London', stored);
+  assert.deepEqual(related.map((r) => r.question), ['matcha spots with organic matcha']);
+  assert.deepEqual(related[0].shared_words, ['matcha', 'organic']);
+  assert.deepEqual(relatedTo('organic matcha', 'London', stored), []);
+  assert.deepEqual(relatedTo('sourdough bakeries', 'London', stored), []);
 });

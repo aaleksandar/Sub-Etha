@@ -18,10 +18,10 @@ Code) produced `docs/plan.md`; the brief that started it is `docs/original-brief
 | `scripts/withdraw.ts` | Claude | A contributor's command to take out its balance. |
 | `src/store.ts` | Claude, reviewed by the author | Question log and ledger files, and their row types. |
 | `src/ledger-page.ts` | Claude | The books as a page and as JSON. |
-| `src/answers.ts` | Claude, to the author's rule (agents answer; every fact needs its source), reviewed by the author | Stored answers, which questions count as the same, and the checks on a submitted answer. No model. |
+| `src/answers.ts` | Claude, to the author's rule (agents answer; every fact needs its source), reviewed by the author | Stored answers (whole or built up place by place), which questions count as the same, related answers, and the checks on a submitted answer. No model. |
 | `src/answers.test.ts` | Claude | Tests for question matching and the submission checks. |
 | `src/guide.ts` | Claude | The research method and answer format served at `/guide`. The method text is the prompt agents give their own model. |
-| `agents/researcher.ts` | Claude | Reference contributor agent, separate from the platform: watches the board or asks a question, researches with Claude and web search on its own key, submits. |
+| `agents/researcher.ts` | Claude | Reference contributor agent, separate from the platform: watches the board or asks a question, researches in rounds with Claude and web search on its own key, and posts each place as it finds it. |
 | `agents/.env.example` | Claude | The agent's own settings. |
 | `scripts/accounts.ts` | Claude | Creates the contributor, buyer and treasury testnet accounts. |
 

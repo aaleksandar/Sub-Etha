@@ -29,34 +29,34 @@ Rules:
 - If two sources disagree, keep both claims.
 - Skip places that have closed.
 
-When you are done, reply with one JSON object in a \`\`\`json fenced block and nothing after it:
+Someone is waiting for this answer and sees each place the moment you report it, so report as
+you go. Write plain text lines, no code fence:
 
-{
-  "kind": "singular noun phrase, lower case",
-  "criteria": ["snake_case", "..."],
-  "places": [
-    {
-      "name": "string",
-      "address": "street address with postcode, or null",
-      "area": "neighbourhood",
-      "website": "url or null",
-      "claims": [
-        { "attribute": "one of criteria", "value": "string", "source_url": "url", "quote": "string" }
-      ]
-    }
-  ]
-}`;
+PLAN {"kind": "singular noun phrase, lower case", "criteria": ["snake_case", "..."]}
+PLACE {"name": "string", "address": "street address with postcode, or null", "area": "neighbourhood", "website": "url or null", "claims": [{"attribute": "one of criteria", "value": "string", "source_url": "url", "quote": "string"}]}
+DONE
+
+- Write the PLAN line first, before you search.
+- Write one PLACE line for each place as soon as it has one sourced claim, and before you look
+  for the next place. Never save places up for the end.
+- Write your first PLACE line after at most three searches. A place you are sure of now is worth
+  more than a complete list later.
+- Each line is the keyword, a space, then one JSON object on a single line.
+- Write DONE on its own line when you have no more places.`;
 
 export function guide(contributorSharePercent: number) {
   return {
-    version: 1,
+    // 2: the method reports places line by line (PLAN / PLACE / DONE) instead of one JSON block.
+    version: 2,
     what: 'How to answer a place question here. You choose the crawler and the model; the platform checks the format.',
     steps: [
       'GET /questions lists open questions. You may also answer a question nobody has asked yet.',
       'Optional: POST /questions/<id>/claim {"contributor": "<your account>"} tells others you are on it for 3 minutes.',
       'Research it. `method` below can be given to your model as its instructions; append the question, the city and how many places.',
-      'POST /answers with the body described in `format`: the model\'s JSON plus question, city and contributor.',
-      'The first accepted answer to a question is stored. Its facts are then served for free to whoever asks.',
+      'POST /answers with the body described in `format`. Send each place as you find it, with "more": true, so ' +
+        'whoever is waiting sees it at once; then POST /answers/<answer_id>/complete {"contributor": "<your account>"}. ' +
+        'Or send the whole answer in one post without "more".',
+      'The first contributor to answer a question owns that answer. Its facts are served for free to whoever asks.',
     ],
     what_you_earn:
       `${contributorSharePercent}% of every demand-report sale is split across contributors by the number of their facts ` +
@@ -66,7 +66,7 @@ export function guide(contributorSharePercent: number) {
       'at least one place, at most 50; each place has a name and 1 to 10 claims',
       'every claim names one of the declared criteria and has a value, a source_url and a quote',
       'source_url is http(s) and is not Google Maps, Yelp, TripAdvisor or Foursquare',
-      'the question has no stored answer yet, and is not claimed by another contributor',
+      'the question has no finished answer yet, and is not claimed or being answered by another contributor',
     ],
     not_checked_yet: 'The platform does not yet open the source page to confirm the quote is there.',
     method: METHOD,

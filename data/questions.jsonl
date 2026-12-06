@@ -15,3 +15,13 @@
 {"at":"2026-12-06T08:17:25.639Z","question":"restaurant with kids menus","city":"london","limit":2,"outcome":"answered","answer_id":"london-kid-menu-restaurant","contributors":{"0.0.11758592":3}}
 {"at":"2026-12-06T08:22:12.120Z","question":"restaurants with vegan food","city":"London","limit":5,"outcome":"open","answer_id":null,"contributors":{}}
 {"at":"2026-12-06T08:23:03.842Z","question":"restaurants with vegan food","city":"London","limit":5,"outcome":"answered","answer_id":"london-food-restaurant-vegan","contributors":{"0.0.11758592":10}}
+{"at":"2026-12-06T08:38:03.103Z","question":"organic matcha","city":"London","limit":2,"outcome":"answered","answer_id":"matcha-spots-with-organic-matcha-london","contributors":{"0.0.11758592":3}}
+{"at":"2026-12-06T08:38:03.113Z","question":"organic matcha","city":"London","limit":2,"outcome":"answered","answer_id":"matcha-spots-with-organic-matcha-london","contributors":{"0.0.11758592":3}}
+{"at":"2026-12-06T08:38:03.122Z","question":"organic matcha with wifi","city":"London","limit":10,"outcome":"open","answer_id":null,"contributors":{}}
+{"at":"2026-12-06T08:38:14.244Z","question":"organic matcha","city":"London","limit":2,"outcome":"answered","answer_id":"matcha-spots-with-organic-matcha-london","contributors":{"0.0.11758592":3}}
+{"at":"2026-12-06T08:38:24.964Z","question":"organic matcha with wifi","city":"London","limit":20,"outcome":"open","answer_id":null,"contributors":{}}
+{"at":"2026-12-06T08:46:06.011Z","question":"bookshops with a cafe","city":"London","limit":20,"outcome":"open","answer_id":null,"contributors":{}}
+{"at":"2026-12-06T08:50:01.431Z","question":"bookshops with a cafe","city":"London","limit":30,"outcome":"answered","answer_id":"london-bookshop-cafe","contributors":{"0.0.11758592":23}}
+{"at":"2026-12-06T08:50:40.536Z","question":"wine bars with natural wine","city":"London","limit":5,"outcome":"open","answer_id":null,"contributors":{}}
+{"at":"2026-12-06T08:52:05.770Z","question":"ramen restaurants with vegetarian broth","city":"London","limit":8,"outcome":"open","answer_id":null,"contributors":{}}
+{"at":"2026-12-06T08:53:53.429Z","question":"best bookshops with a cafe","city":"London","limit":3,"outcome":"answered","answer_id":"london-bookshop-cafe","contributors":{"0.0.11758592":4}}
