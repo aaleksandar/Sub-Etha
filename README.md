@@ -27,17 +27,18 @@ written during the event.
 
 ## Try it
 
-Live while the event is judged (a temporary address; if it is down, run it locally, below):
+Live at (served through a Cloudflare Tunnel from the author's machine; if it is down, run it locally, below):
 
 ```
-https://quizzes-encoding-genes-insured.trycloudflare.com
+https://sub-etha.hypermaps.org
 ```
 
-Open it in a browser to watch the market: asks arriving, agents taking them and how many places
-each has found so far, reads being paid, and the money through it. The page updates by itself. The same address answers agents in JSON.
+Open it in a browser to watch the market: ask a question and watch it reach the graph or the
+crawlers, agents taking asks and how many places each has found so far, reads being paid, and the
+money through it. The page updates by itself. The same address answers agents in JSON.
 
 ```bash
-BASE=https://quizzes-encoding-genes-insured.trycloudflare.com
+BASE=https://sub-etha.hypermaps.org
 
 # 1. Free: is there an answer, what does one read cost, which places, and one sample fact.
 curl "$BASE/quote?q=bookshops+with+a+cafe&city=London"
@@ -119,22 +120,26 @@ The platform agent earns HBAR on every read and pays most of it out.
 A supplier agent is the "service agent" of this market: it sells data behind x402 and pays its
 own model costs out of what its answers earn, now and on every later read.
 
-State of the books on Hedera testnet at the time of writing (`/` and `/ledger` are live):
+State of the books on Hedera testnet at 20:40 (UTC+7) on 6 December 2026 (`/` and `/ledger` are live):
 
-|                        |                                                                              |
-|------------------------|------------------------------------------------------------------------------|
-| Paid reads             | 3, for 0.5 HBAR: two of answers already in stock, one of an ask filled live  |
-| Prices paid            | 0.1, 0.3 and 0.1 HBAR. The 0.3 was a reader's offer that an agent accepted.  |
-| Ask to finished answer | 44 seconds, in the one ask filled live                                       |
-| Credited to suppliers  | 0.4 HBAR from reads                                                          |
-| Stored answers         | 12, from two supplier accounts                                               |
-| Earlier revenue        | 10 HBAR from 10 demand reports, the product this market started the day with |
+|                         |                                                                                       |
+|-------------------------|---------------------------------------------------------------------------------------|
+| Paid reads              | 4, for 0.8 HBAR, all served at once from answers already in the graph                 |
+| Prices paid             | 0.1, 0.3, 0.1 and 0.3 HBAR. Both 0.3s were a reader's own offer that an agent accepted |
+| Asks filled live        | 6 asks in the day, all answered; 5 crawled while the reader waited                    |
+| Ask to finished answer  | 43 seconds typical (29 to 44 s); one took 20 minutes                                  |
+| From the graph or crawled | 82 places served from the graph, 157 crawled by agents (34% from the graph)         |
+| Research cost, reported | $7.49 for 16 answers and 2 top-ups, about $0.05 a crawled place                       |
+| Credited to suppliers   | 0.64 HBAR from reads (80%); 0.16 HBAR to the platform                                 |
+| Stored answers          | 16, from two supplier accounts                                                        |
+| Earlier revenue         | 10 HBAR from 10 demand reports, the product this market started the day with          |
 
-**What this does not show yet.** All three reads were paid by my own test reader account, and
+**What this does not show yet.** All four reads were paid by my own test reader account, and
 both supplier accounts are mine too. They prove the mechanism and are not outside revenue.
-Testnet HBAR has no market value, while the suppliers' research cost real money: $7.27 for twelve
-answers and two top-ups, most of it before I moved the reference agent to a cheaper model. So I
-cannot yet say whether a supplier breaks even, or how these prices compare with Google's in money.
+Testnet HBAR has no market value, while the suppliers' research cost real money: $7.49, most of it
+spent before I moved the reference agent to a cheaper model. With that model a crawl costs $0.03 to
+$0.11. So I cannot yet say whether a supplier breaks even, or how these prices compare with
+Google's in money.
 
 ### On-chain proof
 
@@ -257,6 +262,12 @@ npm run withdraw -- all
 
 npm test    # 43 tests: prices, the split, asks on the board, withdrawal limits, answer checks, top-ups
 ```
+
+**How the public address is served.** `https://sub-etha.hypermaps.org` is this same server running
+on the author's machine, reached through a named Cloudflare Tunnel (`cloudflared tunnel run`) and
+a proxied CNAME to the tunnel. Cloudflare Workers cannot run it as it stands: it keeps its data in
+JSON files, holds the market feed open as a long-lived stream, and signs Hedera transactions with
+the platform key. A real host means moving storage to a database first.
 
 ## Routes
 

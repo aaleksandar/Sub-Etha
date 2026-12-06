@@ -39,6 +39,9 @@ approved before the code for them was written) and `concept.md` (the concept as 
 | 19:58 | The Router hero; the books page in the same look, behind "See all"   | One hero; the books rebuilt; header link removed      |
 | 20:05 | Bring the brand guideline and these notes up to date                 | `brand.md` rewritten for the paper look              |
 | ~20:10 | Analyse paying agents automatically, then via a smart contract      | Withdrawals stay; a contract vault is the next step   |
+| ~20:25 | Score it against the judging criteria again                         | Outside revenue, a public repo and a video still missing |
+| ~20:30 | Publish the repository                                               | Public at github.com/aaleksandar/Sub-Etha             |
+| ~20:35 | Fresh numbers in the README; production at sub-etha.hypermaps.org    | A named Cloudflare Tunnel from my machine             |
 
 ## 1. Starting point
 
@@ -367,3 +370,46 @@ What a contract does give is trust: a vault that holds what is owed and lets the
 the caps. I asked for that vault to be written into the README as the next step, not built:
 readers pay the vault, the server credits suppliers in hourly batches within the 80% cap, and
 suppliers withdraw themselves. The gas figures are estimates still to be checked on testnet.
+
+### About 20:25 · Score it against the judging criteria, again
+
+I asked for the app as it stands to be analysed against the judging criteria and scored.
+
+**Led to:** ETHGlobal's pages refuse automated fetches, so the scoring used the prize terms
+recorded in `plan.md` and `plan-market.md` from the prize page I shared at 12:28, and ETHGlobal's
+usual finalist criteria, marked as not checked against this event. The rules that are met: code
+written during the event, AI use and prompts documented, the agent's own account and books, and
+suppliers paying for their own research. Not met: revenue from an outside wallet (every read so
+far was paid by my own test account), a public repository and a video. Scores, in Claude's
+judgment: technicality 7, originality 7, practicality 4, usability 7, wow factor 6, and fit for the
+Hedera prize 3 until an outside payer appears.
+
+### About 20:30 · Publish the repository
+
+I asked for the project to go to my GitHub account as a public repository named Sub-Etha.
+
+**Led to:** a check that no keys or tokens were in the files or the git history (the `.env` files
+are ignored), one commit with the day's design and docs work, and the repository published at
+`github.com/aaleksandar/Sub-Etha`.
+
+### About 20:35 · Fresh numbers, and production on Cloudflare
+
+I asked for the README's numbers to be brought up to date, and for the app to be published on
+Cloudflare as production at `sub-etha.hypermaps.org`, setting up the domain if Claude could.
+
+**Led to:** the README's state of the books read from the live market (4 paid reads for 0.8 HBAR,
+6 asks all answered, 82 places from the graph and 157 crawled, $7.49 of reported research). On
+hosting, Claude explained that Cloudflare Workers cannot run the server as it is (JSON files on
+disk, a long-lived event stream, the platform's signing key), and I chose a named Cloudflare
+Tunnel from my machine over moving to Cloudflare Containers before the deadline. Claude could not
+safely tell which of the Cloudflare logins on my machine covers `hypermaps.org`, so it created the
+tunnel and I added the one DNS record myself. Claude then checked the live address end to end:
+the page, the market feed, the books, and a paid read that replies 402 naming
+`https://sub-etha.hypermaps.org`. The README now says how the address is served.
+
+### 20:35 · Bring the notes up to date
+
+I asked for this file, `ai-usage.md` and any other affected docs to be updated.
+
+**Led to:** these entries, the README and tunnel rows in `ai-usage.md`, and a note in the README
+on how the public address is served.

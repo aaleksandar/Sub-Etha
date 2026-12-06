@@ -29,8 +29,12 @@ Code) produced `docs/plan.md`; the brief that started it is `docs/original-brief
 | `docs/brand.md` | Claude, to the author's direction (the Sub-Etha name and feel, and the Juice design the paper look follows, are the author's) | The look and voice of the front page and the books: the idea, colours, type, shape, motion, wording. Rewritten when the dark look was replaced by the paper one. |
 | `docs/prompts.md` | Claude, summarising the author's prompts from the session; reviewed by the author | What the author asked for and what each request led to. Summaries, not transcripts. |
 | `docs/plan-withdrawals.md`, `docs/plan-streaming.md`, `docs/plan-market.md` | Claude, reviewed and approved by the author | The second, third and fourth plans, as approved. |
-| `README.md` | Claude, from the author's concept and the measured results; reviewed by the author | What it is, how to try it, the economics, the security notes, what is missing. |
+| `README.md` | Claude, from the author's concept and the measured results; reviewed by the author | What it is, how to try it, the economics and the state of the books (numbers read from the live market), the security notes, the contract vault as the next step, how the public address is served, what is missing. |
 | `src/market.ts`, `src/market.test.ts` | Claude, to the author's rules | Asks, the tape and the market numbers, worked out from the stored logs, including where each request's places came from (graph or crawler) and what that took and cost; tests for prices, the split of a read, and asks on the board. |
+
+Outside the repository: the Cloudflare Tunnel that serves `https://sub-etha.hypermaps.org` from
+the author's machine was created and configured by Claude at the author's request. The DNS record
+for it was added by the author.
 
 Removed when the author chose the Router hero: the Ledger and Broadsheet heroes and the switcher between them (all Claude). Replaced by the paper look: the dark, three-colour signal design of the first `brand.md` (Claude).
 
