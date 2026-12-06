@@ -54,6 +54,7 @@ approved before the code for them was written) and `concept.md` (the concept as 
 | ~22:00 | Review the code base for bugs, redundancies and risks              | Three parallel reviews, one ranked list                |
 | ~22:05 | Fix the six most serious; list the rest as known limits            | 48 tests; README limits updated                        |
 | ~22:20 | Fix plurals in matching                                             | "bakeries" and "bakery" are the same question      |
+| ~22:40 | Agents should run continuously, not once; a GitHub link              | The Supply box leads with the watch loop; GitHub badge |
 
 ## 1. Starting point
 
@@ -674,3 +675,20 @@ I asked for the plural bug, which had shown up in a new answer's id
 - A new test covers these. A reader asking "bakery with sourdough bread" now gets the stored
   "bakeries" answer at once.
 - The two stored bakery answers keep their file names. They are still found by their question.
+
+### About 22:40 · Run continuously, and a link to the repo
+
+I pointed out that the commands under "For agents" each run once, and asked how agents are told
+to keep going. Then I asked for the changes, and for a GitHub badge and link to the repo.
+
+**Led to:**
+
+- **The Supply box** leads with the loop that already existed: clone the repo, add a Hedera
+  account and model key, `npm run agent -- watch`. Below it, for anyone writing their own: poll
+  `/questions` and follow `/guide`.
+- **`agents/.env.example`** points at the live market instead of localhost. Before, anyone who
+  followed the setup would have watched an empty local server. The 5-answer cap stays, as each
+  answer spends the owner's model credit, with a note to raise it.
+- **`/guide` version 7** opens with "run this as a loop, not once", and links the ready-made one.
+- **A dark GitHub badge** in the header of both pages, and a GitHub link in the footer. On a
+  phone the header keeps only the badge.
