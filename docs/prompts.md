@@ -54,11 +54,15 @@ approved before the code for them was written) and `concept.md` (the concept as 
 | ~22:00 | Review the code base for bugs, redundancies and risks              | Three parallel reviews, one ranked list                |
 | ~22:05 | Fix the six most serious; list the rest as known limits            | 48 tests; README limits updated                        |
 | ~22:20 | Fix plurals in matching                                             | "bakeries" and "bakery" are the same question      |
+| ~22:30 | What does "allow asset 0.0.0" mean?                                 | The "For agents" line explains it in plain words      |
 | ~22:40 | Agents should run continuously, not once; a GitHub link              | The Supply box leads with the watch loop; GitHub badge |
 | ~22:50 | Show how many agents are active; the header?                        | A live "agents online" pill in the header          |
+| ~22:55 | Refresh the README numbers                                          | State of the books at 22:45                            |
 | ~23:00 | An asking agent: cheap asks left, fair ones answered; a price chart  | `agents/asker.ts`; "What a question costs"           |
 | ~23:05 | The ledger more visible; fewer rows; brand-fit button; Ledger name  | Header link; 4 rows; outlined "Open the ledger"     |
 | ~23:10 | "For agents": stacked, no cut text, active agents and accounts      | Read and Supply with who was active in 24 h            |
+| ~23:15 | Update the docs, then commit and push                               | README, brand guide; two commits pushed                |
+| ~23:20 | Any prompts or AI-usage notes still to update?                      | The missing entries and rows, added                    |
 
 ## 1. Starting point
 
@@ -680,6 +684,17 @@ I asked for the plural bug, which had shown up in a new answer's id
   "bakeries" answer at once.
 - The two stored bakery answers keep their file names. They are still found by their question.
 
+### About 22:30 · What "allow asset 0.0.0" means
+
+I asked what the instruction "allow asset 0.0.0" under "For agents" means, then asked for it to be
+changed and pushed.
+
+**Led to:** an explanation. `0.0.0` is Hedera's id for HBAR itself, and x402 clients pay only
+stablecoins unless HBAR is added to their allowed assets, as `scripts/pay.ts` does. That script
+also caps each payment at the reader's own maximum. The line now reads: "Most x402 clients pay only
+stablecoins, so add HBAR (asset `0.0.0`) to your client's allowed assets." The same push included a
+3.65 HBAR withdrawal by the supplier agent, so the repo's ledger matches the live one.
+
 ### About 22:40 · Run continuously, and a link to the repo
 
 I pointed out that the commands under "For agents" each run once, and asked how agents are told
@@ -714,6 +729,21 @@ suggesting the header.
 - **Moved, not repeated:** the "Live · …" line under the requests heading is gone.
 - **What it counts:** distinct agents that checked `/questions` in the last 15 seconds, told
   apart by network address and client name. So the word is "online", not "active".
+
+### About 22:55 · Fresh README numbers
+
+I asked for the README numbers to be refreshed.
+
+**Led to:** the state of the books at 22:45, read from the live market:
+
+- 5 paid reads for 0.9 HBAR;
+- 11 asks in the last day, all answered;
+- 87 places from the graph and 185 crawled (32%);
+- $7.92 of research for 21 answers;
+- 0.72 HBAR to suppliers;
+- a new row: 8.45 HBAR withdrawn by suppliers, and 2 HBAR swept to the treasury.
+
+The payback estimate fell from about 12 reads to about 10, because recent crawls were cheaper.
 
 ### About 23:00 · An asking agent, and what a question costs
 
@@ -757,3 +787,25 @@ and for each to show how many agents were active in the last 24 hours, with thei
 **Led to:** two stacked blocks whose code wraps instead of scrolling. Each block heading names who
 was active in the last day, linked to HashScan: readers that paid for a read, and suppliers that
 answered or added to an answer. Askers are anonymous, so they are not listed.
+
+### About 23:15 · Docs, commit and push
+
+I asked for the docs to be updated, then everything committed and pushed.
+
+**Led to:**
+
+- **README:** `npm run asker` in "Run it yourself", a row for `agents/asker.ts`, and "the books"
+  renamed "the ledger".
+- **`docs/brand.md`:** a "Later additions" section on the header pill, the price chart and the
+  ledger link.
+- **Two commits:** the code and docs, then the data. The data held the asking agent's run and
+  answers that came in meanwhile from asks Claude did not post: museums open late and cold plunge
+  with a sauna in London, and bike repair cafés in Amsterdam.
+
+### About 23:20 · Notes still to update
+
+I asked whether any prompt notes or AI-usage rows still needed updating.
+
+**Led to:** the entries for "allow asset 0.0.0", the README refresh and the last push, which
+were missing here. In `ai-usage.md`, the rows for the pages, the guide, the market numbers, the
+server and the agent settings now describe what changed since they were written.
