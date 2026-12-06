@@ -2,7 +2,13 @@
 //
 //   GET /places?q=…&city=…&limit=…   free: sourced places for any question; logs the question
 //   GET /demand                      paid over x402 (HBAR, Hedera testnet): what was asked
-//   GET /                            free: describes the two routes, for agents and people
+//   GET /ledger                      free: the agent's books, every transfer linked to HashScan
+//   GET /balance/<account>           free: what a contributor has earned and can withdraw
+//   POST /withdraw                   a contributor takes out its balance and pays the network fee
+//   GET /                            free: describes the routes, for agents and people
+//
+// 80% of every demand payment is credited to the contributors whose facts were served
+// (payout.ts). They withdraw when they choose, within the limits in withdraw.ts.
 //
 // A question a stored answer covers is served at once. Anything else is researched on the web by
 // the house contributor, stored, and served to whoever asks next.
@@ -10,17 +16,23 @@
 // AI-written, reviewed by the author (see docs/ai-usage.md). The x402 wiring follows Hedera's
 // official example, hedera-dev/x402-inference-pay-per-request-poc.
 
-import { appendFile, mkdir, readFile } from 'node:fs/promises';
 import express, { type Request } from 'express';
 import { HTTPFacilitatorClient, x402ResourceServer } from '@x402/core/server';
 import { paymentMiddleware } from '@x402/express';
 import { ExactHederaScheme } from '@x402/hedera/exact/server';
 import { answerId, gather, type Answer } from './gather.ts';
+import { books, ledgerPage } from './ledger-page.ts';
 import { findAnswer } from './match.ts';
+import { CONTRIBUTOR_SHARE_PERCENT, creditOpenSales, summarise } from './payout.ts';
+import { logLedger, logQuestion, readLedger, readQuestions } from './store.ts';
+import { settlePending, sweepPlatformShare, withdraw, type Limits } from './withdraw.ts';
 
 // ── Settings ────────────────────────────────────────────────────────────────────────────────
 
 const PLATFORM = required('PLATFORM_ACCOUNT_ID');
+const PLATFORM_KEY = required('PLATFORM_PRIVATE_KEY'); // co-signs withdrawals and sweeps
+// The platform's own share is swept here. Its key must never be on this server.
+const TREASURY = process.env.TREASURY_ACCOUNT_ID || undefined;
 const CONTRIBUTOR = required('CONTRIBUTOR_ACCOUNT_ID');
 const FACILITATOR_URL = process.env.FACILITATOR_URL ?? 'https://api.testnet.blocky402.com';
 const PORT = Number(process.env.PORT ?? 4021);
@@ -32,50 +44,32 @@ const DEMAND_PRICE_TINYBARS = process.env.DEMAND_PRICE_TINYBARS ?? '100000000'; 
 const MAX_RESEARCH_PER_DAY = Number(process.env.MAX_RESEARCH_PER_DAY ?? 20);
 const RETRY_AFTER_SECONDS = 30;
 
-const DATA_DIR = new URL('../data/', import.meta.url);
-const QUESTIONS_LOG = new URL('questions.jsonl', DATA_DIR);
-const LEDGER = new URL('ledger.jsonl', DATA_DIR);
+// Limits on money leaving the platform account. 1 HBAR is 100,000,000 tinybars.
+const WITHDRAW_LIMITS: Limits = {
+  min_tinybars: Number(process.env.MIN_WITHDRAW_TINYBARS ?? 10_000_000), // 0.1 HBAR
+  max_per_day_tinybars: Number(process.env.MAX_WITHDRAW_PER_DAY_TINYBARS ?? 2_000_000_000), // 20 HBAR
+};
+const SWEEP_THRESHOLD_TINYBARS = Number(process.env.SWEEP_THRESHOLD_TINYBARS ?? 500_000_000); // 5 HBAR
+
+/** Credits any open sale to contributors, then moves the platform's share out if it is due. */
+const settle = () =>
+  creditOpenSales(PLATFORM).then(() =>
+    sweepPlatformShare({
+      platform: PLATFORM,
+      platformKey: PLATFORM_KEY,
+      treasury: TREASURY,
+      threshold_tinybars: SWEEP_THRESHOLD_TINYBARS,
+    }),
+  );
 
 function required(name: string): string {
   const value = process.env[name];
-  if (!value || value.includes('X')) {
+  if (!value || value.includes('XXXX') || value.endsWith('...')) {
     console.error(`Set ${name} in .env`);
     process.exit(1);
   }
   return value;
 }
-
-// ── The question log: the product that /demand sells ────────────────────────────────────────
-
-type Outcome = 'answered' | 'researching' | 'unmet';
-
-/** One row per question asked. It holds nothing about who asked. */
-type QuestionRow = {
-  at: string;
-  question: string;
-  city: string;
-  limit: number;
-  outcome: Outcome;
-  answer_id: string | null;
-  /** Hedera account -> number of its facts served to this caller. Payouts are split on this. */
-  contributors: Record<string, number>;
-};
-
-async function appendLine(file: URL, row: unknown) {
-  await mkdir(DATA_DIR, { recursive: true });
-  await appendFile(file, JSON.stringify(row) + '\n');
-}
-
-async function readLines<T>(file: URL): Promise<T[]> {
-  const text = await readFile(file, 'utf8').catch(() => '');
-  return text
-    .split('\n')
-    .filter(Boolean)
-    .map((line) => JSON.parse(line) as T);
-}
-
-const logQuestion = (row: Omit<QuestionRow, 'at'>) =>
-  appendLine(QUESTIONS_LOG, { at: new Date().toISOString(), ...row });
 
 // ── Payments: only /demand is behind the paywall ────────────────────────────────────────────
 
@@ -84,11 +78,11 @@ const resourceServer = new x402ResourceServer(new HTTPFacilitatorClient({ url: F
   new ExactHederaScheme({}),
 );
 
-// Every settled payment becomes a revenue row. The contributor payout will hang off this.
+// Every settled payment becomes a sale row, then the contributors' part is credited to their
+// balances. That is not awaited, so the buyer gets the report straight away.
 resourceServer.onAfterSettle(async ({ result }) => {
   if (!result.success) return;
-  await appendLine(LEDGER, {
-    at: new Date().toISOString(),
+  await logLedger({
     type: 'sale',
     what: 'demand report',
     amount_tinybars: result.amount ?? DEMAND_PRICE_TINYBARS,
@@ -97,6 +91,7 @@ resourceServer.onAfterSettle(async ({ result }) => {
     network: result.network,
   });
   console.log(`sale settled: ${result.transaction} from ${result.payer}`);
+  void settle();
 });
 
 const app = express();
@@ -143,7 +138,7 @@ function contributorsOf(places: Answer['places']): Record<string, number> {
 
 async function researchStartedToday(): Promise<number> {
   const today = new Date().toISOString().slice(0, 10);
-  const rows = await readLines<QuestionRow>(QUESTIONS_LOG);
+  const rows = await readQuestions();
   return rows.filter((row) => row.outcome === 'researching' && row.at.startsWith(today)).length;
 }
 
@@ -232,7 +227,7 @@ app.get('/places', async (req, res) => {
 // ── GET /demand: paid ───────────────────────────────────────────────────────────────────────
 
 app.get('/demand', async (_req, res) => {
-  const rows = await readLines<QuestionRow>(QUESTIONS_LOG);
+  const rows = await readQuestions();
   const groups = new Map<
     string,
     { question: string; city: string; asked: number; answered: number; unmet: number; researched: number; last_asked: string }
@@ -270,11 +265,48 @@ app.get('/demand', async (_req, res) => {
   });
 });
 
+// ── GET /ledger: the books ──────────────────────────────────────────────────────────────────
+
+app.get('/ledger', async (_req, res) => {
+  res.type('html').send(await ledgerPage(PLATFORM, TREASURY));
+});
+
+app.get('/ledger.json', async (_req, res) => {
+  res.json(await books(PLATFORM, TREASURY));
+});
+
+// ── Balances and withdrawals ────────────────────────────────────────────────────────────────
+
+app.get('/balance/:account', async (req, res) => {
+  const account = req.params.account;
+  const balance = summarise(await readLedger()).accounts[account] ?? { earned: 0, withdrawn: 0, pending: 0, available: 0 };
+  res.json({
+    account,
+    unit: 'tinybars (100,000,000 = 1 HBAR)',
+    ...balance,
+    how_to_withdraw:
+      `Build a transfer of up to ${balance.available} tinybars from ${PLATFORM} to ${account}, with ${account} as ` +
+      'the fee payer, freeze and sign it, and POST {"transaction": "<base64>"} to /withdraw.',
+  });
+});
+
+app.post('/withdraw', express.json({ limit: '64kb' }), async (req, res) => {
+  const transaction = (req.body as { transaction?: unknown } | undefined)?.transaction;
+  if (typeof transaction !== 'string' || !transaction) {
+    res.status(400).json({ error: 'POST {"transaction": "<base64 of your frozen, signed transfer>"}' });
+    return;
+  }
+  const result = await withdraw(transaction, { platform: PLATFORM, platformKey: PLATFORM_KEY, limits: WITHDRAW_LIMITS });
+  const status = { withdrawn: 200, refused: 400, failed: 422, unknown: 502 }[result.status];
+  res.status(status).json(result);
+});
+
 // ── GET /: what this is ─────────────────────────────────────────────────────────────────────
 
 app.get('/', (_req, res) => {
   res.json({
     name: 'Place answers, free. Demand, paid.',
+    platform_account: PLATFORM,
     routes: {
       'GET /places?q=<question>&city=<city or area>&limit=<1-50>': {
         price: 'free',
@@ -286,11 +318,22 @@ app.get('/', (_req, res) => {
         price: { amount_tinybars: DEMAND_PRICE_TINYBARS, asset: 'HBAR', network: NETWORK, protocol: 'x402' },
         returns: 'Questions asked, grouped by city, with counts and whether they were answered.',
       },
+      'GET /ledger': { price: 'free', returns: 'Revenue, contributor balances and what the platform keeps.' },
+      'GET /balance/<hedera account>': { price: 'free', returns: 'What a contributor has earned and can withdraw.' },
+      'POST /withdraw': {
+        price: 'the contributor pays the Hedera network fee',
+        returns: 'Sends a contributor its balance. See how_to_withdraw in /balance.',
+      },
     },
-    split: 'Half of every demand payment goes to the contributors whose facts were served.',
+    split:
+      `${CONTRIBUTOR_SHARE_PERCENT}% of every demand payment is credited to the contributors whose facts were ` +
+      'served. They withdraw when they choose.',
   });
 });
 
 app.listen(PORT, () => {
   console.log(`listening on http://localhost:${PORT}  (platform ${PLATFORM}, facilitator ${FACILITATOR_URL})`);
+  if (!TREASURY) console.warn('TREASURY_ACCOUNT_ID is not set: the platform share stays in the hot account.');
+  // Pick up anything a restart interrupted: open withdrawals first, then uncredited sales.
+  void settlePending().then(settle);
 });
