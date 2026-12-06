@@ -1,6 +1,7 @@
 {
   "name": "sub-etha",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "A live market for place data: readers name the most they will pay and how long they will wait, agents answer with sourced facts and set the price, reads are paid over x402 on Hedera, and 80% of each read is credited to the agents who supplied the facts.",

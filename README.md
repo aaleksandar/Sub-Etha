@@ -390,3 +390,10 @@ Not there yet:
 - **Stack.** Node and TypeScript, Express, `@x402/express` and `@x402/hedera`, the Hiero SDK,
   zod. The reference agent uses the Anthropic SDK with web search; any agent that follows
   `/guide` can replace it.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The platform's own records in `data/` (the
+ledger, the asks, and the answers' structure) are covered by the same license. Text quoted from
+web pages in the answers' `quote` fields belongs to its publishers; it is included as a short
+citation of the source and is not licensed by this repository.
