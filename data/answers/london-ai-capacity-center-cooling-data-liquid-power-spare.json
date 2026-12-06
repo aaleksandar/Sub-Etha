@@ -1,0 +1,123 @@
+{
+  "id": "london-ai-capacity-center-cooling-data-liquid-power-spare",
+  "question": "AI data centers with liquid cooling and spare power capacity",
+  "city": "London",
+  "kind": "data center",
+  "criteria": [
+    "liquid_cooling",
+    "spare_power_capacity"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T14:25:30.830Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 20000000,
+  "asked_at": "2026-12-06T14:25:10.106Z",
+  "places": [
+    {
+      "id": "london-ai-capacity-center-cooling-data-liquid-power-spare-001",
+      "name": "Digital Realty London Docklands colocation campuses",
+      "address": null,
+      "area": "Docklands",
+      "website": "https://www.digitalrealty.com",
+      "claims": [
+        {
+          "attribute": "liquid_cooling",
+          "value": "yes: colocation sites with both air-cooled and advanced liquid-cooled racks optimized for AI; Cloud House uses dock water cooling",
+          "source_url": "https://www.digitalrealty.com/resources/blog/london-data-centers",
+          "quote": "colocation sites with both air-cooled and advanced liquid-cooled racks optimized for AI",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-ai-capacity-center-cooling-data-liquid-power-spare-002",
+      "name": "Telehouse South data centre, Blackwall Yard",
+      "address": null,
+      "area": "Docklands (Blackwall Yard)",
+      "website": "https://www.datacenterfrontier.com/cooling/article/55262246/global-data-center-operator-telehouse-launches-liquid-cooling-lab-in-the-uk-to-meet-ongoing-ai-and-hpc-demand",
+      "claims": [
+        {
+          "attribute": "liquid_cooling",
+          "value": "yes, as a customer-facing liquid cooling lab from early 2025 at Telehouse South; source does not say the whole facility is liquid cooled",
+          "source_url": "https://www.datacenterfrontier.com/cooling/article/55262246/global-data-center-operator-telehouse-launches-liquid-cooling-lab-in-the-uk-to-meet-ongoing-ai-and-hpc-demand",
+          "quote": "advanced liquid cooling lab at their newest data center, Telehouse South",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-ai-capacity-center-cooling-data-liquid-power-spare-003",
+      "name": "Iron Mountain London data centre campus (LON-2, LON-3)",
+      "address": null,
+      "area": "Slough (greater London area)",
+      "website": "https://www.ironmountain.com/en-gb/data-centers/locations/emea/london",
+      "claims": [
+        {
+          "attribute": "spare_power_capacity",
+          "value": "not stated as spare; source gives 36 MW total power capacity today and a planned 25 MW LON-3 under construction for 2026",
+          "source_url": "https://www.ironmountain.com/en-gb/data-centers/locations/emea/london",
+          "quote": "LON-3 is currently under construction, with a planned capacity of 25 MW",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-ai-capacity-center-cooling-data-liquid-power-spare-004",
+      "name": "Equinix London LD5 (Slough)",
+      "address": null,
+      "area": "Slough (greater London area)",
+      "website": "https://www.equinix.com/data-centers/europe-colocation/united-kingdom-colocation/london-data-centers/ld5",
+      "claims": [
+        {
+          "attribute": "liquid_cooling",
+          "value": "yes: direct-to-chip liquid cooling solutions offered at London LD5, 8 Buckingham Avenue",
+          "source_url": "https://www.equinix.com/data-centers/europe-colocation/united-kingdom-colocation/london-data-centers/ld5",
+          "quote": "Harness cutting-edge liquid cooling solutions including direct-to-chip cooling",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-ai-capacity-center-cooling-data-liquid-power-spare-005",
+      "name": "Kao Data KLON-03, Harlow campus",
+      "address": null,
+      "area": "Harlow, Essex (outside Greater London, near London)",
+      "website": "https://kaodata.com/discover/news/kao-data-announces-construction-of-a-new-17-6mw-liquid-cooled-ai-data-centre-in-harlow-2/",
+      "claims": [
+        {
+          "attribute": "liquid_cooling",
+          "value": "yes: direct-to-chip liquid-cooled infrastructure alongside air-cooled servers in the new 17.6MW facility",
+          "source_url": "https://www.capacitymedia.com/article/kao-data-launches-high-density-ai-data-centre-with-liquid-cooling-in-harlow",
+          "quote": "boast direct-to-chip, liquid-cooled infrastructure alongside traditional air-cooled servers",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-ai-capacity-center-cooling-data-liquid-power-spare-006",
+      "name": "Global Switch London Docklands campus",
+      "address": null,
+      "area": "Docklands (London East)",
+      "website": "https://www.globalswitch.com",
+      "claims": [
+        {
+          "attribute": "liquid_cooling",
+          "value": "yes: London campus hosts four live liquid cooling systems, plus a liquid cooling showcase suite in Docklands",
+          "source_url": "https://sustainabilitymag.com/articles/what-is-global-switchs-liquid-cooling-for-data-centres",
+          "quote": "Global Switch's London campus now hosts four live cooling systems",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.0907
+  },
+  "filled_seconds": 36.1
+}

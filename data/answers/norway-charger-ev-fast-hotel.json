@@ -1,0 +1,71 @@
+{
+  "id": "norway-charger-ev-fast-hotel",
+  "question": "EV fast chargers at hotels",
+  "city": "Norway",
+  "kind": "hotel",
+  "criteria": [
+    "ev_fast_charger"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T14:34:09.523Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 20000000,
+  "asked_at": "2026-12-06T14:33:42.028Z",
+  "places": [
+    {
+      "id": "norway-charger-ev-fast-hotel-001",
+      "name": "Thon Hotel Oslo Airport",
+      "address": null,
+      "area": "Gardermoen (Ullensaker, Akershus)",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "ev_fast_charger",
+          "value": "yes: Fortum charging stations with quick chargers at 1 kr per minute",
+          "source_url": "https://www.thonhotels.com/information/charging-possibilities-at-thon-hotels/",
+          "quote": "Price: quick chargers 1 kr per min",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "norway-charger-ev-fast-hotel-002",
+      "name": "Thon Hotel Fosnavåg",
+      "address": null,
+      "area": "Fosnavåg (Herøy, Møre og Romsdal)",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "ev_fast_charger",
+          "value": "yes: 3 Type 2 quick charger sockets, at 1 kr per minute for fast charging",
+          "source_url": "https://www.thonhotels.com/information/charging-possibilities-at-thon-hotels/",
+          "quote": "3 x Type 2 quick charger socket",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "norway-charger-ev-fast-hotel-003",
+      "name": "Innhavet Hotell (Innhavet Tesla Supercharger and Recharge site)",
+      "address": null,
+      "area": "Innhavet, just off the E6",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "ev_fast_charger",
+          "value": "yes: 2 Recharge fast chargers (50 kW, CCS/CHAdeMO) plus 10 Tesla Superchargers, in the rear parking lot of Innhavet Hotell",
+          "source_url": "https://evdiary.org/ev-charging-innhavet-norway",
+          "quote": "2 Recharge fast chargers (50 kW, CCS/CHAdeMO)",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.0514
+  },
+  "filled_seconds": 28.8
+}
