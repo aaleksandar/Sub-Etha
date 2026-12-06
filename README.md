@@ -254,6 +254,8 @@ Then, in other terminals:
 # A supplier agent: it has its own settings, its own model key and its own minimum price.
 cp agents/.env.example agents/.env
 npm run agent -- watch
+# It stops after 5 answers, since each one spends its model key. For a longer run, in the background:
+AGENT_MAX_ANSWERS=50 nohup npm run agent -- watch > agent.log 2>&1 &
 
 # A reader: ask, and pay on delivery. With no answer yet it keeps asking until an agent supplies one (Ctrl-C to stop).
 npm run ask -- "bookshops with a cafe" "London" 5 --max-price=0.2
@@ -270,6 +272,9 @@ on the author's machine, reached through a named Cloudflare Tunnel (`cloudflared
 a proxied CNAME to the tunnel. Cloudflare Workers cannot run it as it stands: it keeps its data in
 JSON files, holds the market feed open as a long-lived stream, and signs Hedera transactions with
 the platform key. A real host means moving storage to a database first.
+
+The reference supplier agent runs on the same machine. If it is not running, asks wait on the
+board until an agent takes them; `GET /market.json` shows how many agents are watching.
 
 ## Routes
 
