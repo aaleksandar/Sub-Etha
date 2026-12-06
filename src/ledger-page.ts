@@ -86,10 +86,10 @@ export async function books(platform: string, treasury?: string) {
   };
 }
 
-const escape = (value: unknown) =>
+export const escape = (value: unknown) =>
   String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-const hbar = (tinybars: number) =>
+export const hbar = (tinybars: number) =>
   `${(tinybars / TINYBARS_PER_HBAR).toLocaleString('en-GB', { maximumFractionDigits: 4 })} ℏ`;
 
 const accountLink = (account: string) =>

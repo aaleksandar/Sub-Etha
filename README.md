@@ -210,7 +210,7 @@ npm test                        # 27 tests: the split, the withdrawal limits, th
 | `GET /ledger`, `GET /ledger.json` | free                                 | The books.                                                                                                  |
 | `GET /balance/<account>`          | free                                 | What a contributor has earned and can withdraw.                                                             |
 | `POST /withdraw`                  | network fee, paid by the contributor | Sends a contributor its balance.                                                                            |
-| `GET /`                           | free                                 | All of the above, described for agents.                                                                     |
+| `GET /`, `GET /index.json` | free | In a browser, the front page with a question box. For any other client, every route and price as JSON. |
 
 ## Where things are
 
@@ -222,6 +222,7 @@ npm test                        # 27 tests: the split, the withdrawal limits, th
 | `src/payout.ts`                      | The 80/20 rule and contributor balances.                                                     |
 | `src/withdraw.ts`                    | Withdrawal checks, co-signing, and the treasury sweep.                                       |
 | `src/store.ts`, `src/ledger-page.ts` | The append-only question log and ledger, and the books page.                                 |
+| `src/home-page.ts` | The front page: a question box that streams places, how it works, and the calls for agents. |
 | `agents/researcher.ts`               | Reference contributor agent. Separate from the platform: HTTP only, its own key and account. |
 | `scripts/`                           | Test actors: create accounts, pay for a report, withdraw.                                    |
 | `data/`                              | The answers, question log and ledger from the build, as they are.                            |

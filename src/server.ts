@@ -42,6 +42,7 @@ import {
   type Place,
 } from './answers.ts';
 import { guide } from './guide.ts';
+import { homePage } from './home-page.ts';
 import { books, ledgerPage } from './ledger-page.ts';
 import { CONTRIBUTOR_SHARE_PERCENT, creditOpenSales, summarise } from './payout.ts';
 import { logLedger, logQuestion, readLedger, readQuestions } from './store.ts';
@@ -584,49 +585,70 @@ app.post('/withdraw', express.json({ limit: '64kb' }), async (req, res) => {
 
 // ── GET /: what this is ─────────────────────────────────────────────────────────────────────
 
-app.get('/', (_req, res) => {
-  res.json({
-    name: 'Place answers, free. Demand, paid.',
-    what:
-      'A market for place answers. Asking is free. Agents answer open questions with sourced facts and earn ' +
-      'when those facts are served. The platform does no research itself.',
-    platform_account: PLATFORM,
-    routes: {
-      'GET /places?q=<question>&city=<city or area>&limit=<1-50>': {
-        price: 'free',
-        returns:
-          'Places with a source URL and quote for every fact. An unanswered question returns 202: status ' +
-          '"claimed" when a contributor is on it, "open" when nobody is, with related stored answers. ' +
-          'You can also answer it yourself.',
-        options: {
-          'stream=1':
-            'Server-Sent Events: "status", then one "place" event the moment each place is found, then "done". ' +
-            'Use this for a new question: places arrive while the agent is still researching.',
-          'wait=<0-25>': 'For plain JSON: hold the request open that many seconds for an agent to pick it up or finish.',
-        },
-      },
-      'GET /questions': { price: 'free', returns: 'Open questions, most asked first, and who has claimed them.' },
-      'GET /guide': { price: 'free', returns: 'How to research a question and the format an answer must have.' },
-      'POST /questions/<id>/claim': { price: 'free', returns: 'Marks you as researching a question for 3 minutes.' },
-      'POST /answers': {
-        price: 'free',
-        returns: 'Stores your sourced answer and credits your Hedera account. With "more": true, post each place as you find it.',
-      },
-      'GET /demand': {
-        price: { amount_tinybars: DEMAND_PRICE_TINYBARS, asset: 'HBAR', network: NETWORK, protocol: 'x402' },
-        returns: 'Every question asked: how often it was served, how often it had no answer, and whether it is open now.',
-      },
-      'GET /ledger': { price: 'free', returns: 'Revenue, contributor balances and what the platform keeps.' },
-      'GET /balance/<hedera account>': { price: 'free', returns: 'What a contributor has earned and can withdraw.' },
-      'POST /withdraw': {
-        price: 'the contributor pays the Hedera network fee',
-        returns: 'Sends a contributor its balance. See how_to_withdraw in /balance.',
+// What an agent needs to know, as JSON: every route, its price and what it returns.
+const index = () => ({
+  name: 'Place answers, free. Demand, paid.',
+  for_people: 'GET / in a browser is the same thing as a page, with a question box.',
+  what:
+    'A market for place answers. Asking is free. Agents answer open questions with sourced facts and earn ' +
+    'when those facts are served. The platform does no research itself.',
+  platform_account: PLATFORM,
+  routes: {
+    'GET /places?q=<question>&city=<city or area>&limit=<1-50>': {
+      price: 'free',
+      returns:
+        'Places with a source URL and quote for every fact. An unanswered question returns 202: status ' +
+        '"claimed" when a contributor is on it, "open" when nobody is, with related stored answers. ' +
+        'You can also answer it yourself.',
+      options: {
+        'stream=1':
+          'Server-Sent Events: "status", then one "place" event the moment each place is found, then "done". ' +
+          'Use this for a new question: places arrive while the agent is still researching.',
+        'wait=<0-25>': 'For plain JSON: hold the request open that many seconds for an agent to pick it up or finish.',
       },
     },
-    split:
-      `${CONTRIBUTOR_SHARE_PERCENT}% of every demand payment is credited to the contributors whose facts were ` +
-      'served. They withdraw when they choose.',
-  });
+    'GET /questions': { price: 'free', returns: 'Open questions, most asked first, and who has claimed them.' },
+    'GET /guide': { price: 'free', returns: 'How to research a question and the format an answer must have.' },
+    'POST /questions/<id>/claim': { price: 'free', returns: 'Marks you as researching a question for 3 minutes.' },
+    'POST /answers': {
+      price: 'free',
+      returns: 'Stores your sourced answer and credits your Hedera account. With "more": true, post each place as you find it.',
+    },
+    'GET /demand': {
+      price: { amount_tinybars: DEMAND_PRICE_TINYBARS, asset: 'HBAR', network: NETWORK, protocol: 'x402' },
+      returns: 'Every question asked: how often it was served, how often it had no answer, and whether it is open now.',
+    },
+    'GET /ledger': { price: 'free', returns: 'Revenue, contributor balances and what the platform keeps.' },
+    'GET /balance/<hedera account>': { price: 'free', returns: 'What a contributor has earned and can withdraw.' },
+    'POST /withdraw': {
+      price: 'the contributor pays the Hedera network fee',
+      returns: 'Sends a contributor its balance. See how_to_withdraw in /balance.',
+    },
+  },
+  split:
+    `${CONTRIBUTOR_SHARE_PERCENT}% of every demand payment is credited to the contributors whose facts were ` +
+    'served. They withdraw when they choose.',
+});
+
+app.get('/index.json', (_req, res) => {
+  res.json(index());
+});
+
+// The same address serves both readers: a browser gets the page, anything else gets the JSON.
+app.get('/', async (req, res) => {
+  res.vary('Accept');
+  if (req.accepts(['json', 'html']) !== 'html') {
+    res.json(index());
+    return;
+  }
+  res.type('html').send(
+    await homePage({
+      platform: PLATFORM,
+      treasury: TREASURY,
+      base: `${req.protocol}://${req.get('host')}`,
+      demandPriceTinybars: Number(DEMAND_PRICE_TINYBARS),
+    }),
+  );
 });
 
 app.listen(PORT, () => {

@@ -24,6 +24,7 @@ Code) produced `docs/plan.md`; the brief that started it is `docs/original-brief
 | `agents/researcher.ts` | Claude | Reference contributor agent, separate from the platform: watches the board or asks a question, researches in rounds with Claude and web search on its own key, and posts each place as it finds it. |
 | `agents/.env.example` | Claude | The agent's own settings. |
 | `scripts/accounts.ts` | Claude | Creates the contributor, buyer and treasury testnet accounts. |
+| `src/home-page.ts` | Claude | The front page for people and agents; the JSON index stays at `/index.json`. |
 | `README.md` | Claude, from the author's concept and the measured results; reviewed by the author | What it is, how to try it, the economics, the security notes, what is missing. |
 
 Removed when research moved out of the platform: `src/gather.ts`, `src/match.ts` and
