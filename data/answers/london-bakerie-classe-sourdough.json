@@ -1,0 +1,105 @@
+{
+  "id": "london-bakerie-classe-sourdough",
+  "question": "bakeries with sourdough classes",
+  "city": "London",
+  "kind": "bakery",
+  "criteria": [
+    "sourdough_classes"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T15:15:19.919Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 20000000,
+  "asked_at": "2026-12-06T15:14:55.612Z",
+  "places": [
+    {
+      "id": "london-bakerie-classe-sourdough-001",
+      "name": "Hackney Bread Kitchen",
+      "address": null,
+      "area": "Hackney",
+      "website": "https://hackneybreadkitchen.co.uk/",
+      "claims": [
+        {
+          "attribute": "sourdough_classes",
+          "value": "yes: hands-on sourdough baking class in the Hackney Bread Kitchen micro-bakery, where three kinds of sourdough are baked",
+          "source_url": "https://hackneybreadkitchen.co.uk/learn-to-bake-2/",
+          "quote": "A hands-on sourdough baking class in the Hackney Bread Kitchen micro-bakery in East London",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bakerie-classe-sourdough-002",
+      "name": "Bread Ahead Bakery School",
+      "address": null,
+      "area": "Borough Market, Southwark",
+      "website": "https://www.breadahead.com/the-bakery-school",
+      "claims": [
+        {
+          "attribute": "sourdough_classes",
+          "value": "yes: hands-on workshops in London where sourdough is taught alongside doughnuts and croissants",
+          "source_url": "https://www.breadahead.com/the-bakery-school",
+          "quote": "Learn sourdough, doughnuts, croissants and more, side by side with our bakers",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bakerie-classe-sourdough-003",
+      "name": "Comptoir Bakery",
+      "address": null,
+      "area": "London (neighbourhood not stated in source)",
+      "website": "https://www.comptoirbakery.co.uk/pages/sourdough-workshop",
+      "claims": [
+        {
+          "attribute": "sourdough_classes",
+          "value": "yes: 3-hour Sourdough loaf, Baguette and Fougasse Workshop at the bakery",
+          "source_url": "https://www.comptoirbakery.co.uk/pages/sourdough-workshop",
+          "quote": "A hands-on 3-hour class guided by expert bakers at Comptoir Bakery",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bakerie-classe-sourdough-004",
+      "name": "e5 Bakehouse",
+      "address": "Arch 395-397 Mentmore Terrace, London E8 3PH",
+      "area": "Hackney (Mentmore Terrace)",
+      "website": "https://e5bakehouse.com/",
+      "claims": [
+        {
+          "attribute": "sourdough_classes",
+          "value": "yes: Sourdough Bread Class and Advanced Sourdough Shaping Class taught by its bakers at the Arch 395 bakehouse",
+          "source_url": "https://e5bakehouse.com/class/sourdough-bread-class",
+          "quote": "e5 Bakehouse has been teaching the science behind baking sourdough bread and inspiring new bakers",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bakerie-classe-sourdough-005",
+      "name": "Sourdough Sophia - Essex Road",
+      "address": "119 Essex Rd, London N1 2SN",
+      "area": "Islington (Essex Road)",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "sourdough_classes",
+          "value": "yes: 5 sourdough and bread classes offered at its physical bakery on Essex Road",
+          "source_url": "https://bakeclass.co.uk/classes/sourdough-sophia-essex-road",
+          "quote": "Sourdough Sophia - Essex Road in London offers 5 sourdough and bread classes",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.1046
+  },
+  "filled_seconds": 52.7
+}

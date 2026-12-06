@@ -58,3 +58,4 @@
 {"at":"2026-12-06T14:25:10.106Z","question":"AI data centers with liquid cooling and spare power capacity","city":"London","limit":5,"outcome":"open","answer_id":null,"contributors":{},"max_price_tinybars":20000000}
 {"at":"2026-12-06T14:25:25.204Z","question":"cafes with board games","city":"London","limit":5,"outcome":"paid","answer_id":"london-board-cafe-game","contributors":{"0.0.11758592":7},"price_tinybars":10000000,"transaction":"0.0.7162784@1796567114.877928221","max_price_tinybars":20000000}
 {"at":"2026-12-06T14:33:42.028Z","question":"EV fast chargers at hotels","city":"Norway","limit":5,"outcome":"open","answer_id":null,"contributors":{},"max_price_tinybars":20000000}
+{"at":"2026-12-06T15:14:55.612Z","question":"bakeries with sourdough classes","city":"London","limit":10,"outcome":"open","answer_id":null,"contributors":{},"max_price_tinybars":20000000}
