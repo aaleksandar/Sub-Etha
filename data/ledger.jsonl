@@ -36,3 +36,5 @@
 {"at":"2026-12-06T11:58:37.219Z","type":"credit","sale_transaction":"0.0.7162784@1796558308.135295387","pool_tinybars":24000000,"released_held_tinybars":0,"shares":{"0.0.11758592":24000000},"facts":{"0.0.11758592":6}}
 {"at":"2026-12-06T14:25:25.204Z","type":"sale","amount_tinybars":"10000000","payer":"0.0.11758593","transaction":"0.0.7162784@1796567114.877928221","network":"hedera:testnet","what":"read","answer_id":"london-board-cafe-game","facts":{"0.0.11758592":7}}
 {"at":"2026-12-06T14:25:25.205Z","type":"credit","sale_transaction":"0.0.7162784@1796567114.877928221","pool_tinybars":8000000,"released_held_tinybars":0,"shares":{"0.0.11758592":8000000},"facts":{"0.0.11758592":7}}
+{"at":"2026-12-06T15:25:32.458Z","type":"withdrawal_pending","account":"0.0.11758592","amount_tinybars":365472869,"transaction":"0.0.11758592@1796570728.385795442"}
+{"at":"2026-12-06T15:25:34.157Z","type":"withdrawal","account":"0.0.11758592","amount_tinybars":365472869,"transaction":"0.0.11758592@1796570728.385795442"}
