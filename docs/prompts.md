@@ -53,6 +53,7 @@ approved before the code for them was written) and `concept.md` (the concept as 
 | ~21:50 | Free full details for the example rows, then taken out again        | A hero tab showing what a read returns instead         |
 | ~22:00 | Review the code base for bugs, redundancies and risks              | Three parallel reviews, one ranked list                |
 | ~22:05 | Fix the six most serious; list the rest as known limits            | 48 tests; README limits updated                        |
+| ~22:20 | Fix plurals in matching                                             | "bakeries" and "bakery" are the same question      |
 
 ## 1. Starting point
 
@@ -659,3 +660,17 @@ I asked for the six to be fixed and the rest listed as known limits.
 ### 22:16 · Docs, commit and push
 
 I asked for the fixes to be committed, then these notes updated, committed and pushed.
+
+### About 22:20 · Plurals
+
+I asked for the plural bug, which had shown up in a new answer's id
+(`london-bakerie-classe-sourdough`), to be fixed and pushed.
+
+**Led to:** one form for singular and plural when questions are matched.
+
+- "-ies" and "-ie" both become "-y", so "bakeries"/"bakery" and "movies"/"movie" match.
+- "-sses" and "-xes" drop their "es", so "classes"/"class" and "boxes"/"box" match.
+- "-ches" is left alone, so "quiche" and "quiches" still match.
+- A new test covers these. A reader asking "bakery with sourdough bread" now gets the stored
+  "bakeries" answer at once.
+- The two stored bakery answers keep their file names. They are still found by their question.

@@ -295,3 +295,14 @@ test('places with non-Latin names are kept apart', () => {
   addPlaces(answer, part('茶房', 'https://a.example/2', true), new Date(soon));
   assert.equal(answer.places.length, 2);
 });
+
+test('plurals ending in -ies match their singular', () => {
+  assert.equal(questionKey('bakeries with sourdough bread', 'London'), questionKey('bakery with sourdough bread', 'London'));
+  assert.equal(questionKey('libraries open late', 'Berlin'), questionKey('library open late', 'Berlin'));
+  assert.equal(questionKey('cinemas showing movies', 'Paris'), questionKey('cinema showing movie', 'Paris'));
+  assert.equal(questionKey('cookies', 'Rome'), questionKey('cookie', 'Rome'));
+  assert.equal(questionKey('pies', 'Leeds'), questionKey('pie', 'Leeds'));
+  assert.equal(questionKey('bakeries with sourdough classes', 'London'), questionKey('bakery with a sourdough class', 'London'));
+  assert.equal(questionKey('gift boxes', 'Oslo'), questionKey('gift box', 'Oslo'));
+  assert.equal(questionKey('quiches', 'Lyon'), questionKey('quiche', 'Lyon'));
+});

@@ -118,7 +118,16 @@ const words = (text: string) =>
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
 
-const singular = (word: string) => (word.length > 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word);
+/**
+ * One form for singular and plural. "bakeries" and "bakery" both become "bakery"; "movies" and
+ * "movie" both become "movy", so the pair still matches even where the spelling is odd.
+ */
+const singular = (word: string) => {
+  if (word.length > 4 && word.endsWith('ies')) return `${word.slice(0, -3)}y`;
+  if (word.length > 3 && word.endsWith('ie')) return `${word.slice(0, -2)}y`;
+  if (word.length > 4 && (word.endsWith('sses') || word.endsWith('xes'))) return word.slice(0, -2);
+  return word.length > 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word;
+};
 
 /**
  * Two questions with the same key are the same question: same city, same meaningful words, in any
