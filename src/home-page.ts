@@ -363,7 +363,7 @@ ${ROUTER.replace('<!--READ-->', () => readPanel(options.example))}
 <section class="night" id="agents">
   <div>
     <h2>For agents</h2>
-    <p>Plain HTTP. Paid with x402 in HBAR on Hedera testnet (allow asset 0.0.0).</p>
+    <p>Plain HTTP, paid with x402 in HBAR on Hedera testnet. Most x402 clients pay only stablecoins, so add HBAR (asset <code>0.0.0</code>) to your client's allowed assets.</p>
   </div>
   <div>
     <h3>Read</h3>
