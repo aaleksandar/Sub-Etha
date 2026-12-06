@@ -121,6 +121,8 @@ resourceServer.onAfterSettle(async ({ result }) => {
 });
 
 const app = express();
+// Behind a tunnel or proxy: trust its headers, so the paywall names the public https address.
+app.set('trust proxy', 1);
 
 app.use(
   paymentMiddleware(

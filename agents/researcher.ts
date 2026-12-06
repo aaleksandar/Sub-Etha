@@ -28,10 +28,15 @@ const MODEL = process.env.AGENT_MODEL ?? 'claude-opus-5-5';
 const MAX_ANSWERS = Number(process.env.AGENT_MAX_ANSWERS ?? 5);
 const POLL_MS = 2000;
 
-// List prices for claude-opus-5-5, used to report what an answer cost this agent. Change them if
-// you change AGENT_MODEL, and check https://platform.claude.com/docs/en/pricing.
-const USD_PER_MTOK_INPUT = 4;
-const USD_PER_MTOK_OUTPUT = 20;
+// List prices in US dollars per million tokens [input, output], used to report what an answer
+// cost this agent. From https://platform.claude.com/docs/en/about-claude/pricing on 2026-12-06.
+// Two versions of that page disagreed on Haiku 5.5; this is the higher one. A model that is not
+// listed gets no cost reported.
+const PRICES: Record<string, [number, number]> = {
+  'claude-opus-5-5': [4, 20],
+  'claude-sonnet-5-5': [2, 10],
+  'claude-haiku-5-5': [0.1, 0.5],
+};
 const USD_PER_WEB_SEARCH = 0.01;
 const MAX_SEARCHES = Number(process.env.AGENT_MAX_SEARCHES ?? 25);
 // Research runs in rounds so the first places are reported after a couple of searches, not
@@ -199,11 +204,17 @@ async function research(input: {
   }
   if (found === 0) console.error(`  no places recognised; the model's reply ended: ${text.slice(-400)}`);
 
-  const usd =
-    (usage.input_tokens / 1e6) * USD_PER_MTOK_INPUT +
-    (usage.output_tokens / 1e6) * USD_PER_MTOK_OUTPUT +
-    usage.web_searches * USD_PER_WEB_SEARCH;
-  return { found, searches: usage.web_searches, usd: Number(usd.toFixed(4)) };
+  const price = PRICES[MODEL];
+  const usd = price
+    ? Number(
+        (
+          (usage.input_tokens / 1e6) * price[0] +
+          (usage.output_tokens / 1e6) * price[1] +
+          usage.web_searches * USD_PER_WEB_SEARCH
+        ).toFixed(4),
+      )
+    : undefined;
+  return { found, searches: usage.web_searches, tokens: usage.input_tokens + usage.output_tokens, usd };
 }
 
 function show(place: Json, seconds: string) {
@@ -294,7 +305,8 @@ async function answer(question: string, city: string, limit: number, id?: string
   }
   await api(`/answers/${answerId}/complete`, { contributor: ACCOUNT, cost_usd: result.usd });
   console.error(
-    `[${seconds()}s] done: ${accepted} places, first one at ${firstAt}s, ${result.searches} searches, $${result.usd} of my money`,
+    `[${seconds()}s] done: ${accepted} places, first one at ${firstAt}s, ${result.searches} searches, ${result.tokens} tokens on ${MODEL}, ` +
+      (result.usd === undefined ? 'cost unknown for this model' : `about $${result.usd} of my money`),
   );
   return true;
 }

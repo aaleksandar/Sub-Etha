@@ -72,13 +72,15 @@ behind it, which is about a minute. Three things keep that from feeling like a m
 - **A warm store.** The demand report tells contributors what is being asked, so popular
   questions get answered before the next person asks them.
 
-Measured on 6 December 2026 with the reference agent (Claude with web search), one run each:
+Measured on 6 December 2026 with the reference agent (Claude with web search), one run each.
+The first three rows used Claude Opus 5.5:
 
 | Run | First place | All places | Places | Cost to the agent |
 |---|---|---|---|---|
 | Before: one reply at the end | 54–58 s | 54–58 s | 7–10 | $0.78–0.79 |
 | Streaming, model left to itself | 16 s and 42 s (two runs) | 54 s and 44 s | 20 and 3 | $0.78 and $0.70 |
-| Streaming in rounds (current) | 21.5 s | 51 s | 10 | $0.66 |
+| Streaming in rounds, Claude Opus 5.5 | 21.5 s | 51 s | 10 | $0.66 |
+| Streaming in rounds, Claude Haiku 5.5 (current) | 17.8 s | 22 s | 10 | about $0.03 |
 
 **Should the asker search by default?** It does not make the answer faster: the same research
 takes the same time whoever runs it, and it only saves the second or two it takes another agent

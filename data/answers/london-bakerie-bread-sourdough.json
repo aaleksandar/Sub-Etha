@@ -1,0 +1,188 @@
+{
+  "id": "london-bakerie-bread-sourdough",
+  "question": "bakeries with sourdough bread",
+  "city": "London",
+  "kind": "bakery",
+  "criteria": [
+    "sourdough_bread",
+    "address_london"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T09:08:56.978Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "places": [
+    {
+      "id": "london-bakerie-bread-sourdough-001",
+      "name": "Sourdough Sophia",
+      "address": null,
+      "area": "Crouch End",
+      "website": "https://sourdoughsophia.co.uk/",
+      "claims": [
+        {
+          "attribute": "sourdough_bread",
+          "value": "yes: 100% sourdough loaves, baked by hand, sold for pickup and local delivery",
+          "source_url": "https://sourdoughsophia.co.uk/",
+          "quote": "We provide 100% sourdough bread, rye bread, croissants and more, all made lovingly by hand.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bakerie-bread-sourdough-002",
+      "name": "Bread Lab",
+      "address": "Distillery Wharf, Par's Way, London W6 9GD",
+      "area": "Hammersmith",
+      "website": "https://www.breadlablondon.com/",
+      "claims": [
+        {
+          "attribute": "sourdough_bread",
+          "value": "yes: sourdough and pastry made by hand every day, using organic flour",
+          "source_url": "https://www.breadlablondon.com/",
+          "quote": "We lovingly make sourdough bread and pastry by hand every day.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bakerie-bread-sourdough-003",
+      "name": "E5 Bakehouse",
+      "address": "396 Mentmore Terrace, London E8 3PH",
+      "area": "London Fields, Hackney",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "sourdough_bread",
+          "value": "yes: described as one of London's premier sourdough providers, also supplying restaurants",
+          "source_url": "https://www.hot-dinners.com/Features/Hot-Dinners-recommends/best-bakeries-in-london-bread-pastry-shops",
+          "quote": "E5 Bakehouse are one of London's premier sourdough providers",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bakerie-bread-sourdough-004",
+      "name": "The Dusty Knuckle Bakery",
+      "address": "62-64 Abbot St, London E8 3DP",
+      "area": "Dalston",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "sourdough_bread",
+          "value": "yes: potato sourdough singled out as a standout loaf",
+          "source_url": "https://www.theinfatuation.com/london/guides/best-bakeries-in-london",
+          "quote": "Unsliced rather than sliced bread is the greatest thing ever, as evidenced by the potato sourdough",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bakerie-bread-sourdough-005",
+      "name": "Toad Bakery",
+      "address": null,
+      "area": "Camberwell",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "sourdough_bread",
+          "value": "yes: freshly baked sourdough breads sold alongside sandwiches and filter coffee",
+          "source_url": "https://www.spherelife.com/food-drink/best-bakeries-in-London",
+          "quote": "Their open plan bakery also offers freshly baked sourdough breads",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bakerie-bread-sourdough-006",
+      "name": "Poilâne London",
+      "address": null,
+      "area": "Belgravia",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "sourdough_bread",
+          "value": "yes: sourdough made with a slow fermentation process, the brand's London outpost in Belgravia",
+          "source_url": "https://www.spherelife.com/food-drink/best-bakeries-in-London",
+          "quote": "This combines with the slow fermentation process used in making their sourdoughs",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bakerie-bread-sourdough-007",
+      "name": "Margot Bakery",
+      "address": null,
+      "area": "East Finchley",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "sourdough_bread",
+          "value": "yes: exceptional sourdough, drawing visitors from across London",
+          "source_url": "https://www.dailydish.co.uk/15-places-to-buy-the-best-artisan-sourdough-bread-in-london/",
+          "quote": "bread enthusiasts happily make the journey for its exceptional sourdough",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bakerie-bread-sourdough-008",
+      "name": "Maya's Bakehouse",
+      "address": "37 Tulse Hill, London SW2 2TJ",
+      "area": "Tulse Hill",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "sourdough_bread",
+          "value": "yes: sourdough is the bakery's biggest seller",
+          "source_url": "https://www.hot-dinners.com/Features/Hot-Dinners-recommends/best-bakeries-in-london-bread-pastry-shops",
+          "quote": "Sourdough is the big seller.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bakerie-bread-sourdough-009",
+      "name": "Ed Baker",
+      "address": "Campshill Road, Hither Green, London SE13 6QT",
+      "area": "Hither Green",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "sourdough_bread",
+          "value": "yes: heritage grain sourdough, won five Great Taste Awards in 2023",
+          "source_url": "https://butterandcrust.com/blogs/the-crumb-edit/the-best-sourdough-in-south-east-london",
+          "quote": "won five Great Taste Awards in 2023 for its heritage grain sourdough",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bakerie-bread-sourdough-010",
+      "name": "Andrew's Bread",
+      "address": "45 Camberwell Church St, London SE5 8TR",
+      "area": "Camberwell",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "sourdough_bread",
+          "value": "yes: family-owned bakery specialising in sourdough and traditional European breads",
+          "source_url": "https://coffeethecanvas.com/best-bakeries-in-london/",
+          "quote": "Family-owned bakery specializing in sourdough and traditional European breads.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.0258
+  }
+}
