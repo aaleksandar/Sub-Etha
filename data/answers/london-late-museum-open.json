@@ -1,0 +1,181 @@
+{
+  "id": "london-late-museum-open",
+  "question": "museums open late",
+  "city": "London",
+  "kind": "museum",
+  "criteria": [
+    "open_late"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T16:02:09.531Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 30000000,
+  "asked_at": "2026-12-06T16:01:29.861Z",
+  "places": [
+    {
+      "id": "london-late-museum-open-001",
+      "name": "National Gallery",
+      "address": null,
+      "area": "Trafalgar Square",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "open_late",
+          "value": "yes: open until 9pm every Friday",
+          "source_url": "https://www.designmynight.com/london/blog/late-night-museums-london",
+          "quote": "The National Gallery stays open until 9pm every single Friday",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-late-museum-open-002",
+      "name": "British Museum",
+      "address": null,
+      "area": "Bloomsbury",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "open_late",
+          "value": "yes: open until 20:30 on Fridays",
+          "source_url": "https://www.explorelondon.co.uk/guides/london-museums-late-opening.php",
+          "quote": "The British Museum currently stays open until 20:30 on Fridays",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-late-museum-open-003",
+      "name": "Tate Modern",
+      "address": null,
+      "area": "Bankside",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "open_late",
+          "value": "yes: open until 9pm every Friday and Saturday",
+          "source_url": "https://thelateedition.co.uk/guides/museum-lates-london/",
+          "quote": "Tate Modern is open until nine every Friday and Saturday",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-late-museum-open-004",
+      "name": "Natural History Museum",
+      "address": null,
+      "area": "South Kensington",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "open_late",
+          "value": "yes: NHM Lates events, open until 10pm",
+          "source_url": "https://www.lastminute.com/travel-inspiration/cultural-explorer/london-late-nights-at-the-museums",
+          "quote": "For the NHM Lates Events the Natural History Museum stays open until 10pm",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-late-museum-open-005",
+      "name": "Victoria and Albert Museum",
+      "address": null,
+      "area": "South Kensington",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "open_late",
+          "value": "yes: open until 10pm every Friday (source 1)",
+          "source_url": "https://www.designmynight.com/london/blog/late-night-museums-london",
+          "quote": "The V&A is open until 10pm every Friday",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "open_late",
+          "value": "conflicting: Friday Late is only the last Friday of most months, open to ten (source 2)",
+          "source_url": "https://thelateedition.co.uk/guides/museum-lates-london/",
+          "quote": "The V&A Friday Late is the last Friday of most months, open to ten",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-late-museum-open-006",
+      "name": "National Portrait Gallery",
+      "address": null,
+      "area": "Trafalgar Square",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "open_late",
+          "value": "yes: Late Shift hours on Thursdays and Fridays",
+          "source_url": "https://www.lastminute.com/travel-inspiration/cultural-explorer/london-late-nights-at-the-museums",
+          "quote": "On Thursdays and Fridays you can spend a few 'Late Shift' hours in the National Portrait Gallery",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-late-museum-open-007",
+      "name": "Bank of England Museum",
+      "address": null,
+      "area": "City of London",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "open_late",
+          "value": "yes: open late every third Thursday of the month until 8pm",
+          "source_url": "https://www.designmynight.com/london/blog/late-night-museums-london",
+          "quote": "the Bank of England Museum opens late every third Thursday of the month until 8pm",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-late-museum-open-008",
+      "name": "Wellcome Collection",
+      "address": null,
+      "area": "Bloomsbury",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "open_late",
+          "value": "yes: Thursday late opening",
+          "source_url": "https://www.wonderfulmuseums.com/museum/late-museums-london/",
+          "quote": "Their Thursday late opening is a great opportunity to explore",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-late-museum-open-009",
+      "name": "Sir John Soane's Museum",
+      "address": "13 Lincoln's Inn Fields, London (no postcode stated in source)",
+      "area": "Holborn",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "open_late",
+          "value": "yes: candlelit evening opening on the first Tuesday of the month, 6pm-9pm",
+          "source_url": "https://www.love-london-museums.com/sir-john-soane.html",
+          "quote": "On the first Tuesday of the month from 6 - 9pm, the museum is opened up in the evening",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.0605
+  },
+  "filled_seconds": 43.4
+}

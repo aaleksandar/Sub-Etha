@@ -1,0 +1,35 @@
+{
+  "id": "lisbon-co-contract-living-monthly-space",
+  "question": "co-living spaces with monthly contracts",
+  "city": "Lisbon",
+  "kind": "co-living space",
+  "criteria": [
+    "monthly_contract"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T15:55:43.370Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 25000000,
+  "asked_at": "2026-12-06T15:55:23.432Z",
+  "places": [
+    {
+      "id": "lisbon-co-contract-living-monthly-space-001",
+      "name": "Co.Lisbon",
+      "address": "Estrada de Benfica, 259, 1500-072 Lisboa",
+      "area": "Benfica",
+      "website": "https://colisbon.com/",
+      "claims": [
+        {
+          "attribute": "monthly_contract",
+          "value": "yes: rooms priced per month, from €720/month (monthly pricing, not a stated contract term)",
+          "source_url": "https://findyourcoliving.com/coliving/colisbon/51",
+          "quote": "Monthly pricing runs from €720 to €1,300.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "complete": false,
+  "updated_at": "2026-12-06T15:55:43.370Z"
+}

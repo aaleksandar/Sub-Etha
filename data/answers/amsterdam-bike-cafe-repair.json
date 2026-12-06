@@ -1,0 +1,121 @@
+{
+  "id": "amsterdam-bike-cafe-repair",
+  "question": "bike repair cafes",
+  "city": "Amsterdam",
+  "kind": "bike repair cafe",
+  "criteria": [
+    "bike_repair_service",
+    "cafe_service"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T16:03:23.598Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 30000000,
+  "asked_at": "2026-12-06T16:03:04.969Z",
+  "places": [
+    {
+      "id": "amsterdam-bike-cafe-repair-001",
+      "name": "Madmen",
+      "address": null,
+      "area": "IJburg",
+      "website": "https://www.madmen.amsterdam/",
+      "claims": [
+        {
+          "attribute": "bike_repair_service",
+          "value": "yes: staff can replace an inner tube on the spot",
+          "source_url": "https://www.cyclecapital.cc/de-10-beste-koffieplekken-voor-capital-riders",
+          "quote": "Hier kan je binnen gewoon je bandje vervangen of je GPS opladen.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "cafe_service",
+          "value": "yes: coffee cafe run by people who are keen on both bikes and coffee",
+          "source_url": "https://www.cyclecapital.cc/de-10-beste-koffieplekken-voor-capital-riders",
+          "quote": "Ze zijn gek van fietsen en van koffie.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-bike-cafe-repair-002",
+      "name": "Vrankrijk (ABC Community Bike Repair)",
+      "address": "Spuistraat 216, 1012 VT Amsterdam",
+      "area": "Centrum",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "bike_repair_service",
+          "value": "yes: free community bike repair sessions hosted by the Anarchist Bike Collective, 1st and 3rd Tuesdays 13:00-17:00",
+          "source_url": "https://repaircafe.amsterdam/en/cafe/abc-community-bike-repair",
+          "quote": "Repair Café in Amsterdam Centrum open op every 1st and 3rd tuesday 13:00 - 17:00",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "cafe_service",
+          "value": "yes: run as a bike repair cafe where visitors are invited in for a tea",
+          "source_url": "https://offbeat.amsterdam/event/abc-community-bike-repair-4",
+          "quote": "come by for a tea",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-bike-cafe-repair-003",
+      "name": "En Route Cycling Cafe",
+      "address": "Bilderdijkstraat 69H, 1053 KM Amsterdam",
+      "area": "Amsterdam West (Bilderdijkstraat)",
+      "website": "https://www.enroutecafe.cc/",
+      "claims": [
+        {
+          "attribute": "bike_repair_service",
+          "value": "yes: a workshop where a expert mechanic repairs visitors' bikes",
+          "source_url": "https://www.enroutecafe.cc/",
+          "quote": "drop your bike for repair with our expert mechanic",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "cafe_service",
+          "value": "yes: specialty coffee served at the venue",
+          "source_url": "https://www.enroutecafe.cc/",
+          "quote": "Grab a cup of specialty coffee",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-bike-cafe-repair-004",
+      "name": "Ride Out Amsterdam",
+      "address": "Stadionplein 22, 1076 CM Amsterdam",
+      "area": "Olympic district (Move Amsterdam)",
+      "website": "https://rideout.amsterdam/",
+      "claims": [
+        {
+          "attribute": "bike_repair_service",
+          "value": "yes: workshop offering bike service and repair packages, five days a week",
+          "source_url": "https://rideout.amsterdam/workshop/",
+          "quote": "we are a bike shop and provide bike services",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "cafe_service",
+          "value": "yes: visitors can have a cup of coffee and a snack at the store bar",
+          "source_url": "https://rideout.amsterdam/contact/",
+          "quote": "have a cup of coffee and a snack",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.065
+  },
+  "filled_seconds": 34.3
+}

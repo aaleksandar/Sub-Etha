@@ -1,0 +1,196 @@
+{
+  "id": "london-cold-plunge-sauna",
+  "question": "saunas with a cold plunge",
+  "city": "London",
+  "kind": "sauna",
+  "criteria": [
+    "sauna",
+    "cold_plunge"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T16:02:41.740Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 30000000,
+  "asked_at": "2026-12-06T16:02:17.122Z",
+  "places": [
+    {
+      "id": "london-cold-plunge-sauna-001",
+      "name": "Lowlu Kentish Town",
+      "address": "44 Caversham Road, Kentish Town, London NW5 2DS",
+      "area": "Kentish Town",
+      "website": "https://lowlu.com/locations/kentish-town",
+      "claims": [
+        {
+          "attribute": "sauna",
+          "value": "yes: five Finnish-style saunas in an outdoor sauna village",
+          "source_url": "https://lowlu.com/locations/kentish-town",
+          "quote": "A beautiful outdoor sauna village with five saunas and six cold plunge pools nestled in leafy North London.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "cold_plunge",
+          "value": "yes: six cold plunge pools",
+          "source_url": "https://lowlu.com/locations/kentish-town",
+          "quote": "An outdoor sauna village with five saunas and six plunge pools",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-cold-plunge-sauna-002",
+      "name": "Hot & Cold Leytonstone",
+      "address": "662 High Road, Leytonstone, London E11 3AA",
+      "area": "Leytonstone",
+      "website": "https://www.hotandcoldonline.co.uk/",
+      "claims": [
+        {
+          "attribute": "sauna",
+          "value": "yes: private sauna sessions in hot and cold pods",
+          "source_url": "https://www.hotandcoldonline.co.uk/memberships/",
+          "quote": "Hot & Cold membership plans for private sauna and cold plunge in Leytonstone.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "cold_plunge",
+          "value": "yes: private cold plunge in the same pods",
+          "source_url": "https://www.hotandcoldonline.co.uk/memberships/",
+          "quote": "Hot & Cold membership plans for private sauna and cold plunge in Leytonstone.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-cold-plunge-sauna-003",
+      "name": "Sauna Social Club",
+      "address": "Railway Arch 842 Brayards Road, Peckham, London SE15 2AG",
+      "area": "Peckham",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "sauna",
+          "value": "yes: sauna and listening lounge in a railway arch",
+          "source_url": "https://www.findmysauna.com/london/sauna-social-club",
+          "quote": "Sauna Social Club is a sauna and listening lounge in a railway arch on Brayards Road in Peckham",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "cold_plunge",
+          "value": "yes: cold plunge listed",
+          "source_url": "https://wildsaunauk.co.uk/blog/best-community-saunas-london/",
+          "quote": "Sauna Social Club, Peckham: ❄️ Cold plunge Yes",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-cold-plunge-sauna-004",
+      "name": "Pulse Club Fulham",
+      "address": "340 North End Road, London SW6 1NB",
+      "area": "Fulham",
+      "website": "https://www.pulseclubsauna.com/",
+      "claims": [
+        {
+          "attribute": "sauna",
+          "value": "yes: large Finnish sauna at the Fulham club",
+          "source_url": "https://www.pulseclubsauna.com/#locations",
+          "quote": "Authentic Finnish sauna and ice-cold plunges at two clubs in Fulham and Putney, south west London.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "cold_plunge",
+          "value": "yes: ice-cold plunges at the Fulham club",
+          "source_url": "https://www.pulseclubsauna.com/#locations",
+          "quote": "Move between our large Finnish sauna and the cold plunges at your own pace across 75 minutes",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-cold-plunge-sauna-005",
+      "name": "Urban Heat Sauna",
+      "address": "347 Camberwell Station Road, London SE5 9JN",
+      "area": "Camberwell",
+      "website": "https://www.urbanheatwellness.com/",
+      "claims": [
+        {
+          "attribute": "sauna",
+          "value": "yes: large Finnish sauna",
+          "source_url": "https://www.urbanheatwellness.com/",
+          "quote": "Urban Heat Sauna is a community sauna and cold plunge space in South London featuring a large Finnish sauna",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "cold_plunge",
+          "value": "yes: icy plunges",
+          "source_url": "https://www.urbanheatwellness.com/",
+          "quote": "featuring a large Finnish sauna, icy plunges and a relaxed lounge.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-cold-plunge-sauna-006",
+      "name": "Innervisions Alchemy",
+      "address": "Unit 1, Ilderton Wharf, Rollins Street, London SE15 1EP",
+      "area": "Peckham / Bermondsey",
+      "website": "https://www.innervisionsalchemy.co.uk/",
+      "claims": [
+        {
+          "attribute": "sauna",
+          "value": "yes: sauna sessions, including an outdoor sauna",
+          "source_url": "https://www.innervisionsalchemy.co.uk/",
+          "quote": "Visit Innervisions Alchemy in South London for sauna and cold plunge sessions",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "cold_plunge",
+          "value": "yes: outdoor cold plunge setting",
+          "source_url": "https://www.innervisionsalchemy.co.uk/",
+          "quote": "Innervisions Alchemy outdoor sauna and cold plunge setting",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-cold-plunge-sauna-007",
+      "name": "Sauna and Plunge",
+      "address": "124 Tabernacle Street, Shoreditch, London EC2A 4SA",
+      "area": "Shoreditch",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "sauna",
+          "value": "yes: 30-minute contrast session with about 25 minutes in the sauna",
+          "source_url": "https://placesweconnect.com/spaces/sauna-and-plunge-shoreditch",
+          "quote": "Book a 30-minute contrast session (around 25 min sauna, 5 min plunge) and bring swimwear",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "cold_plunge",
+          "value": "yes: six ice baths at 3, 6 and 9°C",
+          "source_url": "https://placesweconnect.com/spaces/sauna-and-plunge-shoreditch",
+          "quote": "six ice baths run at 3, 6 and 9°C",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.0926
+  },
+  "filled_seconds": 44.1
+}

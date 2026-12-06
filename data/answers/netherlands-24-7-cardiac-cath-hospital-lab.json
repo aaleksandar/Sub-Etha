@@ -1,0 +1,96 @@
+{
+  "id": "netherlands-24-7-cardiac-cath-hospital-lab",
+  "question": "hospitals with a 24/7 cardiac cath lab",
+  "city": "Netherlands",
+  "kind": "hospital",
+  "criteria": [
+    "24_7_cardiac_cath_lab"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T15:56:37.836Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 40000000,
+  "asked_at": "2026-12-06T15:55:23.852Z",
+  "places": [
+    {
+      "id": "netherlands-24-7-cardiac-cath-hospital-lab-001",
+      "name": "Albert Schweitzer ziekenhuis (ASZ), Hartcatheterisatiecomplex",
+      "address": null,
+      "area": "Dordrecht",
+      "website": "https://www.asz.nl",
+      "claims": [
+        {
+          "attribute": "24_7_cardiac_cath_lab",
+          "value": "yes: three catheterisation rooms, with a specialist team on site day and night for acute PCI; PCI run 24 hours a day since 2010",
+          "source_url": "https://www.asz.nl/centrum-voor-vaatziekten/modern-hartcatheterisatiecomplex/",
+          "quote": "Dag en nacht staat hier een gespecialiseerd team paraat om patiënten met een acute PCI te behandelen",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "netherlands-24-7-cardiac-cath-hospital-lab-002",
+      "name": "Tergooi MC",
+      "address": null,
+      "area": "Hilversum (city not stated in cited sources)",
+      "website": "https://www.tergooi.nl",
+      "claims": [
+        {
+          "attribute": "24_7_cardiac_cath_lab",
+          "value": "yes: catheterisation department handles acute heart attack cases round the clock",
+          "source_url": "https://www.tergooi.nl/afdeling/cardiologie-polikliniek/",
+          "quote": "24 uur per dag, 7 dagen per week bij Tergooi MC terecht op de afdeling Hartkatheterisatie",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "24_7_cardiac_cath_lab",
+          "value": "yes: named by a regional acute cardiology focus group as one of three centres giving PCI 24/7",
+          "source_url": "https://www.spoedzorgnet.nl/ROAZ/focusgroepen/myocardinfarct",
+          "quote": "drie interventiecentra die 24 uur per dag, 7 dagen per week de PCI kunnen geven: het AMC, OLVG Oost en Tergooi",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "netherlands-24-7-cardiac-cath-hospital-lab-003",
+      "name": "OLVG, locatie Oost",
+      "address": "Oosterpark 9, Amsterdam (postcode not stated in cited sources)",
+      "area": "Oost, Amsterdam",
+      "website": "https://www.olvg.nl",
+      "claims": [
+        {
+          "attribute": "24_7_cardiac_cath_lab",
+          "value": "yes: named by a regional acute cardiology focus group as one of three centres giving PCI 24/7",
+          "source_url": "https://www.spoedzorgnet.nl/ROAZ/focusgroepen/myocardinfarct",
+          "quote": "drie interventiecentra die 24 uur per dag, 7 dagen per week de PCI kunnen geven: het AMC, OLVG Oost en Tergooi",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "netherlands-24-7-cardiac-cath-hospital-lab-004",
+      "name": "Amsterdam UMC, locatie AMC",
+      "address": null,
+      "area": "Amsterdam",
+      "website": "https://www.amc.nl",
+      "claims": [
+        {
+          "attribute": "24_7_cardiac_cath_lab",
+          "value": "yes: named by a regional acute cardiology focus group as one of three centres giving PCI 24/7",
+          "source_url": "https://www.spoedzorgnet.nl/ROAZ/focusgroepen/myocardinfarct",
+          "quote": "drie interventiecentra die 24 uur per dag, 7 dagen per week de PCI kunnen geven: het AMC, OLVG Oost en Tergooi",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.0922
+  },
+  "filled_seconds": 78.1
+}

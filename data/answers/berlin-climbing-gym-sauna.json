@@ -1,0 +1,139 @@
+{
+  "id": "berlin-climbing-gym-sauna",
+  "question": "climbing gyms with a sauna",
+  "city": "Berlin",
+  "kind": "climbing gym",
+  "criteria": [
+    "sauna"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T15:56:58.581Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 15000000,
+  "asked_at": "2026-12-06T15:55:23.289Z",
+  "places": [
+    {
+      "id": "berlin-climbing-gym-sauna-001",
+      "name": "Magic Mountain Kletterhalle",
+      "address": "Böttgerstraße 20, 13357 Berlin",
+      "area": "Wedding",
+      "website": "https://www.magicmountain.de/",
+      "claims": [
+        {
+          "attribute": "sauna",
+          "value": "yes: in-house sauna, included in the entry price (winter, per the operator's own page; also stated by Top 10 Berlin)",
+          "source_url": "https://www.magicmountain.de/",
+          "quote": "300 Routen im Toprope und Vorstieg, Bouldern, Kurse, Events, Sauna & Café.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "berlin-climbing-gym-sauna-002",
+      "name": "South Rock Kletterhalle",
+      "address": "Trachenbergring 85, Berlin (postcode not stated in the sources I found)",
+      "area": "Marienfelde",
+      "website": "https://southrock-berlin.de/ueberuns/",
+      "claims": [
+        {
+          "attribute": "sauna",
+          "value": "yes: large sauna and wellness area, included in entry except the Early Bird tariff",
+          "source_url": "https://southrock-berlin.de/ueberuns/",
+          "quote": "Im großzügigen Saunabereich können sich die angespannten Muskeln entspannen.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "berlin-climbing-gym-sauna-003",
+      "name": "Bouldergarten Kletterhalle",
+      "address": "Thiemannstraße 1, 12059 Berlin",
+      "area": "Neukölln",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "sauna",
+          "value": "yes: sauna on the upper floor of the climbing hall",
+          "source_url": "https://www.bfuerb.de/berlin-erleben/unternehmungen/sport/bouldergarten-kletterhalle/",
+          "quote": "In der oberen Etage befindet sich eine Sauna.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "berlin-climbing-gym-sauna-004",
+      "name": "Kletterhalle T-Hall",
+      "address": "Eichenstr. 4, 12435 Berlin",
+      "area": "Treptow-Köpenick",
+      "website": "http://www.diekletterhalle.de/",
+      "claims": [
+        {
+          "attribute": "sauna",
+          "value": "yes: a sauna is located on the 1800 m² indoor climbing area",
+          "source_url": "https://jup.berlin/tHall",
+          "quote": "eine Sauna findet ihr auf dem 1800 m² großen Indoor-Kletterareal",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "berlin-climbing-gym-sauna-005",
+      "name": "Bright Site Boulderhalle",
+      "address": "Wilhelm-Kabus-Straße 40, 10829 Berlin",
+      "area": "Schöneberg",
+      "website": "https://www.urbanapes.de/brightsite/",
+      "claims": [
+        {
+          "attribute": "sauna",
+          "value": "yes: wood-fired sauna in the outdoor garden area, open on set days (Tuesdays and Thursdays from 18:00 per the operator)",
+          "source_url": "https://www.urbanapes.de/brightsite/",
+          "quote": "Holzofen-Sauna im Außenbereich Immer Dienstags und Donnerstags ab 18 Uhr.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "berlin-climbing-gym-sauna-006",
+      "name": "Boulderklub",
+      "address": "Ohlauer Str. 38, 10999 Berlin",
+      "area": "Kreuzberg",
+      "website": "https://www.boulderklub.de/",
+      "claims": [
+        {
+          "attribute": "sauna",
+          "value": "yes: sauna listed among the facilities (directory listing; not confirmed on the venue's own site)",
+          "source_url": "https://klettern-und-bouldern.info/kletterhalle/boulderklub",
+          "quote": "Ausstattung: Fitness · Sauna · Kinderbereich · Slackline · Highline",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "berlin-climbing-gym-sauna-007",
+      "name": "Cliffhanger Boulderlounge",
+      "address": null,
+      "area": "Spandau",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "sauna",
+          "value": "yes: sauna listed among the facilities (directory listing; no street address found in the sources)",
+          "source_url": "https://klettern-und-bouldern.info/kletterhalle/cliffhanger-boulderlounge",
+          "quote": "Ausstattung: Fitness · Sauna · Kinderbereich · Slackline · Highline",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.1082
+  },
+  "filled_seconds": 126.9
+}

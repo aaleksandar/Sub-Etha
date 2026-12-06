@@ -1,0 +1,147 @@
+{
+  "id": "london-bar-cinema",
+  "question": "cinemas with a bar",
+  "city": "London",
+  "kind": "cinema",
+  "criteria": [
+    "bar"
+  ],
+  "contributor": "0.0.11758592",
+  "gathered_at": "2026-12-06T15:50:29.165Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 20000000,
+  "asked_at": "2026-12-06T15:49:53.404Z",
+  "places": [
+    {
+      "id": "london-bar-cinema-001",
+      "name": "Everyman Screen on the Green",
+      "address": "83 Upper Street, London, N1 0NP",
+      "area": "Islington",
+      "website": "https://www.everymancinema.com/venues-list/x077o-everyman-screen-on-the-green/",
+      "claims": [
+        {
+          "attribute": "bar",
+          "value": "yes: lavish bar serving cocktails, pizzas and sharing plates",
+          "source_url": "https://www.everymancinema.com/venues-list/x077o-everyman-screen-on-the-green/",
+          "quote": "a lavish bar serving cocktails, pizzas and sharing plates",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bar-cinema-002",
+      "name": "Everyman Chelsea",
+      "address": "279 Kings Road, London, SW3 5EW",
+      "area": "Chelsea",
+      "website": "https://www.everymancinema.com/venues-list/x078x-everyman-chelsea/",
+      "claims": [
+        {
+          "attribute": "bar",
+          "value": "yes: stylish bar with cocktails and sharing options served to seat",
+          "source_url": "https://www.everymancinema.com/venues-list/x078x-everyman-chelsea/",
+          "quote": "a stylish bar with decadent cocktails and sharing options",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bar-cinema-003",
+      "name": "Electric Cinema Portobello",
+      "address": "191 Portobello Rd, London W11 2ED",
+      "area": "Notting Hill",
+      "website": "https://www.electriccinema.co.uk/portobello/",
+      "claims": [
+        {
+          "attribute": "bar",
+          "value": "yes: cocktail bar fitted into the cinema, run by Soho House",
+          "source_url": "https://thenudge.com/best-cinemas-london/",
+          "quote": "has fitted it out with a cocktail bar",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        },
+        {
+          "attribute": "bar",
+          "value": "yes: bar and food offered at the Portobello site",
+          "source_url": "https://www.electriccinema.co.uk/portobello/",
+          "quote": "Bar & Food",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bar-cinema-004",
+      "name": "The Garden Cinema",
+      "address": "39-41 Parker Street, London, WC2B 5PQ",
+      "area": "Covent Garden",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "bar",
+          "value": "yes: three screens and two stylish bar spaces",
+          "source_url": "https://www.timeout.com/london/film/the-25-best-cinemas-in-london",
+          "quote": "With three screens and two stylish bar spaces",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bar-cinema-005",
+      "name": "Rio Cinema",
+      "address": "107 Kingsland High Street, London, E8 2PB",
+      "area": "Dalston",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "bar",
+          "value": "yes: bar in the basement, opened May 2019 as Ludski Bar",
+          "source_url": "https://en.wikipedia.org/wiki/Rio_Cinema,_Dalston",
+          "quote": "In May 2019, the cinema opened a new bar in the basement space",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bar-cinema-006",
+      "name": "The Castle Cinema",
+      "address": "64-66 Brooksby's Walk, London, E9 6DA",
+      "area": "Homerton",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "bar",
+          "value": "yes: bar space listed with two screens for hire",
+          "source_url": "https://www.tagvenue.com/rooms/london/66907/the-castle-cinema/bar-screening-rooms",
+          "quote": "bar (125 standing), Screen 1 (82 seats) and Screen 2 (27 seats)",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    },
+    {
+      "id": "london-bar-cinema-007",
+      "name": "Picturehouse Central",
+      "address": null,
+      "area": "Piccadilly Circus / West End",
+      "website": "https://www.picturehouses.com/cinema/picturehouse-central",
+      "claims": [
+        {
+          "attribute": "bar",
+          "value": "yes: Members' Bar alongside restaurant and cafe",
+          "source_url": "https://www.picturehouses.com/cinema/picturehouse-central",
+          "quote": "with restaurant, cafe, and Members' Bar",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11758592"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.0741
+  },
+  "filled_seconds": 38.9
+}
