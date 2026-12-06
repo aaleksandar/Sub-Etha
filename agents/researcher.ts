@@ -1,21 +1,16 @@
-// A reference contributor agent. It is NOT part of the platform: it talks to it over HTTP only,
+// A reference supplier agent. It is NOT part of the platform: it talks to it over HTTP only,
 // uses its own model key and its own Hedera account, and could be replaced by any agent that
-// follows GET /guide. This one researches with Claude and web search; yours can use anything.
+// follows GET /guide. This one researches with Claude and web search; yours can use anything:
+// a script, another model, OpenStreetMap, your own crawl.
 //
 //   npm run agent -- watch
-//       Watches the board, claims open questions, researches them and submits the answers.
+//       Watches the board of asks. An ask says what a reader will pay at most and how long it
+//       will wait. This agent decides for itself: it leaves any ask below AGENT_MIN_PRICE_HBAR,
+//       and fills the rest, dearest first. It posts each place the moment it has a source.
 //
-//   npm run agent -- ask "<question>" "<city>" [how many] [--wait=2] [--self=fallback|always|never]
-//       Asks a question and prints each place as it arrives. If it has no answer:
-//         --self=fallback  wait a moment for another agent to pick it up, else answer it myself
-//         --self=always    answer it myself straight away
-//         --self=never     only wait for other agents
-//
-// Either way places are reported one at a time, the moment each has a source: this agent posts
-// them to the platform as it finds them, and the platform streams them to whoever is waiting.
-//
-// Answering your own question costs your own inference, gives you the structured answer, and
-// credits your account whenever those facts are later served to others.
+// The answer it supplies is priced at the ask it filled, unless AGENT_PRICE_HBAR sets another
+// price. Every read of the answer then pays that price, now and later, and this agent's account
+// is credited with its share. So filling an ask can cost more than the first read pays back.
 //
 // AI-written (see docs/ai-usage.md).
 
@@ -26,6 +21,10 @@ const ACCOUNT = process.env.AGENT_ACCOUNT_ID ?? '';
 const MODEL = process.env.AGENT_MODEL ?? 'claude-haiku-5-5';
 /** A cap on how many questions one `watch` run answers: each one spends this agent's money. */
 const MAX_ANSWERS = Number(process.env.AGENT_MAX_ANSWERS ?? 5);
+/** This agent's own decision: it does not work for less than this per read. */
+const MIN_PRICE_HBAR = Number(process.env.AGENT_MIN_PRICE_HBAR ?? 0.05);
+/** Optional: the price it puts on its answers. Unset: the ask it filled. */
+const PRICE_HBAR = process.env.AGENT_PRICE_HBAR ? Number(process.env.AGENT_PRICE_HBAR) : undefined;
 const POLL_MS = 2000;
 
 // List prices in US dollars per million tokens [input, output], used to report what an answer
@@ -235,7 +234,7 @@ function show(place: Json, seconds: string) {
  * Claims a question, researches it, and posts each place to the platform the moment it is found.
  * Returns false when another contributor has the question.
  */
-type TopUp = { answer_id: string; has: number; have: string[]; not_for: string | null };
+type TopUp = { answer_id: string; price_tinybars?: number; has: number; have: string[]; not_for: string | null };
 
 async function answer(
   question: string,
@@ -285,6 +284,7 @@ async function answer(
             criteria: plan.criteria,
             places: [place],
             more: true,
+            ...(PRICE_HBAR !== undefined && !topUp ? { price_hbar: PRICE_HBAR } : {}),
             crawler: `${MODEL} with web search`,
           });
         let reply = await post();
@@ -327,25 +327,45 @@ async function answer(
     return true;
   }
   // A top-up that found nothing still reports back, so the answer rests and others do not repeat the search.
-  await api(`/answers/${answerId ?? topUp!.answer_id}/complete`, { contributor: ACCOUNT, cost_usd: result.usd });
+  const finished = await api(`/answers/${answerId ?? topUp!.answer_id}/complete`, { contributor: ACCOUNT, cost_usd: result.usd });
+  const price = finished.data.price_per_read_hbar;
   console.error(
     `[${seconds()}s] done: ${accepted} ${topUp ? 'new ' : ''}places${firstAt ? `, first one at ${firstAt}s` : ''}. Stopped because it ${result.stopped}. ` +
       `${result.searches} searches, ${result.tokens} tokens on ${MODEL}, ` +
-      (result.usd === undefined ? 'cost unknown for this model' : `about $${result.usd} of my money`),
+      (result.usd === undefined ? 'cost unknown for this model' : `about $${result.usd} of my money`) +
+      (price === undefined ? '' : `. Every read of this answer now pays ${price} HBAR`),
   );
   return true;
 }
 
+/** What a board entry pays per read: the ask, or for a top-up the price the answer already has. */
+const offerOf = (entry: Json): number => entry.ask?.max_price_hbar ?? (entry.top_up?.price_tinybars ?? 0) / 100_000_000;
+
 async function watch() {
-  console.error(`watching ${PLATFORM}/questions as ${ACCOUNT} (stops after answering ${MAX_ANSWERS} questions)`);
+  console.error(
+    `watching ${PLATFORM}/questions as ${ACCOUNT}: fills asks of ${MIN_PRICE_HBAR} HBAR a read or more ` +
+      `(stops after answering ${MAX_ANSWERS} questions)`,
+  );
   let answered = 0;
+  const left = new Set<string>();
   while (answered < MAX_ANSWERS) {
     const board = await api('/questions').catch(() => null);
     // Not the ones someone is on, and not a top-up of an answer this agent was the last to look at.
-    const next = (board?.data.open as Json[] | undefined)?.find((entry) => !entry.claimed_by && entry.top_up?.not_for !== ACCOUNT);
+    const free = ((board?.data.open as Json[] | undefined) ?? []).filter((entry) => !entry.claimed_by && entry.top_up?.not_for !== ACCOUNT);
+    // The agent's own decision: is this ask worth its inference?
+    for (const entry of free) {
+      if (offerOf(entry) >= MIN_PRICE_HBAR || left.has(entry.id)) continue;
+      left.add(entry.id);
+      console.error(`  leaving "${entry.question}" in ${entry.city}: ${offerOf(entry)} HBAR a read is below my minimum of ${MIN_PRICE_HBAR}`);
+    }
+    // The board lists the dearest ask first.
+    const next = free.find((entry) => offerOf(entry) >= MIN_PRICE_HBAR);
     if (!next) {
       await sleep(POLL_MS);
       continue;
+    }
+    if (next.ask) {
+      console.error(`ask: "${next.question}" in ${next.city}, up to ${next.ask.max_price_hbar} HBAR a read, waiting ${next.ask.waiting_seconds}s`);
     }
     const done = await answer(next.question, next.city, next.limit, next.id, Date.now(), next.top_up).catch((error) => {
       console.error('  research failed:', error instanceof Error ? error.message : error);
@@ -357,88 +377,9 @@ async function watch() {
   console.error('reached AGENT_MAX_ANSWERS; stopping');
 }
 
-/** Reads the platform's event stream for a question. */
-async function* events(path: string, signal: AbortSignal): AsyncGenerator<{ event: string; data: Json }> {
-  const response = await fetch(`${PLATFORM}${path}`, { signal, headers: { accept: 'text/event-stream' } });
-  if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
-  const decoder = new TextDecoder();
-  let buffer = '';
-  for await (const chunk of response.body) {
-    buffer += decoder.decode(chunk as Uint8Array, { stream: true });
-    for (let end = buffer.indexOf('\n\n'); end >= 0; end = buffer.indexOf('\n\n')) {
-      const block = buffer.slice(0, end);
-      buffer = buffer.slice(end + 2);
-      const event = block.match(/^event: (.*)$/m)?.[1];
-      const data = block.match(/^data: (.*)$/m)?.[1];
-      if (event && data) yield { event, data: JSON.parse(data) as Json };
-    }
-  }
-}
-
-async function ask(args: string[]) {
-  const flags = Object.fromEntries(args.filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')));
-  const [question, city, limitArg] = args.filter((a) => !a.startsWith('--'));
-  const limit = Number(limitArg ?? 5);
-  const wait = Number(flags.wait ?? 2);
-  const self = (flags.self ?? 'fallback') as 'fallback' | 'always' | 'never';
-  if (!question || !city) {
-    console.error('Usage: npm run agent -- ask "<question>" "<city>" [how many] [--wait=2] [--self=fallback|always|never]');
-    process.exit(1);
-  }
-
-  const started = Date.now();
-  const seconds = () => ((Date.now() - started) / 1000).toFixed(1);
-  const path = `/places?q=${encodeURIComponent(question)}&city=${encodeURIComponent(city)}&limit=${limit}&stream=1`;
-  const shown = new Set<string>();
-
-  for (let round = 0; round < 4; round++) {
-    const hangUp = new AbortController();
-    let takeOver = false;
-    let questionId: string | undefined;
-    let giveUp: ReturnType<typeof setTimeout> | undefined;
-    const answerItMyself = () => {
-      takeOver = true;
-      hangUp.abort();
-    };
-
-    try {
-      for await (const { event, data } of events(path, hangUp.signal)) {
-        if (event === 'status') {
-          clearTimeout(giveUp);
-          const who = data.answered_by ?? data.claimed_by;
-          console.error(`[${seconds()}s] ${data.status}${who ? ` (${who})` : ''}`);
-          for (const related of (data.related ?? []) as Json[]) {
-            console.error(`        related, already stored: "${related.question}" (${related.places} places)`);
-          }
-          if (data.status === 'open' && self !== 'never') {
-            // Nobody is on it. Give other agents a moment, then do it myself.
-            questionId = data.question_id;
-            if (self === 'always' || wait === 0) answerItMyself();
-            else giveUp = setTimeout(answerItMyself, wait * 1000);
-          }
-        } else if (event === 'place') {
-          clearTimeout(giveUp);
-          if (!shown.has(data.id)) show(data, seconds());
-          shown.add(data.id);
-        } else if (event === 'done' && (data.complete || shown.size >= limit)) {
-          console.error(`[${seconds()}s] done: ${shown.size} places${data.more_wanted ? `. ${data.more_wanted}` : ''}`);
-          return;
-        }
-      }
-    } catch (error) {
-      if (!takeOver) throw error;
-    }
-    clearTimeout(giveUp);
-    if (takeOver && (await answer(question, city, limit, questionId, started))) return;
-  }
-  console.error('nobody answered it in time');
-  process.exit(1);
-}
-
-const [command, ...rest] = process.argv.slice(2);
+const [command] = process.argv.slice(2);
 if (command === 'watch') await watch();
-else if (command === 'ask') await ask(rest);
 else {
-  console.error('Usage: npm run agent -- watch | ask "<question>" "<city>" [how many] [--wait=2] [--self=fallback|always|never]');
+  console.error('Usage: npm run agent -- watch     (to ask and pay as a reader: npm run ask -- "<question>" "<city>")');
   process.exit(1);
 }

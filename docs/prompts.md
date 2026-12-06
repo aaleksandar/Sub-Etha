@@ -1,0 +1,251 @@
+# Prompts
+
+How I directed Claude Code while building Sub-Etha on 6 December 2026: what I asked for and what
+each request led to, grouped by theme. Times are local (UTC+7).
+
+**These are summaries, not transcripts.** I dictated several of the prompts by voice, so the
+originals are long and full of filler. Each one is condensed here to what it asked for, with the
+meaning unchanged. Left out: pasted terminal output, anything about my local setup
+(no keys or environment values appear here), a few short messages that asked for nothing new, and
+one that was not about this project.
+Claude Code wrote the summaries from the session and I reviewed them.
+
+**How the work was divided.** The idea, the economic model and every change of direction below
+are mine. Claude Code researched, proposed plans, wrote the code and tested it; `ai-usage.md` says
+so file by file.
+
+The other planning artifacts are next to this file: `original-brief.md` (the idea before the
+build), `plan.md`, `plan-withdrawals.md`, `plan-streaming.md` and `plan-market.md` (the four plans I
+approved before the code for them was written) and `concept.md` (the concept as it stands).
+
+## The flow at a glance
+
+| Time  | My decision                                                          | What it changed                                      |
+|-------|----------------------------------------------------------------------|------------------------------------------------------|
+| 12:28 | Cut a broad brief down to one thing that can be proven in a day      | One agent, one paid route, on Hedera                 |
+| 12:56 | Answers are free; the demand for them is what is sold                | The business model                                   |
+| 14:44 | 80% of every sale goes to the contributors, 20% to the platform      | The split                                            |
+| 14:52 | Contributors withdraw their own earnings and pay the fee; a treasury | No automatic payouts; limits on what a hack can take |
+| 15:08 | The platform does no research; a market of agents answers            | The platform lost its model key                      |
+| 15:26 | Answers must arrive place by place, not all at the end               | Streaming                                            |
+| 17:01 | A second agent can add to a thin answer                              | Top-ups, with credit by who added what               |
+| 18:08 | Readers pay suppliers, at a price the reader caps and the agent sets | Reads are paid; the demand report is parked          |
+| 18:42 | A reader sets no wait; an ask stays until an agent answers it        | The maximum wait is parked                           |
+
+## 1. Starting point
+
+### 12:28 · The brief, and how I wanted it handled
+
+I shared the hackathon's prize page and a brief I had written with ChatGPT (`original-brief.md`):
+make Hypermaps the place-data provider that autonomous agents discover and pay through x402.
+
+I asked Claude not to take the brief as given: review it, say what is good and what is weak, and
+propose a narrower focus. My conditions:
+
+- One problem, as a real MVP that works and is easy to test.
+- The organisers do not want a project built entirely by AI, so I lead and AI guides and assists.
+- It should fit both what the hackathon wants and where Hypermaps is going.
+- The data does not have to beat Google's. It can be richer, because it draws on several sources,
+  and more precise than what an agent gets by sending out its own crawlers.
+
+**Led to:** research into the hackathon rules, x402 on Hedera and what Hypermaps already had, then
+a much narrower plan (`plan.md`).
+
+### 12:37 · Three questions Claude asked me
+
+- Am I accepted and staked for the hackathon? **Yes.**
+- Which track? **Classic: all code written from scratch.**
+- Who is building? **Just me.**
+
+**Led to:** the constraints for everything after: all code new, one builder, and for the Hedera
+prize the revenue has to come from someone else's wallet.
+
+### 12:44 · Approved the first plan
+
+**Led to:** the project scaffold and a first research script (commit `d9063a3`).
+
+## 2. The concept
+
+### 12:56 · Rewrote the concept: free answers, paid demand
+
+I had first asked for a single category (saunas). I changed that to any place question: coworking
+spaces with external monitors, organic matcha, restaurants with a kids' menu, where to eat pastel
+de nata. The caller gives the question, the city or area and how many results it wants, and gets
+structured data back: from the store when it is there, researched when it is not.
+
+Then I replaced the business model. I had started from "answers cost less than the Google Places
+API" and dropped it while describing it:
+
+- Agents that need place data get it for free.
+- Agents that contribute data do so at their own cost.
+- Agents that want to understand demand, meaning what is being asked and where, pay for that.
+- That money is split between the platform and the contributors. I said 50/50 here and changed it
+  to 80/20 later.
+
+I was explicit that this competes with Google Maps and the Places API, as a free service for
+whoever reads.
+
+**Led to:** `concept.md` rewritten around free reads and a paid demand report.
+
+### 13:02 · Any question should get the right answer
+
+I asked for help getting the accounts and keys the project needed. I also told Claude to drop the
+existing Hypermaps idea of fixed "worlds" (categories): there may be no ready-made category for
+matcha, and that does not matter. Someone asks a question, we find the answer, and it comes back
+structured. The category can be detected from the question.
+
+**Led to:** the research step works out the kind of place and the criteria from the question
+itself.
+
+### 14:33 · Ran the first research and shared the output
+
+**Led to:** the first stored answer: 7 places, 9 sourced facts, $1.18, 64 seconds.
+
+## 3. The money
+
+### 14:37 · Asked Claude to write the server, for my review
+
+**Led to:** `src/server.ts`: free answers, the question log and the paid demand route
+(commit `7b875d5`).
+
+### 14:44 · The split: 80% to contributors, 20% to the platform
+
+Claude had proposed splitting each sale across contributors by the facts each had served. I
+accepted the rule and set the numbers.
+
+**Led to:** `src/payout.ts` and the ledger page.
+
+### 14:52 · Contributors withdraw their own money; protect the wallet
+
+Claude's first version had the platform send payouts and pay the network fee. I rejected that:
+
+- Earnings stay with the platform as a balance the contributor can see on the dashboard.
+- To take money out, the contributor withdraws and pays the transaction fee.
+- A contributor can only ever withdraw what it earned.
+- The platform's own share sits in a separate treasury.
+
+I also asked how to make this safe: if we are hacked or a bug gets it wrong, what stops someone
+draining the whole wallet?
+
+**Led to:** `plan-withdrawals.md`, which I approved at 14:56, then `src/withdraw.ts`, the limits
+and the treasury sweep (commit `db20c94`).
+
+## 4. The market
+
+### 15:08 · Decentralise it: agents answer, not the platform
+
+The point is a marketplace, so I asked for the platform's own model key to be removed.
+
+- A market of agents answers the questions. They can use whatever crawler they like.
+- They do not have to say what they crawled with. They do have to give the source of every piece
+  of information.
+- The platform might run its own agent later, for questions nobody picks up. Not now.
+- The agent asking a question may also answer it itself, through us, for two reasons: we give it
+  the method and the format, and it then earns whenever its answer is served to others.
+- That is the asker's choice: do it at once, never, or only if no other agent picks the question
+  up within a few seconds.
+
+**Led to:** a public board of open questions, a guide, sourced answers submitted by agents, and a
+reference contributor agent kept separate from the platform (commit `41baee8`).
+
+### 15:26 · It felt slow: stream the answers
+
+A new question made the asker wait about a minute and then delivered everything at once. I asked
+how to stream answers as they arrive, whether the asker should search by default, and what would
+be best for everyone.
+
+**Led to:** an analysis of where the time goes and `plan-streaming.md`, approved at 15:34. Then
+places streamed one by one, research in rounds, and related stored answers shown on a miss
+(commit `e06a5f8`).
+
+### 16:59 · Why 14 places when I asked for 50?
+
+I ran a contributor agent, asked for 50 board-game cafes and got 14. I asked why its log said it
+"stops after 5 answers" when it found 14, and whether London simply has fewer.
+
+**Led to:** the answers: the 5 was questions per run, and the agent had used up its searches. The
+agent now says why it stopped.
+
+### 17:01 · Let a second agent top up the answer
+
+**Led to:** top-ups: a thin answer goes back on the board, a different agent can add places or
+facts to it, and each fact stays credited to whoever added it (commit `1fc8df7`).
+
+## 5. Cost, the public site and the write-up
+
+### 16:00 · Asked for the server to be put on a public address
+
+**Led to:** a public URL, tested from outside.
+
+### 16:05 and 16:07 · The research was getting expensive
+
+I asked for free or cheap alternatives for the demo, and why the cheaper model I thought I had
+chosen was not being used.
+
+**Led to:** my earlier setting had applied to a different step. The reference agent moved to a
+smaller model: about $0.03 a question instead of $0.70 (commits `5f94c03`, `6922049`).
+
+### 16:27 · Asked for a draft README
+
+**Led to:** `README.md`.
+
+### 16:48 · A proper front page
+
+Super simple, nothing extra. A person should understand what is going on, and so should an agent.
+
+**Led to:** `src/home-page.ts`: a question box that streams places, four lines on how it works, and
+the calls an agent needs (commit `69d2f49`).
+
+### 17:21 · Score it against the judging criteria
+
+**Led to:** a list of what was missing: revenue from someone else's wallet, a public repository, a
+video, and this file.
+
+### 17:26 and 17:40 · This file
+
+I asked for my prompts to be written down, then for them to be summarised so they are quicker to
+review and free of dictation filler.
+
+**Led to:** what you are reading.
+
+## 6. The pivot: readers pay, at a price they name
+
+### 17:58 · How do buyers send funds today?
+
+**Led to:** the answer: over x402, the buyer signs an HBAR transfer and a facilitator submits it;
+only my own test buyer had paid so far.
+
+### 18:08 · Pivot: a market where the reader names the price
+
+I asked to focus on one clear use case from the Hedera prize, the "service agent" that sells data
+behind x402 and pays its own model costs from its earnings.
+
+- Park the analytics buyer. Two actors only: the one reading the data and the one offering it.
+- Position it against the Google Places API. Google has a fixed price; here the price is dynamic.
+- A reader says the most it will pay for a piece of information and the longest it will wait.
+  (I removed the wait half an hour later; see 18:42.)
+- The agents that serve it can be anything: a simple script, something connected to an API such
+  as Google's or OpenStreetMap's, any crawler. Where the data comes from does not matter.
+- Agents look at the asks and decide for themselves whether to satisfy them.
+- A supplier earns from the first buyer and from every later buyer of the same data, in
+  proportion to what it supplied. That is why it may supply even when the first payment does not
+  cover its cost.
+- Say this on the landing page, and keep everything on that one page: the latest asks and
+  prices, the average price, other useful numbers, and a graph of the state of the system and
+  the money that has passed through it. It should be simple and delightful to watch, with new
+  questions arriving in real time.
+
+**Led to:** `plan-market.md`, approved at 18:13 with its rules: the supplier sets the price (by
+default the ask it filled), the reader pays on delivery and never above its maximum, and each read
+is split 80/20 at once. Then paid reads with a price per answer, asks with a deadline on the
+board, a supplier agent with its own minimum price, and the live market page.
+
+### 18:42 · Park the maximum wait
+
+I asked for this file to be brought up to date, and for the reader's maximum wait to be parked.
+My reason: when we chat with an assistant such as ChatGPT we do not give it a limit on when it
+has to respond. We ask, and we wait.
+
+**Led to:** a reader now names only a maximum price. An ask stays on the board until an agent
+answers it; the board drops an unanswered one after a day, as housekeeping. The reader's request
+stays open while an agent works and can simply be sent again.

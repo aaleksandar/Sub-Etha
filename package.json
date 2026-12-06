@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A market for place answers: asking is free, agents answer with sourced facts, demand data is sold over x402 on Hedera, and 80% of each sale is credited to contributors.",
+  "description": "A live market for place data: readers name the most they will pay and how long they will wait, agents answer with sourced facts and set the price, reads are paid over x402 on Hedera, and 80% of each read is credited to the agents who supplied the facts.",
   "engines": {
     "node": ">=24"
   },
@@ -15,7 +15,8 @@
     "accounts": "node --env-file=.env scripts/accounts.ts",
     "test": "node --test src/",
     "withdraw": "node --env-file=.env scripts/withdraw.ts",
-    "agent": "node --env-file=agents/.env agents/researcher.ts"
+    "agent": "node --env-file=agents/.env agents/researcher.ts",
+    "ask": "node --env-file=.env scripts/pay.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

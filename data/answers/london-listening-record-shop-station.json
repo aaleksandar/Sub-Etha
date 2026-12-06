@@ -1,0 +1,207 @@
+{
+  "id": "london-listening-record-shop-station",
+  "question": "record shops with listening stations",
+  "city": "London",
+  "kind": "record shop",
+  "criteria": [
+    "listening_station"
+  ],
+  "contributor": "0.0.11760540",
+  "gathered_at": "2026-12-06T11:25:12.999Z",
+  "crawler": "claude-haiku-5-5 with web search",
+  "price_tinybars": 30000000,
+  "asked_at": "2026-12-06T11:25:02.759Z",
+  "places": [
+    {
+      "id": "london-listening-record-shop-station-001",
+      "name": "Phonica Records",
+      "address": "51 Poland Street, Soho, London W1F 7LZ",
+      "area": "Soho",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "listening_station",
+          "value": "yes: listening stations for previewing records, alongside white labels",
+          "source_url": "https://rebelatlas.com/destinations/uk/england/london/london-22-must-visit-independent-punk-alternative-record-stores/",
+          "quote": "Listening stations, white labels and staff who genuinely play out.",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-listening-record-shop-station-002",
+      "name": "Rough Trade East",
+      "address": "Old Truman Brewery, 91 Brick Lane, London E1 6QL",
+      "area": "Brick Lane, Shoreditch",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "listening_station",
+          "value": "yes: listening stations that let customers preview new releases",
+          "source_url": "https://www.dirtydiscoradio.com/best-vinyl-records-shops-london/",
+          "quote": "their listening stations let you preview in peace",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-listening-record-shop-station-003",
+      "name": "Rough Trade West",
+      "address": "130 Talbot Road, London W11 1JA",
+      "area": "Notting Hill",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "listening_station",
+          "value": "yes: carefully designed listening stations in a spacious layout",
+          "source_url": "https://www.shopindex.co.uk/blog/central-london-top-10-record-stores",
+          "quote": "carefully designed listening stations create an environment where music discovery feels natural",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-listening-record-shop-station-004",
+      "name": "Yo Yo Records London",
+      "address": null,
+      "area": "London (district not stated in source)",
+      "website": "https://yoyorecordslondon.com",
+      "claims": [
+        {
+          "attribute": "listening_station",
+          "value": "yes: 2 listening stations",
+          "source_url": "https://keepthemspinning.com/blogs/record-store-profiles/record-store-yo-yo-records-london-london",
+          "quote": "2 listening stations",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-listening-record-shop-station-005",
+      "name": "Sister Ray",
+      "address": "75 Berwick Street, London W1F 8TG",
+      "area": "Soho",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "listening_station",
+          "value": "yes at the Sister Ray Ace branch (Ace Hotel, Shoreditch): loads of listening stations; the main Berwick Street shop is not stated to have them",
+          "source_url": "https://thecitylane.com/londons-best-independent-record-stores/",
+          "quote": "Sister Ray Ace at the Ace Hotel in Shoreditch which has loads of listening stations",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-listening-record-shop-station-006",
+      "name": "All Ages Records",
+      "address": null,
+      "area": "Camden Town",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "listening_station",
+          "value": "yes: many listening stations in the shop",
+          "source_url": "https://thecitylane.com/londons-best-independent-record-stores/",
+          "quote": "Go in, have a listen to some music on one of the many listening stations",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-listening-record-shop-station-007",
+      "name": "Bookcase London",
+      "address": null,
+      "area": "Chiswick (268 Chiswick High Road, per source; postcode not stated)",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "listening_station",
+          "value": "yes: a listening booth downstairs where records can be test-driven",
+          "source_url": "https://www.corner.inc/guides/london/london/crate-digger-s-paradise-best-vinyl-shops-in-london",
+          "quote": "The listening booth downstairs is an absolute must",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-listening-record-shop-station-008",
+      "name": "VDS",
+      "address": null,
+      "area": "Tower Hamlets, east London (exact site not stated; began as a pop-up in Bethnal Green)",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "listening_station",
+          "value": "yes: a listening station for customer use, plus in-store listening parties",
+          "source_url": "https://towerhamletsslice.co.uk/borough/listening-bars-vinyl-shops-hifi-guide/",
+          "quote": "VDS has a listening station for customer use",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-listening-record-shop-station-009",
+      "name": "Alan's Records",
+      "address": null,
+      "area": "East Finchley",
+      "website": null,
+      "claims": [
+        {
+          "attribute": "listening_station",
+          "value": "yes: listening posts throughout the shop for sampling records",
+          "source_url": "https://www.discogs.com/record-stores/best-record-stores-in-london-by-neighborhood/",
+          "quote": "there are listening posts a-plenty and a welcoming atmosphere",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-listening-record-shop-station-010",
+      "name": "Stranger Than Paradise Records",
+      "address": "117 Mare Street, Mare Street Market, Hackney, London E8 4RU",
+      "area": "Hackney",
+      "website": "https://www.strangerthanparadiserecords.com/",
+      "claims": [
+        {
+          "attribute": "listening_station",
+          "value": "partial: lists listening sessions and regular listening parties in store; no dedicated listening station found in sources",
+          "source_url": "https://www.shopindex.co.uk/london/record-shops/stranger-than-paradise-records",
+          "quote": "Regular Listening Parties",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    },
+    {
+      "id": "london-listening-record-shop-station-011",
+      "name": "Flashback Records (Islington)",
+      "address": "50 Essex Road, Islington, London N1 8LR",
+      "area": "Islington",
+      "website": "https://flashback.co.uk",
+      "claims": [
+        {
+          "attribute": "listening_station",
+          "value": "yes: downstairs listening area with turntables for listening",
+          "source_url": "https://www.airial.travel/attractions/united-kingdom/flashback-records-islington-london-A0UI8mtw",
+          "quote": "The downstairs area features turntables for listening",
+          "retrieved": "2026-12-06",
+          "contributor": "0.0.11760540"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0.1095
+  },
+  "filled_seconds": 43.8
+}

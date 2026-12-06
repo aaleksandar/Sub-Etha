@@ -7,6 +7,9 @@
 // An answer can arrive whole or place by place: a contributor posts with `more: true` while it is
 // still researching, so whoever is waiting sees each place as it is found.
 //
+// Every answer has a price per read, set by the contributor that created it. By default that is
+// the ask it filled: the most a waiting reader said it would pay.
+//
 // A finished answer can be topped up: when someone asks for more places than it has, another
 // contributor may add places and facts to it, and is credited for the facts it added.
 //
@@ -48,6 +51,11 @@ export type Answer = {
   crawler?: string;
   /** Optional and self-reported: what the research cost the contributor. */
   cost?: { usd: number };
+  /** What one read of this answer costs. Missing means DEFAULT_PRICE_TINYBARS. */
+  price_tinybars?: number;
+  /** When the ask this answer filled was posted, and how long the reader then waited for the finished answer. */
+  asked_at?: string;
+  filled_seconds?: number;
   /** Set while a contributor is topping up this answer: who, and what the answer held before. */
   adding?: { contributor: string; places_before: number; facts_before: number };
   /** Finished top-ups, oldest first: who looked for more, and what that added. */
@@ -57,6 +65,33 @@ export type Answer = {
 export type Look = { contributor: string; at: string; added_places: number; added_facts: number; cost_usd?: number };
 
 export const ANSWERS_DIR = new URL('../data/answers/', import.meta.url);
+
+// ── What a read costs ───────────────────────────────────────────────────────────────────────
+
+export const TINYBARS_PER_HBAR = 100_000_000;
+/** For answers stored before answers had prices, and for an answer nobody was asking for. */
+export const DEFAULT_PRICE_TINYBARS = 10_000_000; // 0.1 HBAR
+export const MIN_PRICE_TINYBARS = 1_000_000; // 0.01 HBAR
+export const MAX_PRICE_TINYBARS = 100 * TINYBARS_PER_HBAR;
+
+/** A price in HBAR as whole tinybars, kept inside the allowed range. */
+export const toPrice = (hbar: number) =>
+  Math.min(MAX_PRICE_TINYBARS, Math.max(MIN_PRICE_TINYBARS, Math.round(hbar * TINYBARS_PER_HBAR)));
+
+export const priceOf = (answer: Pick<Answer, 'price_tinybars'>) => answer.price_tinybars ?? DEFAULT_PRICE_TINYBARS;
+
+/** The ask a new answer fills: the best live offer for its question, and when it was posted. */
+export type FilledAsk = { max_price_tinybars: number; asked_at: string };
+
+/**
+ * The price of a new answer: what the contributor asked for, or else the ask it filled, or else
+ * the default.
+ */
+export function firstPrice(priceHbar: number | undefined, ask: FilledAsk | undefined): number {
+  if (priceHbar !== undefined) return toPrice(priceHbar);
+  if (ask) return Math.min(MAX_PRICE_TINYBARS, Math.max(MIN_PRICE_TINYBARS, ask.max_price_tinybars));
+  return DEFAULT_PRICE_TINYBARS;
+}
 
 // ── Which questions are the same question ───────────────────────────────────────────────────
 
@@ -247,6 +282,12 @@ export const Submission = z
       .boolean()
       .optional()
       .describe('true: more places are coming for this question. Post each place as you find it, then POST /answers/<id>/complete.'),
+    price_hbar: z
+      .number()
+      .min(0.01)
+      .max(100)
+      .optional()
+      .describe('Optional, on a new answer: what one read costs, in HBAR. Default: the ask you filled. A top-up cannot change it.'),
     crawler: z.string().trim().max(200).optional().describe('Optional: what you crawled with.'),
     cost_usd: z.number().min(0).max(1000).optional().describe('Optional: what the research cost you.'),
   })
@@ -350,6 +391,12 @@ function oneAtATime<T>(job: () => Promise<T>): Promise<T> {
   return result;
 }
 
+/** Records how long the reader waited, once, when an answer that filled an ask is finished. */
+function markFilled(answer: Answer, now: Date) {
+  if (!answer.asked_at || answer.filled_seconds !== undefined) return;
+  answer.filled_seconds = Math.max(0, Math.round((now.getTime() - Date.parse(answer.asked_at)) / 100) / 10);
+}
+
 /** Closes a top-up: records who looked and what it added. */
 function finishLook(answer: Answer, now: Date, costUsd?: number) {
   const adding = answer.adding;
@@ -372,7 +419,7 @@ export type Stored =
  * Stores a checked submission: a new answer, more places for the contributor's own answer in
  * progress, or a top-up of a finished answer that someone wanted more of (`wanted`, see wantsMore).
  */
-export function storeAnswer(submission: Submission, wanted = 0): Promise<Stored> {
+export function storeAnswer(submission: Submission, wanted = 0, ask?: FilledAsk): Promise<Stored> {
   return oneAtATime(async () => {
     const { question, city, contributor } = submission;
     const existing = await findAnswer(question, city);
@@ -388,6 +435,8 @@ export function storeAnswer(submission: Submission, wanted = 0): Promise<Stored>
       contributor,
       gathered_at: new Date().toISOString(),
       ...(submission.crawler ? { crawler: submission.crawler } : {}),
+      price_tinybars: firstPrice(submission.price_hbar, ask),
+      ...(ask ? { asked_at: ask.asked_at } : {}),
       places: [],
     };
     if (action === 'top_up') {
@@ -396,7 +445,10 @@ export function storeAnswer(submission: Submission, wanted = 0): Promise<Stored>
     // `cost` is the first contributor's research cost; a top-up's cost goes on its look.
     if (submission.cost_usd !== undefined && !answer.adding) answer.cost = { usd: submission.cost_usd };
     const added = addPlaces(answer, submission);
-    if (!submission.more) finishLook(answer, new Date(), submission.cost_usd);
+    if (!submission.more) {
+      finishLook(answer, new Date(), submission.cost_usd);
+      markFilled(answer, new Date());
+    }
 
     await mkdir(ANSWERS_DIR, { recursive: true });
     await save(answer, existing ? 'w' : 'wx');
@@ -432,6 +484,7 @@ export function completeAnswer(id: string, contributor: string, costUsd?: number
     }
     delete answer.complete;
     delete answer.updated_at;
+    markFilled(answer, now);
     await save(answer, 'w');
     return answer;
   });

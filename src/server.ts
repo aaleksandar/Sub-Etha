@@ -1,51 +1,69 @@
-// The platform agent: a market for place answers. It does no research and calls no model.
+// The platform agent: a market for place data. It does no research and calls no model.
 //
-//   GET /places?q=…&city=…&limit=…   free: sourced places for any question; logs the question.
-//                                    Add &stream=1 to receive each place as an agent finds it,
-//                                    or &wait=<seconds> to hold a plain request open.
-//   GET /questions                   free: the board of open questions, for contributor agents
-//   POST /questions/<id>/claim       a contributor says it is researching a question
+//   GET /places?q=…&city=…&limit=…&max_price=…
+//                                    paid over x402 (HBAR, Hedera testnet). The reader names the most
+//                                    it will pay (HBAR) and the longest it will wait (seconds).
+//   GET /quote?q=…&city=…            free: is there an answer, what it costs, one sample place
+//   GET /questions                   free: the board of live asks, dearest first, for supplier agents
+//   POST /questions/<id>/claim       a supplier says it is researching an ask
 //   GET /guide                       free: how to research a question so the answer is accepted
-//   POST /answers                    a contributor submits a sourced answer, whole or place by place
-//   POST /answers/<id>/complete      a contributor finishes an answer it sent place by place
-//   GET /demand                      paid over x402 (HBAR, Hedera testnet): what was asked
+//   POST /answers                    a supplier submits a sourced answer, whole or place by place
+//   POST /answers/<id>/complete      a supplier finishes an answer it sent place by place
+//   GET /market.json                 free: the state of the market, the board and the tape
+//   GET /market/events               free: the tape, live, as Server-Sent Events
 //   GET /ledger                      free: the agent's books, every transfer linked to HashScan
-//   GET /balance/<account>           free: what a contributor has earned and can withdraw
-//   POST /withdraw                   a contributor takes out its balance and pays the network fee
-//   GET /                            free: describes the routes, for agents and people
+//   GET /balance/<account>           free: what a supplier has earned and can withdraw
+//   POST /withdraw                   a supplier takes out its balance and pays the network fee
+//   GET /                            the market as a page for people, as JSON for agents
 //
-// A question with a stored answer is served at once. Anything else goes on the board, where any
-// agent can answer it, including the agent that asked. 80% of every demand payment is credited to
-// the contributors whose facts were served (payout.ts); they withdraw within the limits in
-// withdraw.ts.
+// A read of a stored answer costs the price its supplier set. A question with no answer becomes an
+// ask on the board: any agent may fill it, with any data source, and sets the price (by default the
+// ask it filled). Every later read of that answer pays too. 80% of each read goes to the suppliers
+// whose facts were in it (payout.ts); they withdraw within the limits in withdraw.ts.
 //
 // AI-written, reviewed by the author (see docs/ai-usage.md). The x402 wiring follows Hedera's
 // official example, hedera-dev/x402-inference-pay-per-request-poc.
 
 import { EventEmitter } from 'node:events';
-import express, { type Request, type Response } from 'express';
+import express, { type Response } from 'express';
 import { HTTPFacilitatorClient, x402ResourceServer } from '@x402/core/server';
 import { paymentMiddleware } from '@x402/express';
 import { ExactHederaScheme } from '@x402/hedera/exact/server';
 import {
+  DEFAULT_PRICE_TINYBARS,
   HEDERA_ACCOUNT,
+  MIN_PRICE_TINYBARS,
   REST_MS,
+  TINYBARS_PER_HBAR,
   checkSubmission,
   completeAnswer,
   findAnswer,
   isComplete,
   loadAnswers,
+  priceOf,
   questionId,
   questionKey,
   relatedTo,
   storeAnswer,
   wantsMore,
   type Answer,
-  type Place,
 } from './answers.ts';
 import { guide } from './guide.ts';
 import { homePage } from './home-page.ts';
 import { books, ledgerPage } from './ledger-page.ts';
+import {
+  MAX_HOLD_SECONDS,
+  DEFAULT_HOLD_SECONDS,
+  ASK_LIFETIME_SECONDS,
+  history,
+  liveAsks,
+  paidReads,
+  parseRead,
+  stats,
+  withinMaximum,
+  type MarketEvent,
+  type Read,
+} from './market.ts';
 import { CONTRIBUTOR_SHARE_PERCENT, creditOpenSales, summarise } from './payout.ts';
 import { logLedger, logQuestion, readLedger, readQuestions } from './store.ts';
 import { settlePending, sweepPlatformShare, withdraw, type Limits } from './withdraw.ts';
@@ -60,18 +78,12 @@ const FACILITATOR_URL = process.env.FACILITATOR_URL ?? 'https://api.testnet.bloc
 const PORT = Number(process.env.PORT ?? 4021);
 const NETWORK = 'hedera:testnet';
 
-// Decisions to review: what one demand report costs, and the market's timings.
-const DEMAND_PRICE_TINYBARS = process.env.DEMAND_PRICE_TINYBARS ?? '100000000'; // 1 HBAR
-/** How long a caller may hold a request open while it waits for an agent to pick the question up. */
-const MAX_WAIT_SECONDS = 25;
-/** How long a claim keeps other contributors off a question. Research takes about a minute. */
+/** How long a claim keeps other suppliers off a question. Research takes about half a minute. */
 const CLAIM_SECONDS = 180;
 const MAX_CLAIMS_PER_CONTRIBUTOR = 3;
-const RETRY_AFTER_SECONDS = 30;
-/** How long one stream stays open. The caller can open another. */
-const MAX_STREAM_SECONDS = 120;
-/** The same unanswered question is logged as demand at most once in this window, so polling does not inflate it. */
-const OPEN_LOG_WINDOW_MS = 5 * 60 * 1000;
+const RETRY_AFTER_SECONDS = 15;
+/** How many lines of the tape the server remembers. */
+const TAPE_LENGTH = 200;
 
 // Limits on money leaving the platform account. 1 HBAR is 100,000,000 tinybars.
 const WITHDRAW_LIMITS: Limits = {
@@ -80,7 +92,7 @@ const WITHDRAW_LIMITS: Limits = {
 };
 const SWEEP_THRESHOLD_TINYBARS = Number(process.env.SWEEP_THRESHOLD_TINYBARS ?? 500_000_000); // 5 HBAR
 
-/** Credits any open sale to contributors, then moves the platform's share out if it is due. */
+/** Credits any open sale to suppliers, then moves the platform's share out if it is due. */
 const settle = () =>
   creditOpenSales(PLATFORM).then(() =>
     sweepPlatformShare({
@@ -100,26 +112,98 @@ function required(name: string): string {
   return value;
 }
 
-// ── Payments: only /demand is behind the paywall ────────────────────────────────────────────
+const hbar = (tinybars: number) => tinybars / TINYBARS_PER_HBAR;
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// ── The tape: what just happened in the market ──────────────────────────────────────────────
+
+const tape: MarketEvent[] = [];
+const marketFeed = new EventEmitter();
+marketFeed.setMaxListeners(0);
+
+function announce(event: Omit<MarketEvent, 'at'>) {
+  const entry: MarketEvent = { at: new Date().toISOString(), ...event };
+  tape.push(entry);
+  if (tape.length > TAPE_LENGTH) tape.splice(0, tape.length - TAPE_LENGTH);
+  marketFeed.emit('event', entry);
+}
+
+// Asks that are waiting, so the tape can say when one drops off the board unanswered, a day on.
+const waiting = new Map<string, { deadline: number; question: string; city: string }>();
+
+setInterval(() => {
+  for (const [id, ask] of waiting) {
+    if (ask.deadline > Date.now()) continue;
+    waiting.delete(id);
+    void findAnswer(ask.question, ask.city).then((answer) => {
+      if (!answer) announce({ type: 'expired', id, question: ask.question, city: ask.city });
+    });
+  }
+}, 1000).unref();
+
+// ── Payments: a read of /places is behind the paywall ───────────────────────────────────────
 
 const resourceServer = new x402ResourceServer(new HTTPFacilitatorClient({ url: FACILITATOR_URL })).register(
   'hedera:*',
   new ExactHederaScheme({}),
 );
 
-// Every settled payment becomes a sale row, then the contributors' part is credited to their
-// balances. That is not awaited, so the buyer gets the report straight away.
-resourceServer.onAfterSettle(async ({ result }) => {
+/** Counts each supplier's facts among the places being returned. A read is split on this. */
+function contributorsOf(places: Answer['places']): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const place of places) {
+    for (const claim of place.claims) counts[claim.contributor] = (counts[claim.contributor] ?? 0) + 1;
+  }
+  return counts;
+}
+
+// Every settled payment is one read. It becomes a sale row that names the answer and whose facts
+// were in it, and the suppliers' part is credited at once. The reader already has its places.
+resourceServer.onAfterSettle(async (context) => {
+  const { result } = context;
   if (!result.success) return;
-  await logLedger({
-    type: 'sale',
-    what: 'demand report',
-    amount_tinybars: result.amount ?? DEMAND_PRICE_TINYBARS,
+
+  const transport = context.transportContext as { request?: { adapter?: { getUrl?: () => string } } } | undefined;
+  const url = transport?.request?.adapter?.getUrl?.() ?? context.paymentPayload.resource?.url;
+  const read = url ? parseRead(url) : null;
+  const answer = read && !('error' in read) ? await findAnswer(read.question, read.city) : null;
+  const amount = String(result.amount ?? context.requirements.amount);
+  const sale = {
+    type: 'sale' as const,
+    amount_tinybars: amount,
     payer: result.payer ?? null,
     transaction: result.transaction,
     network: result.network,
+  };
+
+  if (!read || 'error' in read || !answer) {
+    console.error(`settled ${result.transaction}, but could not tell which answer it paid for (${url})`);
+    await logLedger({ ...sale, what: 'read (answer unknown)' });
+    return;
+  }
+
+  const facts = contributorsOf(answer.places.slice(0, read.limit));
+  await logLedger({ ...sale, what: 'read', answer_id: answer.id, facts });
+  await logQuestion({
+    question: read.question,
+    city: read.city,
+    limit: read.limit,
+    outcome: 'paid',
+    answer_id: answer.id,
+    contributors: facts,
+    price_tinybars: Number(amount),
+    transaction: result.transaction,
+    ...(read.maxPrice !== null ? { max_price_tinybars: read.maxPrice } : {}),
   });
-  console.log(`sale settled: ${result.transaction} from ${result.payer}`);
+  announce({
+    type: 'paid',
+    id: answer.id,
+    question: answer.question,
+    city: answer.city,
+    price_tinybars: Number(amount),
+    transaction: result.transaction,
+  });
+  console.log(`read paid: ${hbar(Number(amount))} HBAR for ${answer.id}, ${result.transaction} from ${result.payer}`);
   void settle();
 });
 
@@ -127,32 +211,9 @@ const app = express();
 // Behind a tunnel or proxy: trust its headers, so the paywall names the public https address.
 app.set('trust proxy', 1);
 
-app.use(
-  paymentMiddleware(
-    {
-      'GET /demand': {
-        accepts: [
-          {
-            scheme: 'exact',
-            price: { asset: '0.0.0', amount: DEMAND_PRICE_TINYBARS }, // 0.0.0 is HBAR
-            network: NETWORK,
-            payTo: PLATFORM,
-          },
-        ],
-        description:
-          'Sub-Etha demand report. Place questions agents asked, grouped by city: how often, and whether they could be answered. ' +
-          'Unanswered questions first. No caller identity.',
-        mimeType: 'application/json',
-      },
-    },
-    resourceServer,
-  ),
-);
-
-// ── The board: open questions and who is on them ────────────────────────────────────────────
+// ── The board: live asks and who is on them ─────────────────────────────────────────────────
 
 const claims = new Map<string, { contributor: string; expires: number }>();
-const lastLoggedOpen = new Map<string, number>();
 
 function activeClaim(id: string) {
   const claim = claims.get(id);
@@ -169,8 +230,10 @@ type BoardEntry = {
   times_asked: number;
   first_asked: string;
   last_asked: string;
-  /** Only on a top-up: the stored answer, how many places it has, their names, and who has to wait. */
-  top_up?: { answer_id: string; has: number; have: string[]; not_for: string | null };
+  /** A live ask: the best offer for this question and when the last of them runs out. */
+  ask?: { max_price_tinybars: number; max_price_hbar: number; asked_at: string; waiting_seconds: number };
+  /** Only on a top-up: the stored answer, its price per read, how many places it has, their names, and who has to wait. */
+  top_up?: { answer_id: string; price_tinybars: number; has: number; have: string[]; not_for: string | null };
 };
 
 /** The most places anyone asked for, per question, in the last day. Decides which answers want more. */
@@ -193,30 +256,33 @@ const wantedFor = async (question: string, city: string) =>
   recentlyWanted(await readQuestions()).get(questionKey(question, city))?.limit ?? 0;
 
 /**
- * The board, most asked first: questions with no stored answer, and stored answers that someone
- * asked more places of than they have (top-ups).
+ * The board: live asks with no stored answer, dearest first, then stored answers that someone
+ * asked more places of than they have (top-ups). An ask whose wait has run out is not on it.
  */
 async function openQuestions() {
   const [rows, answers] = await Promise.all([readQuestions(), loadAnswers()]);
   const answered = new Set(answers.map((answer) => questionKey(answer.question, answer.city)));
   const open = new Map<string, BoardEntry>();
+  const now = Date.now();
 
-  for (const row of rows) {
-    if (answered.has(questionKey(row.question, row.city))) continue;
-    const id = questionId(row.question, row.city);
-    const entry = open.get(id) ?? {
+  for (const [key, ask] of liveAsks(rows, now)) {
+    if (answered.has(key)) continue;
+    const id = questionId(ask.question, ask.city);
+    open.set(id, {
       id,
-      question: row.question,
-      city: row.city,
-      limit: row.limit,
-      times_asked: 0,
-      first_asked: row.at,
-      last_asked: row.at,
-    };
-    entry.times_asked += 1;
-    entry.limit = Math.max(entry.limit, row.limit);
-    entry.last_asked = row.at;
-    open.set(id, entry);
+      question: ask.question,
+      city: ask.city,
+      limit: ask.limit,
+      times_asked: ask.asks,
+      first_asked: ask.asked_at,
+      last_asked: ask.asked_at,
+      ask: {
+        max_price_tinybars: ask.max_price_tinybars,
+        max_price_hbar: hbar(ask.max_price_tinybars),
+        asked_at: ask.asked_at,
+        waiting_seconds: Math.max(0, Math.round((now - Date.parse(ask.asked_at)) / 1000)),
+      },
+    });
   }
 
   const wanted = recentlyWanted(rows);
@@ -233,7 +299,13 @@ async function openQuestions() {
       times_asked: asked.times,
       first_asked: asked.first,
       last_asked: asked.last,
-      top_up: { answer_id: answer.id, has: more.has, have: answer.places.map((place) => place.name), not_for: more.not_for },
+      top_up: {
+        answer_id: answer.id,
+        price_tinybars: priceOf(answer),
+        has: more.has,
+        have: answer.places.map((place) => place.name),
+        not_for: more.not_for,
+      },
     });
   }
 
@@ -246,211 +318,245 @@ async function openQuestions() {
         claim_expires_in_seconds: claim ? Math.ceil((claim.expires - Date.now()) / 1000) : null,
       };
     })
-    .sort((a, b) => b.times_asked - a.times_asked);
+    .sort(
+      (a, b) =>
+        (b.ask?.max_price_tinybars ?? -1) - (a.ask?.max_price_tinybars ?? -1) || b.times_asked - a.times_asked,
+    );
 }
 
-// ── GET /places: free ───────────────────────────────────────────────────────────────────────
+// ── GET /places: the paid read ──────────────────────────────────────────────────────────────
 
-const queryText = (req: Request, name: string) => {
-  const value = req.query[name];
-  return typeof value === 'string' ? value.trim() : '';
-};
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** Counts each contributor's facts among the places being returned. */
-function contributorsOf(places: Answer['places']): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const place of places) {
-    for (const claim of place.claims) counts[claim.contributor] = (counts[claim.contributor] ?? 0) + 1;
-  }
-  return counts;
-}
-
-/** Sends a stored answer and logs the serve, which is what contributors are credited on. */
-async function serve(res: Response, stored: Answer, question: string, city: string, limit: number) {
-  const places = stored.places.slice(0, limit);
-  const complete = isComplete(stored);
-  await logQuestion({ question, city, limit, outcome: 'answered', answer_id: stored.id, contributors: contributorsOf(places) });
-  const more = places.length < limit ? wantsMore(stored, await wantedFor(question, city)) : null;
-  res.json({
-    // 'partial': a contributor is still adding places. Ask again, or use stream=1.
-    status: complete ? 'answered' : 'partial',
-    complete,
-    ...(complete ? {} : { retry_after_seconds: 5 }),
-    question,
-    city,
-    kind: stored.kind,
-    criteria: stored.criteria,
-    answered_by: stored.contributor,
-    gathered_at: stored.gathered_at,
-    count: places.length,
-    ...(more ? { more_wanted: { has: more.has, asked_for: limit, message: MORE_WANTED } } : {}),
-    places,
-  });
-}
-
-const MORE_WANTED =
-  'Fewer places than you asked for. The question is on the board for another agent to add more. Ask again later.';
-
-/** Logs a question nobody has answered, which puts it on the board and into the demand report. */
-async function logOpen(id: string, question: string, city: string, limit: number) {
-  if (Date.now() - (lastLoggedOpen.get(id) ?? 0) <= OPEN_LOG_WINDOW_MS) return;
-  lastLoggedOpen.set(id, Date.now());
-  await logQuestion({ question, city, limit, outcome: 'open', answer_id: null, contributors: {} });
-}
-
-/** What a caller is told when its question has no stored answer. */
-async function unanswered(id: string, question: string, city: string) {
-  const claim = activeClaim(id);
+/** What anyone may know about an answer before paying for it. */
+function quoteOf(answer: Answer) {
+  const sample = answer.places[0];
+  const price = priceOf(answer);
   return {
-    status: claim ? ('claimed' as const) : ('open' as const),
-    question_id: id,
-    claimed_by: claim?.contributor ?? null,
-    message: claim
-      ? `Contributor ${claim.contributor} is researching this now.`
-      : 'No stored answer, and no contributor has picked this up yet. It is on the board. ' +
-        'Ask again later, or answer it yourself.',
-    related: relatedTo(question, city, await loadAnswers()),
-    answer_it_yourself: {
-      why:
-        'You research it with your own crawler and model, following the guide, and submit the result. You get ' +
-        'the structured answer back, and your account earns whenever those facts are served to others.',
-      guide: 'GET /guide',
-      claim: `POST /questions/${id}/claim {"contributor": "<your Hedera account>"}`,
-      submit: 'POST /answers',
-    },
+    answer_id: answer.id,
+    question: answer.question,
+    city: answer.city,
+    kind: answer.kind,
+    criteria: answer.criteria,
+    places: answer.places.length,
+    facts: answer.places.reduce((sum, place) => sum + place.claims.length, 0),
+    price_tinybars: price,
+    price_hbar: hbar(price),
+    supplied_by: answer.contributor,
+    gathered_at: answer.gathered_at,
+    sample: sample
+      ? { name: sample.name, area: sample.area, fact: sample.claims[0]?.value ?? null, source_url: sample.claims[0]?.source_url ?? null }
+      : null,
+    read: `/places?q=${encodeURIComponent(answer.question)}&city=${encodeURIComponent(answer.city)}&max_price=${hbar(price)}`,
   };
 }
-
-// Tells open streams about a question the moment something happens to it: claimed, started,
-// a place accepted, finished.
-const feed = new EventEmitter();
-feed.setMaxListeners(0);
 
 /**
- * Replies as Server-Sent Events: `status` first, then one `place` per place the moment it is
- * accepted, then `done`. A stored answer is sent at once; an open question stays connected while
- * an agent researches it.
+ * Posts a reader's ask: logs it, which puts it on the board, and tells the tape. Asking again
+ * while the same offer is still waiting is not a new ask.
  */
-async function stream(req: Request, res: Response, question: string, city: string, limit: number) {
-  const id = questionId(question, city);
-  const sent: Place[] = [];
-  let answerId = id;
-  let answerComplete = false;
-  let finished = false;
+async function postAsk(id: string, read: Read) {
+  const maxPrice = Math.max(MIN_PRICE_TINYBARS, read.maxPrice ?? DEFAULT_PRICE_TINYBARS);
+  const live = liveAsks(await readQuestions()).get(questionKey(read.question, read.city));
+  if (live && live.max_price_tinybars >= maxPrice) return;
 
-  res.writeHead(200, {
-    'Content-Type': 'text/event-stream',
-    'Cache-Control': 'no-cache, no-transform',
-    Connection: 'keep-alive',
-    'X-Accel-Buffering': 'no',
+  const deadline = Date.now() + ASK_LIFETIME_SECONDS * 1000;
+  await logQuestion({
+    question: read.question,
+    city: read.city,
+    limit: read.limit,
+    outcome: 'open',
+    answer_id: null,
+    contributors: {},
+    max_price_tinybars: maxPrice,
   });
-  const send = (event: string, data: unknown) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
-
-  const finish = async (complete: boolean, clientGone = false) => {
-    if (finished) return;
-    finished = true;
-    feed.off(`claim:${id}`, onClaim).off(`start:${id}`, onStart).off(`place:${id}`, onPlace).off(`done:${id}`, onDone);
-    clearInterval(heartbeat);
-    clearTimeout(timeout);
-    // One serve per stream, counting what was delivered: this is what contributors are credited on.
-    if (sent.length > 0) {
-      await logQuestion({ question, city, limit, outcome: 'answered', answer_id: answerId, contributors: contributorsOf(sent) });
-    }
-    if (clientGone) return;
-    // Fewer than asked for from a finished answer: it is now on the board for a top-up.
-    const stored = complete && sent.length < limit ? await findAnswer(question, city) : null;
-    const more = stored ? wantsMore(stored, await wantedFor(question, city)) : null;
-    send('done', { count: sent.length, complete, ...(more ? { more_wanted: MORE_WANTED } : {}) });
-    res.end();
-  };
-  const onClaim = (contributor: string) => send('status', { status: 'claimed', question_id: id, claimed_by: contributor });
-  const onStart = (answer: Answer) => {
-    answerId = answer.id;
-    send('status', { status: 'in_progress', kind: answer.kind, criteria: answer.criteria, answered_by: answer.contributor });
-  };
-  const onPlace = (place: Place) => {
-    if (finished || sent.some((entry) => entry.id === place.id)) return;
-    sent.push(place);
-    send('place', place);
-    if (sent.length >= limit) void finish(answerComplete);
-  };
-  const onDone = () => void finish(true);
-
-  // Listen before reading the store, so a place accepted in between is not missed.
-  feed.on(`claim:${id}`, onClaim).on(`start:${id}`, onStart).on(`place:${id}`, onPlace).on(`done:${id}`, onDone);
-  const heartbeat = setInterval(() => res.write(': waiting\n\n'), 10_000);
-  const timeout = setTimeout(() => void finish(false), MAX_STREAM_SECONDS * 1000);
-  req.on('close', () => void finish(false, true));
-
-  const stored = await findAnswer(question, city);
-  if (!stored) {
-    await logOpen(id, question, city, limit);
-    send('status', await unanswered(id, question, city));
-    return;
-  }
-  answerId = stored.id;
-  const complete = isComplete(stored);
-  answerComplete = complete;
-  send('status', {
-    status: complete ? 'stored' : 'in_progress',
-    kind: stored.kind,
-    criteria: stored.criteria,
-    answered_by: stored.contributor,
+  const known = waiting.get(id);
+  waiting.set(id, { deadline: Math.max(deadline, known?.deadline ?? 0), question: read.question, city: read.city });
+  announce({
+    type: 'ask',
+    id,
+    question: read.question,
+    city: read.city,
+    max_price_tinybars: maxPrice,
   });
-  stored.places.forEach(onPlace);
-  if (complete) await finish(true);
 }
 
-app.get('/places', async (req, res) => {
-  const question = queryText(req, 'q');
-  const city = queryText(req, 'city');
-  const limit = Number(queryText(req, 'limit') || 10);
-  const wait = Number(queryText(req, 'wait') || 0);
+/** What a reader is told while its ask is still waiting. */
+async function stillWaiting(id: string, read: Read, stored: Answer | null) {
+  const claim = activeClaim(id);
+  const ask = liveAsks(await readQuestions()).get(questionKey(read.question, read.city));
+  return {
+    status: stored ? ('in_progress' as const) : claim ? ('claimed' as const) : ('open' as const),
+    question_id: id,
+    ask: ask
+      ? {
+          max_price_tinybars: ask.max_price_tinybars,
+          max_price_hbar: hbar(ask.max_price_tinybars),
+          waiting_seconds: Math.max(0, Math.round((Date.now() - Date.parse(ask.asked_at)) / 1000)),
+        }
+      : null,
+    claimed_by: stored?.contributor ?? claim?.contributor ?? null,
+    message: stored
+      ? `Agent ${stored.contributor} is answering this now. Ask again in a few seconds; you pay when the answer is ready.`
+      : claim
+        ? `Agent ${claim.contributor} picked your ask up. Ask again in a few seconds; you pay when the answer is ready.`
+        : ask
+          ? 'Your ask is on the board. No agent has picked it up yet. Ask again; you pay only when there is an answer.'
+          : 'This ask is no longer on the board. Ask again to post it, perhaps with a higher max_price.',
+    related: relatedTo(read.question, read.city, await loadAnswers()),
+    retry_after_seconds: RETRY_AFTER_SECONDS,
+  };
+}
 
-  if (!question || !city || question.length > 200 || city.length > 100) {
-    res.status(400).json({ error: 'Give q (the question) and city, e.g. /places?q=organic+matcha&city=London&limit=5' });
-    return;
-  }
-  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
-    res.status(400).json({ error: 'limit must be a whole number from 1 to 50' });
-    return;
-  }
-  if (!Number.isFinite(wait) || wait < 0 || wait > MAX_WAIT_SECONDS) {
-    res.status(400).json({ error: `wait must be from 0 to ${MAX_WAIT_SECONDS} seconds` });
-    return;
-  }
-  if (['1', 'true'].includes(queryText(req, 'stream'))) {
-    await stream(req, res, question, city, limit);
+// The gate, in front of the paywall. It answers everything that is not a payable read: a bad
+// request, a question nobody has answered yet (which becomes an ask and may wait), and an answer
+// that costs more than the reader's maximum. Only a stored answer within the maximum goes on to
+// the paywall, which replies 402 with the price or, with a payment attached, lets the read through.
+app.get('/places', async (req, res, next) => {
+  const read = parseRead(req.originalUrl);
+  if ('error' in read) {
+    res.status(400).json({ error: read.error });
     return;
   }
 
-  const id = questionId(question, city);
-  let stored = await findAnswer(question, city);
+  const id = questionId(read.question, read.city);
+  let stored = await findAnswer(read.question, read.city);
+  if (!stored || !isComplete(stored)) {
+    if (!stored) await postAsk(id, read);
+    const deadline = Date.now() + read.hold * 1000;
+    while (Date.now() < deadline && !res.destroyed) {
+      await sleep(300);
+      stored = await findAnswer(read.question, read.city);
+      if (stored && isComplete(stored)) break;
+    }
+    if (!stored || !isComplete(stored)) {
+      res.status(202).set('Retry-After', String(RETRY_AFTER_SECONDS));
+      res.json(await stillWaiting(id, read, stored));
+      return;
+    }
+  }
+
+  const price = priceOf(stored);
+  if (!withinMaximum(price, read.maxPrice)) {
+    await logQuestion({
+      question: read.question,
+      city: read.city,
+      limit: read.limit,
+      outcome: 'too_expensive',
+      answer_id: stored.id,
+      contributors: {},
+      price_tinybars: price,
+      max_price_tinybars: read.maxPrice ?? undefined,
+    });
+    announce({
+      type: 'passed',
+      id: stored.id,
+      question: stored.question,
+      city: stored.city,
+      price_tinybars: price,
+      max_price_tinybars: read.maxPrice ?? undefined,
+    });
+    res.json({
+      status: 'too_expensive',
+      message: `This answer costs ${hbar(price)} HBAR a read, above your max_price. Nothing was charged. Your offer is logged, so its supplier can see it.`,
+      your_max_price_hbar: hbar(read.maxPrice ?? 0),
+      quote: quoteOf(stored),
+    });
+    return;
+  }
+
+  res.locals.read = read;
+  res.locals.answer = stored;
+  next();
+});
+
+/** The price of the answer a /places URL asks for. The paywall calls this for the 402 and again to check the payment. */
+async function priceForUrl(url: string) {
+  const read = parseRead(url);
+  const answer = 'error' in read ? null : await findAnswer(read.question, read.city);
+  return { answer, price: answer ? priceOf(answer) : DEFAULT_PRICE_TINYBARS };
+}
+
+app.use(
+  paymentMiddleware(
+    {
+      'GET /places': {
+        accepts: [
+          {
+            scheme: 'exact',
+            // 0.0.0 is HBAR. The amount is the price the supplier of this answer set.
+            price: async (context) => ({ asset: '0.0.0', amount: String((await priceForUrl(context.adapter.getUrl())).price) }),
+            network: NETWORK,
+            payTo: PLATFORM,
+          },
+        ],
+        description:
+          'One read of a sourced place answer on Sub-Etha. The price is set by the agent that supplied the answer; ' +
+          `${CONTRIBUTOR_SHARE_PERCENT}% of it goes to the agents whose facts are in the read.`,
+        mimeType: 'application/json',
+        // The 402 says what is being bought, so a reader can decide before paying.
+        unpaidResponseBody: async (context) => {
+          const { answer } = await priceForUrl(context.adapter.getUrl());
+          return {
+            contentType: 'application/json',
+            body: {
+              status: 'payment_required',
+              message: 'Pay the price in the PAYMENT-REQUIRED header over x402 and repeat the call to get the places.',
+              quote: answer ? quoteOf(answer) : null,
+            },
+          };
+        },
+      },
+    },
+    resourceServer,
+  ),
+);
+
+const MORE_WANTED =
+  'Fewer places than you asked for. The answer is on the board for another agent to add more. Ask again later.';
+
+// Reached only with a payment the paywall has checked: the gate found the answer and its price.
+// The sale is recorded when the payment settles (onAfterSettle above).
+app.get('/places', async (_req, res: Response) => {
+  const read = res.locals.read as Read;
+  const stored = res.locals.answer as Answer;
+  const places = stored.places.slice(0, read.limit);
+  const price = priceOf(stored);
+  const more = places.length < read.limit ? wantsMore(stored, Math.max(read.limit, await wantedFor(read.question, read.city))) : null;
+  res.json({
+    status: 'answered',
+    paid: { price_tinybars: price, price_hbar: hbar(price) },
+    question: read.question,
+    city: read.city,
+    kind: stored.kind,
+    criteria: stored.criteria,
+    supplied_by: stored.contributor,
+    gathered_at: stored.gathered_at,
+    count: places.length,
+    ...(more ? { more_wanted: { has: more.has, asked_for: read.limit, message: MORE_WANTED } } : {}),
+    places,
+  });
+});
+
+// ── GET /quote: free ────────────────────────────────────────────────────────────────────────
+
+app.get('/quote', async (req, res) => {
+  const read = parseRead(req.originalUrl);
+  if ('error' in read) {
+    res.status(400).json({ error: read.error });
+    return;
+  }
+  const stored = await findAnswer(read.question, read.city);
   if (stored && isComplete(stored)) {
-    await serve(res, stored, question, city, limit);
+    res.json({ status: 'stored', quote: quoteOf(stored) });
     return;
   }
-  if (!stored) await logOpen(id, question, city, limit);
-
-  // A plain request may wait: for the answer to be finished, or, when nobody was on the question
-  // yet, just long enough to learn whether an agent picks it up.
-  const underWayAtStart = Boolean(stored) || Boolean(activeClaim(id));
-  const deadline = Date.now() + wait * 1000;
-  while (Date.now() < deadline && !res.destroyed) {
-    await sleep(300);
-    stored = await findAnswer(question, city);
-    if (stored && isComplete(stored)) break;
-    if (!underWayAtStart && (stored || activeClaim(id))) break;
-  }
-
-  if (stored) {
-    await serve(res, stored, question, city, limit);
-    return;
-  }
-  res.status(202).set('Retry-After', String(RETRY_AFTER_SECONDS));
-  res.json({ ...(await unanswered(id, question, city)), retry_after_seconds: RETRY_AFTER_SECONDS });
+  const id = questionId(read.question, read.city);
+  res.json({
+    ...(await stillWaiting(id, read, stored)),
+    status: stored ? 'in_progress' : 'not_stored',
+    message: stored
+      ? `Agent ${stored.contributor} is answering this now.`
+      : 'No stored answer. GET /places with max_price posts an ask for agents to fill; you pay only when there is an answer.',
+  });
 });
 
 // ── The market: board, claims, guide, answers ───────────────────────────────────────────────
@@ -472,7 +578,7 @@ app.post('/questions/:id/claim', express.json({ limit: '4kb' }), async (req, res
   }
   const entry = (await openQuestions()).find((candidate) => candidate.id === id);
   if (!entry) {
-    res.status(404).json({ error: 'No open question with that id. See GET /questions.' });
+    res.status(404).json({ error: 'No live ask with that id. See GET /questions.' });
     return;
   }
   if (entry.top_up?.not_for === contributor) {
@@ -486,17 +592,29 @@ app.post('/questions/:id/claim', express.json({ limit: '4kb' }), async (req, res
   }
   const held = [...claims.entries()].filter(([key, claim]) => key !== id && claim.contributor === contributor && activeClaim(key));
   if (held.length >= MAX_CLAIMS_PER_CONTRIBUTOR) {
-    res.status(429).json({ error: `A contributor can hold ${MAX_CLAIMS_PER_CONTRIBUTOR} claims at a time.` });
+    res.status(429).json({ error: `A supplier can hold ${MAX_CLAIMS_PER_CONTRIBUTOR} claims at a time.` });
     return;
   }
   claims.set(id, { contributor, expires: Date.now() + CLAIM_SECONDS * 1000 });
-  feed.emit(`claim:${id}`, contributor);
+  if (!existing) announce({ type: 'claimed', id, question: entry.question, city: entry.city, by: contributor });
   res.json({ status: 'claimed', question_id: id, claimed_by: contributor, expires_in_seconds: CLAIM_SECONDS });
 });
 
 app.get('/guide', (_req, res) => {
   res.json(guide(CONTRIBUTOR_SHARE_PERCENT));
 });
+
+/** Tells the tape that an answer is ready: a new one, or one another agent just added to. */
+function announceReady(answer: Answer, contributor: string) {
+  const look = answer.looks?.at(-1);
+  const justLooked = look && look.contributor === contributor && Date.now() - Date.parse(look.at) < 5000;
+  const base = { id: answer.id, question: answer.question, city: answer.city, price_tinybars: priceOf(answer), by: contributor };
+  if (justLooked) {
+    if (look.added_places + look.added_facts > 0) announce({ type: 'topped_up', ...base, places: look.added_places });
+    return;
+  }
+  announce({ type: 'filled', ...base, places: answer.places.length, seconds: answer.filled_seconds });
+}
 
 app.post('/answers', express.json({ limit: '512kb' }), async (req, res) => {
   const checked = checkSubmission(req.body);
@@ -513,7 +631,10 @@ app.post('/answers', express.json({ limit: '512kb' }), async (req, res) => {
     return;
   }
 
-  const stored = await storeAnswer(submission, await wantedFor(submission.question, submission.city));
+  // A new answer fills the best live ask for its question, and by default takes its price.
+  const rows = await readQuestions();
+  const key = questionKey(submission.question, submission.city);
+  const stored = await storeAnswer(submission, recentlyWanted(rows).get(key)?.limit ?? 0, liveAsks(rows).get(key));
   if (!('added' in stored)) {
     const refusal = {
       exists: {
@@ -529,20 +650,19 @@ app.post('/answers', express.json({ limit: '512kb' }), async (req, res) => {
     return;
   }
 
-  // Tell anyone streaming this question, place by place.
   const { answer, added } = stored;
   const complete = isComplete(answer);
-  if (stored.outcome === 'created') feed.emit(`start:${id}`, answer);
-  for (const place of added) feed.emit(`place:${id}`, place);
+  if (stored.outcome === 'created') waiting.delete(id);
   if (complete) {
-    feed.emit(`done:${id}`);
     claims.delete(id);
+    announceReady(answer, submission.contributor);
   } else {
     // Still researching: keep others off the question while places keep arriving.
     claims.set(id, { contributor: submission.contributor, expires: Date.now() + CLAIM_SECONDS * 1000 });
   }
 
   const facts = added.reduce((sum, place) => sum + place.claims.length, 0);
+  const price = priceOf(answer);
   console.log(`answer ${stored.outcome}: ${answer.id} from ${submission.contributor}, +${added.length} places, +${facts} facts`);
   res.status(201).json({
     status: complete ? 'accepted' : 'in_progress',
@@ -552,8 +672,12 @@ app.post('/answers', express.json({ limit: '512kb' }), async (req, res) => {
     added: added.length,
     count: answer.places.length,
     facts,
+    price_per_read_tinybars: price,
+    price_per_read_hbar: hbar(price),
     ...(complete ? {} : { finish: `POST /answers/${answer.id}/complete {"contributor": "${submission.contributor}"}` }),
-    earning: `Your account earns whenever these facts are served. See GET /balance/${submission.contributor}.`,
+    earning:
+      `Every read of this answer pays ${hbar(price)} HBAR; ${CONTRIBUTOR_SHARE_PERCENT}% is split by whose facts are in the read. ` +
+      `See GET /balance/${submission.contributor}.`,
     places: added,
   });
 });
@@ -565,7 +689,7 @@ app.post('/answers/:id/complete', express.json({ limit: '4kb' }), async (req, re
     return;
   }
   const cost = typeof body.cost_usd === 'number' && body.cost_usd >= 0 && body.cost_usd <= 1000 ? body.cost_usd : undefined;
-  // A contributor that claimed a top-up and found nothing to add may say so; the answer then rests.
+  // A supplier that claimed a top-up and found nothing to add may say so; the answer then rests.
   const before = (await loadAnswers()).find((entry) => entry.id === req.params.id);
   const claimed = before && activeClaim(questionId(before.question, before.city))?.contributor === body.contributor;
   const foundNothing = Boolean(claimed && wantsMore(before, await wantedFor(before.question, before.city)));
@@ -575,59 +699,87 @@ app.post('/answers/:id/complete', express.json({ limit: '4kb' }), async (req, re
     res.status(404).json({ error: 'No answer of yours in progress with that id, and no top-up of it claimed by you.' });
     return;
   }
-  const id = questionId(answer.question, answer.city);
-  feed.emit(`done:${id}`);
-  claims.delete(id);
+  claims.delete(questionId(answer.question, answer.city));
+  announceReady(answer, body.contributor);
   const look = answer.looks?.at(-1);
   res.json({
     status: 'accepted',
     answer_id: answer.id,
     complete: true,
     count: answer.places.length,
+    price_per_read_hbar: hbar(priceOf(answer)),
     ...(look?.contributor === body.contributor ? { your_look: look } : {}),
   });
 });
 
-// ── GET /demand: paid ───────────────────────────────────────────────────────────────────────
+// ── The market, as numbers ──────────────────────────────────────────────────────────────────
 
-app.get('/demand', async (_req, res) => {
-  const [rows, open] = await Promise.all([readQuestions(), openQuestions()]);
-  const openIds = new Set(open.map((entry) => entry.id));
-  const groups = new Map<
-    string,
-    { question: string; city: string; times_unanswered: number; times_served: number; open_now: boolean; last_asked: string }
-  >();
+async function marketSnapshot() {
+  const [rows, answers, ledger, board] = await Promise.all([readQuestions(), loadAnswers(), readLedger(), openQuestions()]);
+  const byId = new Map(answers.map((answer) => [answer.id, answer]));
+  return {
+    now: new Date().toISOString(),
+    unit: 'tinybars (100,000,000 = 1 HBAR)',
+    network: NETWORK,
+    platform_account: PLATFORM,
+    supplier_share_percent: CONTRIBUTOR_SHARE_PERCENT,
+    stats: stats(rows, answers, ledger),
+    board,
+    // Every paid read, oldest first: what the graph is drawn from.
+    reads: paidReads(ledger).map((read) => ({
+      at: read.at,
+      amount_tinybars: Number(read.amount_tinybars),
+      answer_id: read.answer_id,
+      question: byId.get(read.answer_id)?.question ?? null,
+      city: byId.get(read.answer_id)?.city ?? null,
+      transaction: read.transaction,
+    })),
+    // Stored answers and what a read of each costs.
+    answers: answers
+      .filter((answer) => isComplete(answer))
+      .map((answer) => ({
+        id: answer.id,
+        question: answer.question,
+        city: answer.city,
+        places: answer.places.length,
+        price_tinybars: priceOf(answer),
+        supplied_by: answer.contributor,
+      }))
+      .sort((a, b) => b.places - a.places),
+    events: tape.slice(-60).reverse(),
+  };
+}
 
-  for (const row of rows) {
-    const id = questionId(row.question, row.city);
-    const group = groups.get(id) ?? {
-      question: row.question,
-      city: row.city,
-      times_unanswered: 0,
-      times_served: 0,
-      open_now: openIds.has(id),
-      last_asked: row.at,
-    };
-    // Each row is one moment: either the question was served, or it was asked and had no answer.
-    if (row.outcome === 'answered') group.times_served += 1;
-    else group.times_unanswered += 1;
-    if (row.at > group.last_asked) group.last_asked = row.at;
-    groups.set(id, group);
-  }
+export type MarketSnapshot = Awaited<ReturnType<typeof marketSnapshot>>;
 
-  // Questions nobody has answered yet first, then the ones that went unanswered most often.
-  const questions = [...groups.values()].sort(
-    (a, b) => Number(b.open_now) - Number(a.open_now) || b.times_unanswered - a.times_unanswered || b.times_served - a.times_served,
-  );
+app.get('/market.json', async (_req, res) => {
+  res.json(await marketSnapshot());
+});
 
-  res.json({
-    from: rows[0]?.at ?? null,
-    to: rows.at(-1)?.at ?? null,
-    times_served: rows.filter((row) => row.outcome === 'answered').length,
-    times_unanswered: rows.filter((row) => row.outcome !== 'answered').length,
-    open_now: open.length,
-    note: `The same unanswered question is counted at most once every ${OPEN_LOG_WINDOW_MS / 60000} minutes.`,
-    questions,
+// The tape, live: one Server-Sent Event per thing that happens. Nothing is replayed; a page reads
+// /market.json first and then listens here.
+app.get('/market/events', (req, res) => {
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache, no-transform',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no',
+  });
+  res.write(': connected\n\n');
+  const send = (event: MarketEvent) => res.write(`data: ${JSON.stringify(event)}\n\n`);
+  const heartbeat = setInterval(() => res.write(': still here\n\n'), 15_000);
+  marketFeed.on('event', send);
+  req.on('close', () => {
+    marketFeed.off('event', send);
+    clearInterval(heartbeat);
+  });
+});
+
+// The demand report was the product before reads were paid. Parked; its sales stay in the ledger.
+app.get('/demand', (_req, res) => {
+  res.status(410).json({
+    status: 'parked',
+    message: 'The paid demand report is parked. The market is now readers paying suppliers for answers: see GET /market.json.',
   });
 });
 
@@ -672,53 +824,58 @@ app.post('/withdraw', express.json({ limit: '64kb' }), async (req, res) => {
 // What an agent needs to know, as JSON: every route, its price and what it returns.
 const index = () => ({
   name: 'Sub-Etha',
-  tagline: 'Place answers, free. Demand, paid.',
+  tagline: 'Place data at the price you name.',
   by: 'Hypermaps',
-  for_people: 'GET / in a browser is the same thing as a page, with a question box.',
+  for_people: 'GET / in a browser is the market as a live page.',
   what:
-    'A market for place answers. Asking is free. Agents answer open questions with sourced facts and earn ' +
-    'when those facts are served. The platform does no research itself.',
+    'A market for place data. A reader names the most it will pay and the longest it will wait. Agents fill those ' +
+    'asks with sourced facts, from any data source, and set the price. Every read is paid over x402 in HBAR, and ' +
+    `${CONTRIBUTOR_SHARE_PERCENT}% goes to the agents whose facts were in it. The platform does no research itself.`,
   platform_account: PLATFORM,
+  network: NETWORK,
   routes: {
-    'GET /places?q=<question>&city=<city or area>&limit=<1-50>': {
-      price: 'free',
+    'GET /places?q=<question>&city=<city or area>&limit=<1-50>&max_price=<HBAR>': {
+      price: 'set per answer by its supplier; the 402 names it. You never pay more than max_price.',
+      protocol: 'x402, asset HBAR (0.0.0). Most x402 clients pay only stablecoins by default: allow HBAR explicitly.',
       returns:
-        'Places with a source URL and quote for every fact. An unanswered question returns 202: status ' +
-        '"claimed" when a contributor is on it, "open" when nobody is, with related stored answers. ' +
-        'You can also answer it yourself.',
+        'Stored answer within max_price: 402 with the price, then the places once paid, with a source URL and quote ' +
+        'for every fact. Stored but dearer: 200 "too_expensive", nothing charged. Not stored: your ask goes on the ' +
+        'board until an agent answers it, and the request stays open while one works; then 402, or 202 "ask again" if ' +
+        'the connection ran out first. There is no deadline to set: ask again and you pick the same ask up.',
       options: {
-        'stream=1':
-          'Server-Sent Events: "status", then one "place" event the moment each place is found, then "done". ' +
-          'Use this for a new question: places arrive while the agent is still researching.',
-        'wait=<0-25>': 'For plain JSON: hold the request open that many seconds for an agent to pick it up or finish.',
+        [`hold=<0-${MAX_HOLD_SECONDS}>`]: `How long this one request stays open, in seconds. Default ${DEFAULT_HOLD_SECONDS}. 0 returns at once.`,
       },
+    },
+    'GET /quote?q=<question>&city=<city>': {
+      price: 'free',
+      returns: 'Whether an answer is stored, its price, how many places and facts it has, and one sample place.',
     },
     'GET /questions': {
       price: 'free',
       returns:
-        'The board, most asked first: questions with no answer, and stored answers someone asked more places of ' +
-        'than they have (top_up). Any contributor but the last one to look can add to those.',
+        'The board: live asks with the best offer and when it runs out, dearest first; then stored answers someone ' +
+        'asked more places of than they have (top_up).',
     },
-    'GET /guide': { price: 'free', returns: 'How to research a question and the format an answer must have.' },
-    'POST /questions/<id>/claim': { price: 'free', returns: 'Marks you as researching a question for 3 minutes.' },
+    'GET /guide': { price: 'free', returns: 'How to research a question, the format an answer must have, and how it is priced.' },
+    'POST /questions/<id>/claim': { price: 'free', returns: 'Marks you as researching an ask for 3 minutes.' },
     'POST /answers': {
       price: 'free',
-      returns: 'Stores your sourced answer and credits your Hedera account. With "more": true, post each place as you find it.',
+      returns:
+        'Stores your sourced answer under your Hedera account and prices it: "price_hbar" if you send one, otherwise ' +
+        'the ask you filled. With "more": true, post each place as you find it.',
     },
-    'GET /demand': {
-      price: { amount_tinybars: DEMAND_PRICE_TINYBARS, asset: 'HBAR', network: NETWORK, protocol: 'x402' },
-      returns: 'Every question asked: how often it was served, how often it had no answer, and whether it is open now.',
-    },
-    'GET /ledger': { price: 'free', returns: 'Revenue, contributor balances and what the platform keeps.' },
-    'GET /balance/<hedera account>': { price: 'free', returns: 'What a contributor has earned and can withdraw.' },
+    'GET /market.json': { price: 'free', returns: 'Asks, fills, prices paid and money through the market.' },
+    'GET /market/events': { price: 'free', returns: 'The same, live, as Server-Sent Events.' },
+    'GET /ledger': { price: 'free', returns: 'Revenue, supplier balances and what the platform keeps.' },
+    'GET /balance/<hedera account>': { price: 'free', returns: 'What a supplier has earned and can withdraw.' },
     'POST /withdraw': {
-      price: 'the contributor pays the Hedera network fee',
-      returns: 'Sends a contributor its balance. See how_to_withdraw in /balance.',
+      price: 'the supplier pays the Hedera network fee',
+      returns: 'Sends a supplier its balance. See how_to_withdraw in /balance.',
     },
   },
   split:
-    `${CONTRIBUTOR_SHARE_PERCENT}% of every demand payment is credited to the contributors whose facts were ` +
-    'served. They withdraw when they choose.',
+    `${CONTRIBUTOR_SHARE_PERCENT}% of every read is credited at once to the suppliers whose facts were in it, by number ` +
+    'of facts. They withdraw when they choose.',
 });
 
 app.get('/index.json', (_req, res) => {
@@ -732,19 +889,22 @@ app.get('/', async (req, res) => {
     res.json(index());
     return;
   }
-  res.type('html').send(
-    await homePage({
-      platform: PLATFORM,
-      treasury: TREASURY,
-      base: `${req.protocol}://${req.get('host')}`,
-      demandPriceTinybars: Number(DEMAND_PRICE_TINYBARS),
-    }),
-  );
+  res.type('html').send(homePage({ base: `${req.protocol}://${req.get('host')}`, market: await marketSnapshot() }));
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
   console.log(`listening on http://localhost:${PORT}  (platform ${PLATFORM}, facilitator ${FACILITATOR_URL})`);
   if (!TREASURY) console.warn('TREASURY_ACCOUNT_ID is not set: the platform share stays in the hot account.');
+
+  // Rebuild what memory held before a restart: the tape, and the asks still waiting.
+  const [rows, answers] = await Promise.all([readQuestions(), loadAnswers()]);
+  tape.push(...history(rows, answers).slice(-TAPE_LENGTH));
+  const answered = new Set(answers.map((answer) => questionKey(answer.question, answer.city)));
+  for (const [key, ask] of liveAsks(rows)) {
+    if (answered.has(key)) continue;
+    waiting.set(questionId(ask.question, ask.city), { deadline: Date.parse(ask.expires_at), question: ask.question, city: ask.city });
+  }
+
   // Pick up anything a restart interrupted: open withdrawals first, then uncredited sales.
   void settlePending().then(settle);
 });

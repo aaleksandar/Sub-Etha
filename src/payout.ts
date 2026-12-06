@@ -1,10 +1,12 @@
 // The earning rule and the books.
 //
-// When a demand report sells, 80% of the payment belongs to contributors and 20% to the platform.
-// The 80% is split in proportion to the facts each contributor had served to callers since the
-// previous sale, and added to their balances. If no facts were served in that window, the 80% is
-// held and added to the next credit. Nothing is sent on-chain here: contributors withdraw their
-// balance when they choose (withdraw.ts).
+// When a reader pays for an answer, 80% of the payment belongs to the contributors whose facts
+// were in that read and 20% to the platform. The 80% is split by the number of facts each
+// contributor had in the places returned, and added to their balances at once. Nothing is sent
+// on-chain here: contributors withdraw their balance when they choose (withdraw.ts).
+//
+// Before reads were paid, the platform sold a demand report instead, and each sale was split by
+// the facts served since the previous sale. Those rows are still in the ledger and still add up.
 //
 // AI-written to the author's rule, reviewed by the author (see docs/ai-usage.md).
 
@@ -110,11 +112,21 @@ async function factsServed(from: string, to: string): Promise<Record<string, num
   return facts;
 }
 
+/** The contributors' part of one paid read, split by whose facts were in it. */
+export function splitRead(amountTinybars: number, facts: Record<string, number>, platform: string): Record<string, number> {
+  const others = { ...facts };
+  delete others[platform]; // the platform does not credit itself
+  return splitPool(Math.floor((amountTinybars * CONTRIBUTOR_SHARE_PERCENT) / 100), others);
+}
+
 async function creditSale(sale: SaleRow, previousSaleAt: string, platform: string) {
   const fromThisSale = contributorPart(sale);
-  const held = summarise(await readLedger()).held;
+  // A paid read carries its own facts. A demand report (older rows) is split by what was served
+  // since the previous sale, and releases anything held.
+  const isRead = Boolean(sale.facts);
+  const held = isRead ? 0 : summarise(await readLedger()).held;
 
-  const facts = await factsServed(previousSaleAt, sale.at);
+  const facts = sale.facts ? { ...sale.facts } : await factsServed(previousSaleAt, sale.at);
   delete facts[platform]; // the platform does not credit itself
   const pool = fromThisSale + held;
   const shares = splitPool(pool, facts);
@@ -124,7 +136,7 @@ async function creditSale(sale: SaleRow, previousSaleAt: string, platform: strin
       type: 'hold',
       sale_transaction: sale.transaction,
       amount_tinybars: fromThisSale,
-      reason: 'No facts were served since the previous sale.',
+      reason: isRead ? 'The read had no facts from a contributor.' : 'No facts were served since the previous sale.',
     });
     return;
   }

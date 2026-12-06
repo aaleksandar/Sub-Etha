@@ -1,0 +1,268 @@
+// The state of the market, worked out from the three things the platform stores: the log of asks
+// and reads, the stored answers and the ledger. Everything here is a pure function of those, so
+// the live page, /market.json and the tests all read the same numbers.
+//
+// An ask is a reader saying: this question, this city, at most this price. It has no deadline of
+// the reader's: it stays on the board until an agent fills it, and drops off after a day.
+//
+// AI-written to the author's rules (see docs/ai-usage.md).
+
+import { priceOf, questionId, questionKey, type Answer } from './answers.ts';
+import { CONTRIBUTOR_SHARE_PERCENT } from './payout.ts';
+import type { LedgerRow, QuestionRow, SaleRow } from './store.ts';
+
+/** One line on the tape. */
+export type MarketEvent = {
+  at: string;
+  /**
+   * ask: a reader posted an offer. claimed: an agent took it. filled: an agent's answer is ready
+   * and priced. topped_up: another agent added to an answer. paid: a reader paid for a read.
+   * passed: the answer cost more than the reader's maximum. expired: nobody filled the ask in a day.
+   */
+  type: 'ask' | 'claimed' | 'filled' | 'topped_up' | 'paid' | 'passed' | 'expired';
+  id: string;
+  question: string;
+  city: string;
+  /** filled, paid, passed: the price of the answer. */
+  price_tinybars?: number;
+  /** ask, passed: the most the reader would pay. */
+  max_price_tinybars?: number;
+  /** The agent's Hedera account. */
+  by?: string;
+  places?: number;
+  /** filled: how long the reader waited. */
+  seconds?: number;
+  transaction?: string;
+};
+
+type AskRow = QuestionRow & { max_price_tinybars: number };
+
+export const isAsk = (row: QuestionRow): row is AskRow => row.outcome === 'open' && row.max_price_tinybars !== undefined;
+
+/**
+ * How long an unanswered ask stays on the board. The platform's housekeeping, the same for every
+ * ask: a reader does not set a wait. (Rows from the first hours of paid reads carry a
+ * max_wait_seconds the reader chose; it is no longer used.)
+ */
+export const ASK_LIFETIME_SECONDS = 24 * 60 * 60;
+
+const deadlineOf = (row: AskRow) => Date.parse(row.at) + ASK_LIFETIME_SECONDS * 1000;
+
+export type LiveAsk = {
+  question: string;
+  city: string;
+  /** The best offer among the live asks for this question. */
+  max_price_tinybars: number;
+  /** The most places any of them asked for. */
+  limit: number;
+  /** When the longest-waiting live ask was posted. */
+  asked_at: string;
+  /** When the last of them drops off the board. */
+  expires_at: string;
+  asks: number;
+};
+
+/** The asks that are still waiting, one entry per question, keyed by questionKey. */
+export function liveAsks(rows: QuestionRow[], now = Date.now()): Map<string, LiveAsk> {
+  const live = new Map<string, LiveAsk>();
+  for (const row of rows) {
+    if (!isAsk(row) || deadlineOf(row) <= now) continue;
+    const key = questionKey(row.question, row.city);
+    const expires = new Date(deadlineOf(row)).toISOString();
+    const entry = live.get(key);
+    if (!entry) {
+      live.set(key, {
+        question: row.question,
+        city: row.city,
+        max_price_tinybars: row.max_price_tinybars,
+        limit: row.limit,
+        asked_at: row.at,
+        expires_at: expires,
+        asks: 1,
+      });
+      continue;
+    }
+    entry.max_price_tinybars = Math.max(entry.max_price_tinybars, row.max_price_tinybars);
+    entry.limit = Math.max(entry.limit, row.limit);
+    if (row.at < entry.asked_at) entry.asked_at = row.at;
+    if (expires > entry.expires_at) entry.expires_at = expires;
+    entry.asks += 1;
+  }
+  return live;
+}
+
+/** Whether an agent started answering this ask while it was on the board. */
+function filledInTime(row: AskRow, answer: Answer | undefined): boolean {
+  if (!answer) return false;
+  const started = Date.parse(answer.gathered_at);
+  return started >= Date.parse(row.at) - 1000 && started <= deadlineOf(row);
+}
+
+/** Paid reads, oldest first. Demand reports from before reads were paid are not reads. */
+export const paidReads = (ledger: LedgerRow[]) =>
+  ledger.filter((row): row is SaleRow & { answer_id: string } => row.type === 'sale' && Boolean(row.answer_id));
+
+/**
+ * The tape as it can be rebuilt from storage, oldest first: asks, fills, paid reads, passes and
+ * expiries. Claims are not stored, so they only appear live.
+ */
+export function history(rows: QuestionRow[], answers: Answer[], now = Date.now()): MarketEvent[] {
+  const byKey = new Map(answers.map((answer) => [questionKey(answer.question, answer.city), answer]));
+  const events: MarketEvent[] = [];
+  const of = (row: QuestionRow) => ({ id: questionId(row.question, row.city), question: row.question, city: row.city });
+
+  // Overlapping asks for one question are one episode; it expires once, when the last one runs out.
+  const episodes = new Map<string, { end: number; row: AskRow; filled: boolean }>();
+  const close = (episode: { end: number; row: AskRow; filled: boolean }) => {
+    if (episode.filled || episode.end > now) return;
+    events.push({ at: new Date(episode.end).toISOString(), type: 'expired', ...of(episode.row) });
+  };
+
+  for (const row of rows) {
+    if (isAsk(row)) {
+      const key = questionKey(row.question, row.city);
+      events.push({
+        at: row.at,
+        type: 'ask',
+        ...of(row),
+        max_price_tinybars: row.max_price_tinybars,
+      });
+      const filled = filledInTime(row, byKey.get(key));
+      const open = episodes.get(key);
+      if (open && Date.parse(row.at) <= open.end) {
+        open.end = Math.max(open.end, deadlineOf(row));
+        open.filled ||= filled;
+      } else {
+        if (open) close(open);
+        episodes.set(key, { end: deadlineOf(row), row, filled });
+      }
+    } else if (row.outcome === 'paid') {
+      events.push({ at: row.at, type: 'paid', ...of(row), price_tinybars: row.price_tinybars, transaction: row.transaction });
+    } else if (row.outcome === 'too_expensive') {
+      events.push({
+        at: row.at,
+        type: 'passed',
+        ...of(row),
+        price_tinybars: row.price_tinybars,
+        max_price_tinybars: row.max_price_tinybars,
+      });
+    }
+  }
+  for (const episode of episodes.values()) close(episode);
+
+  for (const answer of answers) {
+    const filledAt =
+      answer.asked_at && answer.filled_seconds !== undefined
+        ? new Date(Date.parse(answer.asked_at) + answer.filled_seconds * 1000).toISOString()
+        : answer.gathered_at;
+    events.push({
+      at: filledAt,
+      type: 'filled',
+      id: answer.id,
+      question: answer.question,
+      city: answer.city,
+      price_tinybars: priceOf(answer),
+      by: answer.contributor,
+      places: answer.places.length,
+      seconds: answer.filled_seconds,
+    });
+  }
+
+  return events.sort((a, b) => a.at.localeCompare(b.at));
+}
+
+const median = (values: number[]) => {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The numbers on the front page. Money is in tinybars; a null means there is nothing to measure yet. */
+export function stats(rows: QuestionRow[], answers: Answer[], ledger: LedgerRow[], now = Date.now()) {
+  const byKey = new Map(answers.map((answer) => [questionKey(answer.question, answer.city), answer]));
+  const since = now - DAY_MS;
+
+  const asks = rows.filter(isAsk).filter((row) => Date.parse(row.at) >= since);
+  // An ask that is still waiting counts as not answered yet.
+  const filled = asks.filter((row) => filledInTime(row, byKey.get(questionKey(row.question, row.city))));
+
+  const reads = paidReads(ledger);
+  const amounts = reads.map((read) => Number(read.amount_tinybars));
+  const volume = amounts.reduce((sum, amount) => sum + amount, 0);
+  const toSuppliers = amounts.reduce((sum, amount) => sum + Math.floor((amount * CONTRIBUTOR_SHARE_PERCENT) / 100), 0);
+
+  const live = [...liveAsks(rows, now).values()].filter((ask) => !byKey.has(questionKey(ask.question, ask.city)));
+  const suppliers = new Set(answers.flatMap((answer) => [answer.contributor, ...(answer.looks ?? []).map((look) => look.contributor)]));
+
+  return {
+    asks_24h: asks.length,
+    filled_24h: filled.length,
+    fill_rate_percent: asks.length ? Math.round((filled.length / asks.length) * 100) : null,
+    median_fill_seconds: median(answers.flatMap((answer) => (answer.filled_seconds !== undefined ? [answer.filled_seconds] : []))),
+    reads: reads.length,
+    reads_24h: reads.filter((read) => Date.parse(read.at) >= since).length,
+    volume_tinybars: volume,
+    to_suppliers_tinybars: toSuppliers,
+    to_platform_tinybars: volume - toSuppliers,
+    average_price_paid_tinybars: amounts.length ? Math.round(volume / amounts.length) : null,
+    last_price_paid_tinybars: amounts.at(-1) ?? null,
+    open_asks: live.length,
+    best_open_ask_tinybars: live.length ? Math.max(...live.map((ask) => ask.max_price_tinybars)) : null,
+    answers_stored: answers.length,
+    suppliers: suppliers.size,
+  };
+}
+
+// ── One read, as the reader asked for it ────────────────────────────────────────────────────
+
+/**
+ * How long one HTTP request is kept open while an agent works. This is about the connection, not
+ * the ask: when it runs out the ask is still on the board, and asking again picks it up.
+ */
+export const DEFAULT_HOLD_SECONDS = 60;
+export const MAX_HOLD_SECONDS = 90;
+
+export type Read = {
+  question: string;
+  city: string;
+  limit: number;
+  /** The most the reader will pay for the read, or null when it did not say. */
+  maxPrice: number | null;
+  /** How long this request is held open while agents work. */
+  hold: number;
+};
+
+const USAGE = 'Give q (the question) and city, e.g. /places?q=organic+matcha&city=London&limit=5&max_price=0.2';
+
+/** Reads the query of a /places or /quote URL. Prices are HBAR in the URL and tinybars everywhere else. */
+export function parseRead(url: string): Read | { error: string } {
+  const query = new URL(url, 'http://local').searchParams;
+  const text = (name: string) => (query.get(name) ?? '').trim();
+
+  const question = text('q');
+  const city = text('city');
+  if (!question || !city || question.length > 200 || city.length > 100) return { error: USAGE };
+
+  const limit = Number(text('limit') || 10);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) return { error: 'limit must be a whole number from 1 to 50' };
+
+  let maxPrice: number | null = null;
+  if (text('max_price')) {
+    const hbar = Number(text('max_price'));
+    if (!Number.isFinite(hbar) || hbar < 0.01 || hbar > 100) return { error: 'max_price is in HBAR, from 0.01 to 100' };
+    maxPrice = Math.round(hbar * 100_000_000);
+  }
+
+  // max_wait, from when a reader could set a deadline, is ignored.
+  const hold = text('hold') === '' ? DEFAULT_HOLD_SECONDS : Number(text('hold'));
+  if (!Number.isFinite(hold) || hold < 0 || hold > MAX_HOLD_SECONDS) {
+    return { error: `hold is in seconds, from 0 to ${MAX_HOLD_SECONDS}` };
+  }
+  return { question, city, limit, maxPrice, hold };
+}
+
+/** A reader that named no maximum accepts the price; its own payment client is then the limit. */
+export const withinMaximum = (priceTinybars: number, maxPrice: number | null) => maxPrice === null || priceTinybars <= maxPrice;

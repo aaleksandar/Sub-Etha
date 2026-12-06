@@ -55,7 +55,7 @@ export async function books(platform: string, treasury?: string) {
     });
   }
   for (const row of questions) {
-    if (row.outcome !== 'answered') continue;
+    if (row.outcome !== 'answered' && row.outcome !== 'paid') continue;
     for (const [account, count] of Object.entries(row.contributors)) contributor(account).facts_served += count;
   }
   for (const answer of answers) {
@@ -83,11 +83,12 @@ export async function books(platform: string, treasury?: string) {
       platform_share_tinybars: totals.platform_share,
       swept_to_treasury_tinybars: totals.swept,
       sales: ledger.filter((row) => row.type === 'sale').length,
+      reads: ledger.filter((row) => row.type === 'sale' && row.answer_id).length,
     },
     questions: {
       asked: questions.length,
-      answered: questions.filter((row) => row.outcome === 'answered').length,
-      unanswered: questions.filter((row) => row.outcome !== 'answered').length,
+      answered: questions.filter((row) => row.outcome === 'answered' || row.outcome === 'paid').length,
+      unanswered: questions.filter((row) => row.outcome !== 'answered' && row.outcome !== 'paid').length,
     },
     contributors: [...contributors.values()].sort((a, b) => b.earned_tinybars - a.earned_tinybars),
     ledger,
@@ -120,7 +121,7 @@ function ledgerRow(row: LedgerRow, closed: Set<string>): string {
     case 'sale':
       return line(
         '<b class="in">Sale</b>',
-        `Demand report bought by ${row.payer ? accountLink(row.payer) : 'an unknown account'}`,
+        `${row.answer_id ? `Read of <code>${escape(row.answer_id)}</code> paid` : 'Demand report bought'} by ${row.payer ? accountLink(row.payer) : 'an unknown account'}`,
         `<span class="in">+${hbar(Number(row.amount_tinybars))}</span>`,
         transactionLink(row.transaction),
       );
@@ -198,18 +199,18 @@ export async function ledgerPage(platform: string, treasury?: string): Promise<s
 <body>
 <h1>Ledger</h1>
 <p class="muted"><a href="/">Sub-Etha</a>, a Hypermaps market</p>
-<p>Place answers are free and come from contributor agents. The demand report is sold over x402. ${data.contributor_share_percent}% of every sale is
-credited to the contributors whose facts were served; they withdraw when they choose and pay the network fee
-themselves. Platform account ${accountLink(platform)} on Hedera testnet.</p>
+<p>Readers pay per read over x402, at the price the supplying agent set. ${data.contributor_share_percent}% of every read is
+credited to the agents whose facts were in it; they withdraw when they choose and pay the network fee
+themselves. Sales from before reads were paid are demand reports, the product this market started with. Platform account ${accountLink(platform)} on Hedera testnet.</p>
 <p class="muted">Testnet HBAR has no market value. Research cost is what each contributor says it spent, in US dollars.</p>
 
 <div class="tiles">
-  ${tile('Revenue', hbar(totals.revenue_tinybars), `${totals.sales} demand report${totals.sales === 1 ? '' : 's'} sold`)}
+  ${tile('Revenue', hbar(totals.revenue_tinybars), `${totals.reads} paid read${totals.reads === 1 ? '' : 's'}, ${totals.sales - totals.reads} earlier demand reports`)}
   ${tile('Owed to contributors', hbar(totals.owed_to_contributors_tinybars), totals.held_for_contributors_tinybars > 0 ? `plus ${hbar(totals.held_for_contributors_tinybars)} held until facts are served` : 'available to withdraw')}
   ${tile('Withdrawn by contributors', hbar(totals.withdrawn_by_contributors_tinybars), 'sent on-chain')}
   ${tile('Platform share', hbar(totals.platform_share_tinybars), `${100 - data.contributor_share_percent}% of sales`)}
   ${tile('In the treasury', hbar(totals.swept_to_treasury_tinybars), data.treasury_account ? 'moved out of reach of this server' : 'no treasury account set')}
-  ${tile('Questions asked', String(questions.asked), `${questions.answered} served · ${questions.unanswered} had no answer yet`)}
+  ${tile('Asks and reads', String(questions.asked), `${questions.answered} served, ${questions.unanswered} without an answer at the time`)}
 </div>
 
 <h2>Contributors</h2>

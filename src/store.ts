@@ -8,10 +8,14 @@ export const DATA_DIR = new URL('../data/', import.meta.url);
 const QUESTIONS_LOG = new URL('questions.jsonl', DATA_DIR);
 const LEDGER = new URL('ledger.jsonl', DATA_DIR);
 
-/** 'open': asked while no answer was stored. 'researching' and 'unmet' are from before agents did the research. */
-export type Outcome = 'answered' | 'open' | 'researching' | 'unmet';
+/**
+ * 'open': an ask for a question with no stored answer. 'paid': a reader paid for a stored answer.
+ * 'too_expensive': the answer cost more than the reader's maximum. 'answered' is a free serve from
+ * before reads were paid; 'researching' and 'unmet' are from before agents did the research.
+ */
+export type Outcome = 'answered' | 'open' | 'paid' | 'too_expensive' | 'researching' | 'unmet';
 
-/** One row per question asked. It holds nothing about who asked. */
+/** One row per ask or read. It holds nothing about who asked. */
 export type QuestionRow = {
   at: string;
   question: string;
@@ -21,9 +25,20 @@ export type QuestionRow = {
   answer_id: string | null;
   /** Hedera account -> number of its facts served to this caller. Payouts are split on this. */
   contributors: Record<string, number>;
+  /** The most the reader said it would pay. Missing on rows from before reads were paid. */
+  max_price_tinybars?: number;
+  /** How long the reader said it would wait. The ask is live on the board for this long. */
+  max_wait_seconds?: number;
+  /** On 'paid' and 'too_expensive': the price of the answer. */
+  price_tinybars?: number;
+  /** On 'paid': the Hedera transaction. */
+  transaction?: string;
 };
 
-/** A demand report was paid for. */
+/**
+ * A payment settled. With `answer_id` it is one paid read of that answer, and `facts` says whose
+ * facts were in it. Without, it is a demand report from before reads were paid.
+ */
 export type SaleRow = {
   at: string;
   type: 'sale';
@@ -32,6 +47,8 @@ export type SaleRow = {
   payer: string | null;
   transaction: string;
   network: string;
+  answer_id?: string;
+  facts?: Record<string, number>;
 };
 
 /** The contributors' part of a sale was added to their balances. Nothing moves on-chain. */
