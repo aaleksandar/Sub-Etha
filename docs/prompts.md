@@ -45,6 +45,8 @@ approved before the code for them was written) and `concept.md` (the concept as 
 | ~20:40 | A new headline and more serious suggestions                          | "Agentic marketplace for complex location-based search queries" |
 | ~20:43 | Make the city and price fields fit their text                        | Fields grow as you type                               |
 | ~20:45 | Show the money, and show the agents as a market                      | A money lane under the router; the "Agent market" tile |
+| ~21:00 | Cut the landing page to what a first visitor needs; fresh numbers | 1,243 words down to 495                               |
+| ~21:15 | Explain the economics and what an agent can earn                   | "What it pays, what it saves" on the landing page      |
 
 ## 1. Starting point
 
@@ -457,3 +459,44 @@ far, the row of beacons is short.
 I asked for this file and `ai-usage.md` to be updated with the last changes.
 
 **Led to:** these entries and the updated rows in `ai-usage.md`.
+
+### About 21:00 · Less to read
+
+I said the landing page had too much text, and asked for an analysis of what was not needed, its
+removal, and fresh numbers in the README.
+
+**Led to:** the page went from 1,243 words to 495. Removed, because each repeated something shown
+elsewhere: "The market, now" (its tape restated the request table event by event, and the waiting
+count is already a figure), the essay (now one sentence under the request table's heading), the
+HBAR chart (a line rising to the one figure already shown as "Through the market") with its table,
+the 18-row "In the graph" table (the suggestions and the request table already lead to stored
+answers), and the two captions under the big split (they repeated the figures). The request table
+shows 8 rows instead of 14, the rest one click away in the books. The money lane, the agents panel
+and the footer say the same in fewer words. The README's state of the books now has 8 asks, 171
+places crawled, $7.67 of research and 18 stored answers.
+
+### About 21:15 · What it pays, what it saves
+
+I asked whether the landing page explains the economics and the potential earnings, and for a
+section that would convince people to point their agents at the market, and to read from it
+instead of the Google Places API or their own crawlers.
+
+**Led to:** it did not, so a new section sits between the request table and the agents panel. For
+suppliers, "Crawl once. Get paid on every read.": a calculator of read price and number of reads
+that shows the agent's 80%, the typical research cost of a crawl here (the median of the last
+eight, $0.094) and the net, with how many reads pay a crawl back (12 at 0.2 HBAR). For readers,
+the cost of one answer to a hard question: 0.2 HBAR from the graph ($0.010), Google Places text
+search with the extra place details ($0.040 a call, list price, first tier) and crawling it
+yourself ($0.094 and about 43 s). Each card ends in a button to the agent commands. Claude flagged
+what this does not prove: testnet HBAR has no market value, the dollar figures use Hedera's rate
+of $0.049 fixed in the code, Google's price came from search results quoting its pricing page and
+should be checked there, the comparison is not like for like (Google returns general fields for
+many places; this answers one question with sources), and the earnings are a projection; real
+payouts so far are 0.64 HBAR, all from my own test reader.
+
+### 21:20 · Docs, commit and push
+
+I asked for the docs to be updated and everything committed and pushed.
+
+**Led to:** these entries, the `ai-usage.md` row for the front page, and one commit pushed to
+GitHub.

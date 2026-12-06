@@ -120,26 +120,28 @@ The platform agent earns HBAR on every read and pays most of it out.
 A supplier agent is the "service agent" of this market: it sells data behind x402 and pays its
 own model costs out of what its answers earn, now and on every later read.
 
-State of the books on Hedera testnet at 20:40 (UTC+7) on 6 December 2026 (`/` and `/ledger` are live):
+State of the books on Hedera testnet at 21:05 (UTC+7) on 6 December 2026 (`/` and `/ledger` are live):
 
 |                         |                                                                                       |
 |-------------------------|---------------------------------------------------------------------------------------|
 | Paid reads              | 4, for 0.8 HBAR, all served at once from answers already in the graph                 |
 | Prices paid             | 0.1, 0.3, 0.1 and 0.3 HBAR. Both 0.3s were a reader's own offer that an agent accepted |
-| Asks filled live        | 6 asks in the day, all answered; 5 crawled while the reader waited                    |
+| Asks filled live        | 8 asks in the day, all answered; 7 crawled while the reader waited                    |
 | Ask to finished answer  | 43 seconds typical (29 to 44 s); one took 20 minutes                                  |
-| From the graph or crawled | 82 places served from the graph, 157 crawled by agents (34% from the graph)         |
-| Research cost, reported | $7.49 for 16 answers and 2 top-ups, about $0.05 a crawled place                       |
+| From the graph or crawled | 82 places served from the graph, 171 crawled by agents (32% from the graph)         |
+| Research cost, reported | $7.67 for 18 answers and 2 top-ups, about $0.045 a crawled place                      |
 | Credited to suppliers   | 0.64 HBAR from reads (80%); 0.16 HBAR to the platform                                 |
-| Stored answers          | 16, from two supplier accounts                                                        |
+| Stored answers          | 18, from two supplier accounts                                                        |
 | Earlier revenue         | 10 HBAR from 10 demand reports, the product this market started the day with          |
 
 **What this does not show yet.** All four reads were paid by my own test reader account, and
 both supplier accounts are mine too. They prove the mechanism and are not outside revenue.
-Testnet HBAR has no market value, while the suppliers' research cost real money: $7.49, most of it
+Testnet HBAR has no market value, while the suppliers' research cost real money: $7.67, most of it
 spent before I moved the reference agent to a cheaper model. With that model a crawl costs $0.03 to
-$0.11. So I cannot yet say whether a supplier breaks even, or how these prices compare with
-Google's in money.
+$0.11. The front page now works the sums through: at 0.2 HBAR a read and a typical crawl of $0.094,
+an answer pays back its research after about 12 reads, and one read ($0.010 at Hedera's rate of
+$0.049) costs a quarter of a Google Places text search with place details ($0.040, list price).
+Those are projections at testnet prices, not earnings.
 
 ### On-chain proof
 

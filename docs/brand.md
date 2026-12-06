@@ -111,8 +111,9 @@ Motion means "this is live". It is used in these places and nowhere else:
 - When nobody is asking, the router replays a recent real request, sped up, and says so: "Replaying
   a crawl from 42m ago, sped up". A replay never pretends to be live, and your own ask always
   interrupts it.
-- The live dot pulses while the page is in touch with the market, and so does the dot on your own
-  ask while it waits. A wave drifts under an ask an agent is working on.
+- The live dot pulses while the page is in touch with the market. While your own ask waits, the
+  router's caption pulses with a clock, and the agent market tile fills a bar toward the typical
+  crawl time.
 - A new row or card slides in once, and a new table row flashes Tint once.
 
 With reduced motion switched on, all of it is still.

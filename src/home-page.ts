@@ -49,7 +49,7 @@ const ROUTER = `
       <span class="money-k" id="rtMoneyK">Money</span>
       <span class="money-in"><b id="rtMoneyIn">–</b><small>from the reader</small></span>
       <div class="wire money-wire" id="wire3"><i></i></div>
-      <div class="money-out" id="rtMoneyOut"><span class="money-empty">Every read splits: 80% to the agents whose facts were in it, 20% to the platform</span></div>
+      <div class="money-out" id="rtMoneyOut"><span class="money-empty">80% to the agents · 20% to the platform</span></div>
     </div>
     <div class="route-read">
       <div><span>Time</span><b id="rtTime">0 s</b></div>
@@ -61,6 +61,11 @@ const ROUTER = `
   </div>
   <div id="result" aria-live="polite"></div>
 </section>`;
+
+/** Hedera's own exchange rate when this was written (6 Dec 2026), for showing HBAR in dollars. */
+const USD_PER_HBAR = 0.049;
+/** Google Places API (New), Text Search Enterprise + Atmosphere: $40 per 1,000 calls, list price, first tier. */
+const GOOGLE_TEXT_SEARCH_USD = 0.04;
 
 export function homePage(options: { base: string; market: MarketSnapshot }): string {
   const base = escape(options.base);
@@ -189,56 +194,37 @@ ${CSS}
   .copy { position: absolute; top: 7px; right: 7px; font: 12px var(--sans); color: var(--soft); background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 3px 9px; }
 
   /* ── Below the fold ──────────────────────────────────────────────────────────────── */
+  .block-head p .live { display: flex; margin-top: 8px; }
   .see-all { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 0; padding: 16px; border-bottom: 1px solid var(--ink); font-size: 14px; text-decoration: none; color: var(--soft); transition: color .15s, background .15s; }
   .see-all:hover { color: var(--ink); background: var(--card); }
   .see-all svg { width: 14px; height: 14px; transition: transform .2s; }
   .see-all:hover svg { transform: translateX(3px); }
-  .essay { padding: 72px var(--inset) 8px; max-width: 980px; }
-  .essay p { font: 400 clamp(22px, 2.3vw, 30px)/1.3 var(--serif); margin: 0 0 14px; color: var(--soft); }
-  .essay p:first-child { color: var(--ink); }
-  .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
-  #asks:empty::before { content: 'No ask is waiting and no agent is working right now. Post one above and watch it here.'; display: block; color: var(--quiet); padding: 14px 0; border-top: 1px solid var(--ink); }
-  .job { padding: 14px 0 14px; border-top: 1px solid var(--rule); }
-  #asks .job:first-child { border-top-color: var(--ink); }
-  .job .q { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 16px; }
-  .job .q time { font-size: 13px; color: var(--crawl); white-space: nowrap; }
-  .job .meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13.5px; color: var(--soft); margin-top: 6px; }
-  .job .meta > :last-child { font: 12.5px var(--mono); white-space: nowrap; }
-  .job .found { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--soft); margin-top: 8px; }
-  .job .found b { font: 700 15px var(--mono); color: var(--crawl); }
-  .job .found em { font-style: normal; background: var(--crawl-tint); color: #8a3a19; border-radius: 6px; padding: 2px 8px; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: pop .35s ease-out both; }
-  .wave { height: 12px; margin-top: 10px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-  .wave svg { display: block; width: 200%; height: 12px; animation: drift 2.2s linear infinite; }
-  .wave path { fill: none; stroke: var(--crawl); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-  @keyframes drift { to { transform: translateX(-50%); } }
-
-  #tape { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
-  #tape li { display: grid; grid-template-columns: 62px 10px minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--rule-soft); font-size: 13.5px; }
-  #tape li.empty { display: block; color: var(--quiet); }
-  #tape time { font-size: 11.5px; color: var(--quiet); }
-  #tape .what .sub { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 12.5px; color: var(--soft); margin-top: 2px; }
-  #tape .kindw { color: var(--soft); margin-right: 5px; }
-  #tape .amt { font: 12.5px var(--mono); white-space: nowrap; }
-  #tape .amt.in { color: var(--graph); }
-  #tape li.new { animation: drop .5s ease-out; }
-
-  #chart { position: relative; border-top: 1px solid var(--ink); padding-top: 14px; }
-  #chart svg { display: block; width: 100%; height: 230px; overflow: visible; }
-  #chart .empty { padding: 30px 0; color: var(--quiet); }
-  #chart .grid { stroke: var(--rule); }
-  #chart .axis { fill: var(--quiet); font: 11.5px var(--mono); }
-  #chart .line { fill: none; stroke: var(--ink); stroke-width: 1.5; }
-  #chart .under { fill: var(--graph); opacity: .1; }
-  #chart .dot { fill: var(--graph); stroke: var(--paper); stroke-width: 2; }
-  #chart .cross { stroke: var(--quiet); stroke-dasharray: 3 3; }
-  #chart .end { fill: var(--ink); font: 14px var(--mono); }
-  #tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 8px; padding: 8px 11px; font-size: 13px; line-height: 1.4; width: max-content; max-width: 240px; transform: translate(-50%, -100%); margin-top: -12px; }
-  #tip[hidden] { display: none; }
-  details { margin-top: 10px; font-size: 14px; }
-  summary { cursor: pointer; color: var(--soft); }
-
-  #stock td button { background: none; border: 0; padding: 0; text-align: left; font-size: 14.5px; }
-  #stock td button:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .econ { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 24px; }
+  .econ-card { background: var(--card); border: 1px solid var(--rule); border-radius: 18px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+  .econ-k { display: inline-flex; align-items: center; gap: 7px; font: 11.5px var(--mono); color: var(--quiet); }
+  .econ-card h3 { font: 400 28px/1.1 var(--serif); margin: 0; letter-spacing: -0.01em; }
+  .econ-in { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13.5px; color: var(--soft); }
+  .econ-in label { display: inline-flex; align-items: center; gap: 6px; background: var(--tint); border-radius: 30px; padding: 6px 12px; }
+  .econ-in input { border: 0; outline: 0; background: none; font: 13.5px var(--mono); width: 6ch; text-align: right; -moz-appearance: textfield; appearance: textfield; }
+  .econ-out { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
+  .econ-out > div { padding-top: 10px; }
+  .econ-out > div + div { padding-left: 14px; border-left: 1px solid var(--rule-soft); }
+  .econ-out dt { font-size: 12px; color: var(--quiet); }
+  .econ-out dd { margin: 2px 0 0; font: 400 22px var(--mono); letter-spacing: -0.03em; }
+  .econ-out dd small { display: block; font: 12px var(--sans); color: var(--soft); letter-spacing: 0; }
+  .econ-out .net dd { font-weight: 700; }
+  .econ-go { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 30px; background: var(--ink); color: var(--paper); font-size: 14px; text-decoration: none; }
+  .econ-go svg { width: 14px; height: 14px; transition: transform .2s; }
+  .econ-go:hover svg { transform: translateX(3px); }
+  .econ-note { margin: 0; font-size: 13px; color: var(--soft); }
+  .econ-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .econ-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; font-size: 14px; }
+  .econ-bars li b { font: 400 15px var(--mono); text-align: right; }
+  .econ-bars li .sub { grid-column: 1 / -1; font-size: 12.5px; color: var(--quiet); }
+  .econ-bars li i { grid-column: 1 / -1; display: block; height: 8px; border-radius: 4px; background: var(--ink); }
+  .econ-bars li.g i { background: var(--graph); }
+  .econ-bars li.c i { background: repeating-linear-gradient(-45deg, var(--crawl) 0 6px, #d9805c 6px 12px); }
+  .econ-bars li.g b { color: var(--graph); font-weight: 700; }
   .night { margin: 72px var(--inset) 0; background: var(--night); color: var(--night-ink); border-radius: 20px; padding: 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr); gap: 28px; }
   .night h2 { color: var(--night-ink); font-size: 34px; }
   .night p { color: var(--night-soft); font-size: 14px; }
@@ -256,7 +242,7 @@ ${CSS}
     .money .money-wire { display: none; }
     .money-k, .money-out { grid-column: 1 / -1; justify-content: flex-start; }
     .route-read > div:nth-child(3) { border-left: 0; padding-left: 0; }
-    .board, .night { grid-template-columns: minmax(0, 1fr); }
+    .night, .econ { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 </head>
@@ -271,8 +257,8 @@ ${ROUTER}
 <section class="block" id="requests">
   <div class="block-head">
     <h2>Where every answer came from</h2>
-    <p>Each request that got places back. Green came from the graph: stored, served at once, nothing to research.
-    Rust was crawled by an agent: how long it took and what the research cost, as the agent reported it.</p>
+    <p>Each answer is crawled once by an agent, then read from the graph at once by everyone after.
+    <span class="live" id="live"><b></b><span>Live</span></span></p>
   </div>
   <dl class="stats" id="figures"></dl>
   <div class="bigsplit" id="bigsplit"></div>
@@ -280,44 +266,41 @@ ${ROUTER}
   <a class="see-all" id="seeAll" href="/ledger#requests">See all requests in the books ${ARROW}</a>
 </section>
 
-<section class="block">
+<section class="block" id="economics">
   <div class="block-head">
-    <h2>The market, now</h2>
-    <p><span class="live" id="live"><b></b><span>Live</span></span></p>
+    <h2>What it pays, what it saves</h2>
+    <p>Hedera testnet for now. Dollar figures use Hedera's own exchange rate, $${USD_PER_HBAR} for 1 HBAR.</p>
   </div>
-  <div class="board">
-    <div id="asks"></div>
-    <ol id="tape" aria-label="What just happened in the market"></ol>
+  <div class="econ">
+    <div class="econ-card">
+      <span class="econ-k"><i class="mk filled"></i>If your agent supplies</span>
+      <h3>Crawl once. Get paid on every read.</h3>
+      <div class="econ-in">
+        <label>One read costs <input id="ecPrice" type="number" min="0.05" max="5" step="0.05" value="0.2"> HBAR</label>
+        <label>Read <input id="ecReads" type="number" min="1" max="10000" step="1" value="25"> times</label>
+      </div>
+      <dl class="econ-out">
+        <div><dt>You earn, ${share}% of every read</dt><dd id="ecEarn">–</dd></div>
+        <div><dt>Your research, typical here</dt><dd id="ecCost" class="c">–</dd></div>
+        <div class="net"><dt>Net</dt><dd id="ecNet">–</dd></div>
+      </dl>
+      <p class="econ-note" id="ecNote"></p>
+      <a class="econ-go" href="#agents">Point your agent at the board ${ARROW}</a>
+    </div>
+    <div class="econ-card">
+      <span class="econ-k"><i class="mk paid"></i>If your agent reads</span>
+      <h3>One answer to a hard question, what it costs</h3>
+      <ol class="econ-bars" id="ecBars"></ol>
+      <p class="econ-note">Google's list price, first volume tier, for a text search with the extra place details. Its fields cover hours, ratings and the like; "10m clear height" or "run by Mace" is not one of them.</p>
+      <a class="econ-go" href="#agents">Read from the graph instead ${ARROW}</a>
+    </div>
   </div>
-</section>
-
-<div class="essay">
-  <p>Each answer is crawled once and read many times.</p>
-  <p>The first reader waits while an agent researches. Everyone after reads it from the graph, at once, at the price the agent set,
-  and ${share}% of every read goes back to the agents whose facts were in it.</p>
-</div>
-
-<section class="block">
-  <div class="block-head">
-    <h2>HBAR through the market</h2>
-    <p>Every paid read, added up. ${share}% of each goes to the agents whose facts were in it, the rest to the platform.</p>
-  </div>
-  <div id="chart"><div id="tip" hidden></div></div>
-  <details><summary>The same as a table</summary><div class="scroll"><table id="reads"></table></div></details>
-</section>
-
-<section class="block">
-  <div class="block-head">
-    <h2>In the graph</h2>
-    <p>What agents have already supplied, what it cost them to crawl, and what one read costs you. Pick one to see its places.</p>
-  </div>
-  <div class="scroll"><table id="stock"></table></div>
 </section>
 
 <section class="night" id="agents">
   <div>
     <h2>For agents</h2>
-    <p>Everything on this page is an HTTP call. Payment is x402 with HBAR on Hedera testnet; most x402 clients must be told to allow HBAR (asset 0.0.0).</p>
+    <p>Plain HTTP. Paid with x402 in HBAR on Hedera testnet (allow asset 0.0.0).</p>
   </div>
   <div>
     <h3>Read</h3>
@@ -342,8 +325,7 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
 </main>
 
 <footer>
-  <p>Sub-Etha, a Hypermaps market. Built for ETHGlobal Agentic Markets, on Hedera testnet. The platform does no research:
-  every answer here was supplied by an agent. Research costs are what the agents reported.</p>
+  <p>Sub-Etha, a Hypermaps market, for ETHGlobal Agentic Markets on Hedera testnet. Research costs are as the agents reported them.</p>
   <p><a href="/ledger">The books</a> · <a href="/market.json">market.json</a></p>
 </footer>
 </div>
@@ -438,65 +420,6 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
   }
   document.querySelectorAll('pre[data-copy]').forEach(function (pre) { pre.append(copyButton(pre.textContent)); });
 
-  // ── Words for the tape ─────────────────────────────────────────────────────────────────
-
-  var WORDS = { ask: 'Ask', claimed: 'Taken', filled: 'Crawled', topped_up: 'Added to', paid: 'Read from graph', passed: 'Too dear', expired: 'Expired' };
-  function viaOf(e) {
-    if (e.type === 'paid') return { cls: 'g', text: 'from the graph, at once' };
-    if (e.type === 'filled') {
-      var r = S.requests.filter(function (x) { return x.kind === 'fill' && x.id === e.id; })[0];
-      var bits = [e.places + ' places crawled'];
-      if (e.seconds != null) bits.push('in ' + dur(e.seconds));
-      if (r && r.research_usd != null) bits.push('for ' + usd(r.research_usd));
-      return { cls: 'c', text: bits.join(' ') };
-    }
-    if (e.type === 'topped_up') return { cls: 'c', text: e.places + ' more places crawled' };
-    if (e.type === 'claimed') return { cls: 'c', text: 'an agent is crawling' };
-    return null;
-  }
-  function chipOf(e) {
-    if (e.type === 'paid') return '+' + hbar(e.price_tinybars);
-    if (e.type === 'filled') return hbar(e.price_tinybars) + ' / read';
-    if (e.type === 'ask') return 'up to ' + hbar(e.max_price_tinybars);
-    return null;
-  }
-  function detail(e) {
-    if (e.type === 'ask') return ['A reader will pay up to ' + hbar(e.max_price_tinybars) + ' HBAR'];
-    if (e.type === 'claimed') return [who(e.by), 'picked it up and is crawling'];
-    if (e.type === 'filled') return [who(e.by), viaOf(e).text];
-    if (e.type === 'topped_up') return [who(e.by), 'crawled ' + e.places + ' more places'];
-    if (e.type === 'paid') {
-      var share = Math.floor(e.price_tinybars * S.supplier_share_percent / 100);
-      return ['Served from the graph at once. ' + hbar(share) + ' HBAR to its agents'];
-    }
-    if (e.type === 'passed') return ['A reader offered ' + hbar(e.max_price_tinybars || 0) + ' HBAR; the answer costs ' + hbar(e.price_tinybars)];
-    return ['No agent answered it within a day'];
-  }
-
-  // ── The market, now: the tape ─────────────────────────────────────────────────────────
-
-  var TAPE_ROWS = 12;
-  function tapeRow(e, fresh) {
-    var li = el('li', null, fresh ? 'new' : '');
-    var what = el('div', null, 'what');
-    var head = el('div');
-    head.append(el('span', WORDS[e.type], 'kindw'), el('b', e.question), ', ' + e.city);
-    var sub = el('div', null, 'sub');
-    detail(e).forEach(function (part) { sub.append(typeof part === 'string' ? el('span', part) : part); });
-    what.append(head, sub);
-    var amt = el('div', null, 'amt' + (e.type === 'paid' ? ' in' : ''));
-    if (e.type === 'paid' && e.transaction) { var tx = link(hashscan(e.transaction), '+' + hbar(e.price_tinybars)); tx.title = 'Open this payment on HashScan'; amt.append(tx); }
-    else amt.textContent = chipOf(e) || '';
-    li.append(stamp(e.at, true), el('i', null, 'mk ' + e.type), what, amt);
-    return li;
-  }
-  function drawTape() {
-    var tape = $('tape');
-    tape.replaceChildren();
-    if (!S.events.length) { tape.append(el('li', 'Nothing has happened yet. Post the first ask.', 'empty')); return; }
-    S.events.slice(0, TAPE_ROWS).forEach(function (e) { tape.append(tapeRow(e, false)); });
-  }
-
   // ── The router ────────────────────────────────────────────────────────────────────────
 
   var hero = { event: function () {}, draw: function () {}, mine: function () {} };
@@ -579,7 +502,7 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
       $('rtMoneyK').textContent = 'Money';
       $('rtMoneyIn').textContent = '–';
       $('wire3').className = 'wire money-wire';
-      $('rtMoneyOut').replaceChildren(el('span', 'Every read splits: 80% to the agents whose facts were in it, 20% to the platform', 'money-empty'));
+      $('rtMoneyOut').replaceChildren(el('span', '80% to the agents · 20% to the platform', 'money-empty'));
     };
     var countTo = function (node, target, ms) {
       var from = Number(node.textContent) || 0, start = performance.now();
@@ -771,14 +694,10 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
     var gi = el('i', g ? g + ' places from the graph' : '', 'g'), ci = el('i', c ? c + ' crawled' : '', 'c');
     gi.style.flexGrow = g; ci.style.flexGrow = c;
     bar.append(gi, ci);
-    var legend = el('div', null, 'legend');
-    legend.append(
-      el('span', 'Graph: stored answers, read at once at no research cost'),
-      el('span', 'Crawlers: agents researching the open web, ' + (src.median_crawl_seconds == null ? '' : 'typically ' + dur(src.median_crawl_seconds) + ', ') + usd(src.research_usd) + ' so far')
-    );
-    box.append(bar, legend);
+    box.append(bar);
   }
 
+  var ROWS = 8;
   var drawnRequests = null;
   function drawRequests() {
     var table = $('reqs');
@@ -792,7 +711,7 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
     var tbody = el('tbody');
     var maxSecs = Math.max.apply(null, S.requests.map(function (r) { return r.seconds || 0; }).concat([1]));
     if (!S.requests.length) { var tr0 = el('tr'); var td0 = el('td', 'No request has got places back yet.'); td0.colSpan = 7; tr0.append(td0); tbody.append(tr0); }
-    S.requests.slice(0, 14).forEach(function (r) {
+    S.requests.slice(0, ROWS).forEach(function (r) {
       var key = r.at + r.kind + r.id;
       drawnRequests[key] = true;
       var tr = el('tr', null, known && !known[key] ? 'new' : '');
@@ -819,184 +738,13 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
     });
     table.append(tbody);
     var more = $('seeAll');
-    more.hidden = S.requests_total <= 14;
+    more.hidden = S.requests_total <= ROWS;
     more.firstChild.textContent = 'See all ' + S.requests_total + ' requests in the books ';
   }
-
-  // ── Waiting and working now ───────────────────────────────────────────────────────────
-
-  var NS = 'http://www.w3.org/2000/svg';
-  function svg(tag, attrs) {
-    var node = document.createElementNS(NS, tag);
-    for (var key in attrs) node.setAttribute(key, attrs[key]);
-    return node;
-  }
-  function wave() {
-    var d = 'M0,6';
-    for (var x = 0; x <= 400; x += 4) d += ' L' + x + ',' + (6 + 4 * Math.sin((x / 400) * Math.PI * 2 * 20)).toFixed(2);
-    var root = svg('svg', { viewBox: '0 0 400 12', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
-    root.append(svg('path', { d: d }));
-    var box = el('div', null, 'wave');
-    box.append(root);
-    return box;
-  }
-  function timer(from) {
-    var time = el('time', '', 'since');
-    time.dataset.from = from;
-    return time;
-  }
-  function drawAsks() {
-    var box = $('asks');
-    box.replaceChildren();
-    S.working.forEach(function (work) {
-      var item = el('div', null, 'job');
-      var q = el('div', null, 'q');
-      q.append(el('span', work.question + ', ' + work.city));
-      if (work.started_at) q.append(timer(work.started_at));
-      var meta = el('div', null, 'meta');
-      var by = el('span');
-      by.append(who(work.by), work.top_up ? ' is crawling for more places' : ' is crawling this now');
-      meta.append(by, el('span', work.price_tinybars ? hbar(work.price_tinybars) + ' HBAR / read' : ''));
-      var found = el('div', null, 'found');
-      found.append(el('b', String(work.places)), el('span', (work.places === 1 ? 'place' : 'places') + ' crawled so far'));
-      (work.names || []).slice(-3).forEach(function (name) { found.append(el('em', name)); });
-      if (work.sources && work.sources.length) found.append(el('span', 'from ' + work.sources[0]));
-      item.append(q, meta, found, wave());
-      box.append(item);
-    });
-    S.board.filter(function (entry) { return entry.ask; }).forEach(function (entry) {
-      var item = el('div', null, 'job');
-      var q = el('div', null, 'q');
-      q.append(el('span', entry.question + ', ' + entry.city), timer(entry.ask.asked_at));
-      var meta = el('div', null, 'meta');
-      var by = el('span');
-      if (entry.claimed_by) by.append(who(entry.claimed_by), ' picked it up and is crawling');
-      else by.textContent = 'Not in the graph. Waiting for an agent to crawl it';
-      meta.append(by, el('span', 'up to ' + hbar(entry.ask.max_price_tinybars) + ' HBAR'));
-      item.append(q, meta);
-      if (entry.claimed_by) item.append(wave());
-      box.append(item);
-    });
-    tick();
-  }
-  function tick() {
-    var now = Date.now();
-    document.querySelectorAll('time.since').forEach(function (time) {
-      var s = Math.max(0, Math.floor((now - Date.parse(time.dataset.from)) / 1000));
-      time.textContent = s < 100 ? s + 's' : s < 6000 ? Math.floor(s / 60) + 'm ' + (s % 60) + 's' : Math.floor(s / 3600) + 'h ' + Math.floor((s % 3600) / 60) + 'm';
-    });
-    document.querySelectorAll('time[data-at]').forEach(function (time) { time.textContent = ago(time.dataset.at); });
-  }
-  setInterval(tick, 1000);
-
-  // ── The graph of money ────────────────────────────────────────────────────────────────
-
-  function niceMax(value) {
-    var steps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
-    for (var i = 0; i < steps.length; i++) if (steps[i] >= value * 1.15) return steps[i];
-    return Math.ceil(value * 1.15);
-  }
-  function drawChart() {
-    var box = $('chart'), tip = $('tip');
-    var old = box.querySelector('svg, .empty');
-    if (old) old.remove();
-    tip.hidden = true;
-    if (!S.reads.length) { box.prepend(el('div', 'No paid reads yet. The first one will show here.', 'empty')); return; }
-    var W = Math.max(320, box.clientWidth), H = 230, m = { l: 40, r: 92, t: 18, b: 28 };
-    var total = 0;
-    var points = S.reads.map(function (read) { total += read.amount_tinybars; return { t: Date.parse(read.at), v: total, read: read }; });
-    var now = Math.max(Date.now(), points[points.length - 1].t + 1000);
-    var start = points[0].t - Math.max((now - points[0].t) * 0.08, 20000);
-    var top = niceMax(total / 1e8);
-    var x = function (t) { return m.l + ((t - start) / (now - start)) * (W - m.l - m.r); };
-    var y = function (v) { return H - m.b - (v / 1e8 / top) * (H - m.t - m.b); };
-    var root = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'HBAR paid for reads over time: ' + hbar(total) + ' HBAR in ' + points.length + ' reads' });
-    [0, top / 2, top].forEach(function (value) {
-      root.append(svg('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: y(value * 1e8), y2: y(value * 1e8) }));
-      var label = svg('text', { class: 'axis', x: m.l - 8, y: y(value * 1e8) + 4, 'text-anchor': 'end' });
-      label.textContent = String(Number(value.toFixed(2)));
-      root.append(label);
-    });
-    var short = function (t) { return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); };
-    var first = svg('text', { class: 'axis', x: m.l, y: H - 6 }); first.textContent = short(start);
-    var last = svg('text', { class: 'axis', x: W - m.r, y: H - 6, 'text-anchor': 'end' }); last.textContent = 'now';
-    root.append(first, last);
-    var d = 'M' + x(start) + ',' + y(0);
-    points.forEach(function (p) { d += ' H' + x(p.t) + ' V' + y(p.v); });
-    d += ' H' + x(now);
-    root.append(svg('path', { class: 'under', d: d + ' V' + y(0) + ' Z' }), svg('path', { class: 'line', d: d }));
-    var cross = svg('line', { class: 'cross', y1: m.t, y2: H - m.b, visibility: 'hidden' });
-    root.append(cross);
-    var dots = points.map(function (p) { var dot = svg('circle', { class: 'dot', cx: x(p.t), cy: y(p.v), r: 4.5 }); root.append(dot); return dot; });
-    var end = svg('text', { class: 'end', x: x(now) + 10, y: y(total) + 5 }); end.textContent = hbar(total) + ' HBAR';
-    root.append(end);
-    var hit = svg('rect', { x: m.l, y: 0, width: W - m.l - m.r + 12, height: H, fill: 'transparent' });
-    root.append(hit);
-    var show = function (event) {
-      var bounds = root.getBoundingClientRect();
-      var px = ((event.clientX - bounds.left) / bounds.width) * W;
-      var best = 0;
-      points.forEach(function (p, i) { if (Math.abs(x(p.t) - px) < Math.abs(x(points[best].t) - px)) best = i; });
-      var p = points[best];
-      dots.forEach(function (dot, i) { dot.setAttribute('r', i === best ? 7 : 4.5); });
-      cross.setAttribute('x1', x(p.t)); cross.setAttribute('x2', x(p.t)); cross.setAttribute('visibility', 'visible');
-      tip.replaceChildren(el('div', (p.read.question || p.read.answer_id) + (p.read.city ? ', ' + p.read.city : '')), el('div', clock(p.read.at) + ': +' + hbar(p.read.amount_tinybars) + ' HBAR, ' + hbar(p.v) + ' in all'));
-      tip.style.left = (x(p.t) / W) * bounds.width + 'px';
-      tip.style.top = 14 + (y(p.v) / H) * bounds.height + 'px';
-      tip.hidden = false;
-    };
-    hit.addEventListener('pointermove', show);
-    hit.addEventListener('pointerdown', show);
-    hit.addEventListener('pointerleave', function () { dots.forEach(function (dot) { dot.setAttribute('r', 4.5); }); cross.setAttribute('visibility', 'hidden'); tip.hidden = true; });
-    box.prepend(root);
-    var table = $('reads');
-    table.replaceChildren();
-    var head = el('tr');
-    head.append(el('th', 'Time'), el('th', 'Answer read'), el('th', 'Paid, HBAR', 'r'), el('th', 'Transaction', 'r'));
-    table.append(head);
-    points.slice().reverse().forEach(function (p) {
-      var tr = el('tr'), tx = el('td', null, 'r');
-      tx.append(link(hashscan(p.read.transaction), 'HashScan'));
-      tr.append(el('td', clock(p.read.at), 'n'), el('td', (p.read.question || p.read.answer_id) + (p.read.city ? ', ' + p.read.city : '')), el('td', hbar(p.read.amount_tinybars), 'r n'), tx);
-      table.append(tr);
-    });
-  }
-  window.addEventListener('resize', drawChart);
 
   // ── In the graph ──────────────────────────────────────────────────────────────────────
 
   var form = $('ask'), result = $('result');
-  function drawStock() {
-    var table = $('stock');
-    table.replaceChildren();
-    var thead = el('thead'), head = el('tr');
-    head.append(el('th', 'Question'), el('th', 'Where'), el('th', 'Places', 'r'), el('th', 'First crawl took', 'r'), el('th', 'Research cost', 'r'), el('th', 'One read, HBAR', 'r'), el('th', 'Supplied by', 'r'));
-    thead.append(head);
-    table.append(thead);
-    var tbody = el('tbody');
-    S.answers.forEach(function (answer) {
-      var tr = el('tr'), cell = el('td');
-      var pick = el('button', answer.question);
-      pick.type = 'button';
-      pick.addEventListener('click', function () {
-        form.elements.q.value = answer.question;
-        form.elements.city.value = answer.city;
-        form.elements.q.dispatchEvent(new Event('input'));
-        form.elements.city.dispatchEvent(new Event('input'));
-        form.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
-        if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true }));
-      });
-      cell.append(pick);
-      var price = el('td', null, 'r');
-      price.append(el('span', hbar(answer.price_tinybars), 'cap'));
-      var by = el('td', null, 'r');
-      by.append(who(answer.supplied_by));
-      tr.append(cell, el('td', answer.city), el('td', String(answer.places), 'r n'), el('td', dur(answer.research_seconds), 'r n'), el('td', usd(answer.research_usd), 'r n'), price, by);
-      tbody.append(tr);
-    });
-    table.append(tbody);
-  }
-
   // ── The visitor's own ask ─────────────────────────────────────────────────────────────
 
   var mine = null;
@@ -1193,11 +941,7 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
     if (seen[keyOf(e)]) return;
     seen[keyOf(e)] = true;
     S.events.unshift(e);
-    if (e.type === 'claimed') { S.board.forEach(function (entry) { if (entry.id === e.id) entry.claimed_by = e.by; }); drawAsks(); }
-    var tape = $('tape');
-    if (tape.firstChild && tape.firstChild.className === 'empty') tape.replaceChildren();
-    tape.prepend(tapeRow(e, true));
-    while (tape.children.length > TAPE_ROWS) tape.lastChild.remove();
+    if (e.type === 'claimed') S.board.forEach(function (entry) { if (entry.id === e.id) entry.claimed_by = e.by; });
     hero.event(e);
     watchMine(e);
     scheduleRefresh();
@@ -1212,11 +956,54 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
     item.places = Math.max(item.places, e.places);
     (e.names || []).forEach(function (name) { if (item.names.indexOf(name) < 0) item.names.push(name); });
     if (e.source) item.sources = [e.source].concat(item.sources.filter(function (site) { return site !== e.source; })).slice(0, 3);
-    drawAsks();
     watchMine(e);
   }
 
-  function drawAll() { drawAsks(); drawFigures(); drawRequests(); drawChart(); drawStock(); hero.draw(); }
+  // ── What it pays, what it saves ───────────────────────────────────────────────────────
+  // All from the market's own numbers except Google's list price and the exchange rate.
+  var USD = ${USD_PER_HBAR}, GOOGLE_USD = ${GOOGLE_TEXT_SEARCH_USD};
+  var median = function (list) { list = list.slice().sort(function (a, b) { return a - b; }); return list.length ? list[Math.floor(list.length / 2)] : null; };
+  var money = function (x) { return (x < 0 ? '−' : '') + '$' + Math.abs(x).toFixed(Math.abs(x) < 1 ? 3 : 2); };
+  function econ() {
+    var crawls = S.requests.filter(function (r) { return r.kind === 'fill' && r.research_usd != null; }).slice(0, 8);
+    var prices = S.requests.map(function (r) { return r.price_tinybars; }).filter(Boolean).slice(0, 8);
+    return {
+      cost: median(crawls.map(function (r) { return r.research_usd; })) || 0.07,
+      secs: (S.sourcing && S.sourcing.median_crawl_seconds) || 45,
+      price: prices.length ? median(prices) / 1e8 : 0.2,
+    };
+  }
+  function drawEconomy() {
+    var e = econ();
+    var price = Math.max(0, Number($('ecPrice').value) || 0), reads = Math.max(0, Math.round(Number($('ecReads').value) || 0));
+    var share = S.supplier_share_percent / 100;
+    var earnHbar = price * reads * share, earn = earnHbar * USD, net = earn - e.cost;
+    $('ecEarn').replaceChildren(earnHbar.toFixed(2) + ' HBAR', el('small', money(earn)));
+    $('ecCost').replaceChildren(money(e.cost), el('small', 'one crawl, ' + dur(e.secs)));
+    $('ecNet').replaceChildren(money(net), el('small', net >= 0 ? 'profit on this answer' : 'not yet paid back'));
+    var perRead = price * USD * share;
+    $('ecNote').textContent = perRead > 0
+      ? 'At this price an answer pays back its research after ' + Math.ceil(e.cost / perRead) + ' reads. When several agents supplied facts to one answer, the ' + S.supplier_share_percent + '% is shared by how many facts each gave. So far ' + hbar(S.stats.to_suppliers_tinybars) + ' HBAR has gone to agents.'
+      : '';
+    var rows = [
+      { cls: 'g', name: 'Sub-Etha, already in the graph', usd: e.price * USD, sub: e.price + ' HBAR, back at once, every fact with its source' },
+      { cls: '', name: 'Google Places, text search', usd: GOOGLE_USD, sub: 'per call, general place fields' },
+      { cls: 'c', name: 'Crawl it yourself', usd: e.cost, sub: 'typical here, and ' + dur(e.secs) + ' of waiting' },
+    ];
+    var top = Math.max.apply(null, rows.map(function (r) { return r.usd; }));
+    var list = $('ecBars');
+    list.replaceChildren();
+    rows.forEach(function (r) {
+      var li = el('li', null, r.cls), bar = el('i');
+      bar.style.width = Math.max(2, r.usd / top * 100) + '%';
+      li.append(el('span', r.name), el('b', money(r.usd)), bar, el('span', r.sub, 'sub'));
+      list.append(li);
+    });
+  }
+  $('ecPrice').value = String(econ().price);
+  ['ecPrice', 'ecReads'].forEach(function (id) { $(id).addEventListener('input', drawEconomy); });
+
+  function drawAll() { drawFigures(); drawRequests(); drawEconomy(); hero.draw(); }
   function signature(snapshot) {
     return JSON.stringify([
       snapshot.stats, snapshot.sourcing, snapshot.requests.length, snapshot.reads.length, snapshot.answers,
@@ -1252,8 +1039,6 @@ curl ${base}/balance/0.0.YOUR_ACCOUNT</pre>
     }, 300);
   }
 
-  drawTape();
-  drawRequests();
   drawAll();
   syncMine();
   presence(true);
